@@ -26,11 +26,14 @@ def main():
         if len(names) != 1:
             parser.error("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
-    version = info["CFBundleShortVersionString"]
+    # MotoLink uses a four-part release version (1.0.0.1). CFBundleShortVersionString
+    # stays three-part because iOS requires it, so the release identity comes from
+    # CWReleaseVersion while CFBundleVersion carries the trailing revision.
+    version = info.get("CWReleaseVersion") or info["CFBundleShortVersionString"]
     build_text = info["CFBundleVersion"]
     minimum = info["MinimumOSVersion"]
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-        parser.error("version must have three numeric components")
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", version):
+        parser.error("version must have four numeric components")
     if not re.fullmatch(r"[0-9]+", build_text) or int(build_text) <= 0:
         parser.error("build must be a positive integer")
     notes = args.notes.read_text(encoding="utf-8").strip()
@@ -41,7 +44,7 @@ def main():
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     metadata = dict(schemaVersion=1, product="MotoLink", platform="ios", version=version,
-                    build=int(build_text), minimumOSVersion=minimum, releaseTag=f"v{version}-build{int(build_text)}",
+                    build=int(build_text), minimumOSVersion=minimum, releaseTag=f"v{version}",
                     ipaName=args.ipa.name, size=args.ipa.stat().st_size,
                     sha256=digest.hexdigest(), notes=notes)
     if args.notes_en is not None:

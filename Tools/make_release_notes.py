@@ -27,16 +27,17 @@ def read_ipa_versions(ipa):
         if len(names) != 1:
             raise SystemExit("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
-    return info["CFBundleShortVersionString"], info["CFBundleVersion"], info.get("MinimumOSVersion", "16.0")
+    version = info.get("CWReleaseVersion") or info["CFBundleShortVersionString"]
+    return version, info["CFBundleVersion"], info.get("MinimumOSVersion", "16.0")
 
 
 def changelog_section(version, build):
     """Return the Markdown body under the matching '## [version] — Build N' heading."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    heading = re.compile(r"^## \[%s\] — Build %s\s*$" % (re.escape(version), re.escape(build)), re.M)
+    heading = re.compile(r"^## \[%s\]\s*$" % re.escape(version), re.M)
     match = heading.search(text)
     if not match:
-        raise SystemExit("CHANGELOG.md has no '## [%s] — Build %s' heading" % (version, build))
+        raise SystemExit("CHANGELOG.md has no '## [%s]' heading" % version)
     rest = text[match.end():]
     # The entry ends at the next version heading, a horizontal rule, or the archived
     # CarWithin section that follows it -- never swallow unrelated history.
@@ -45,7 +46,7 @@ def changelog_section(version, build):
         rest = rest[: stop.start()]
     body = rest.strip()
     if not body:
-        raise SystemExit("CHANGELOG entry for %s Build %s is empty" % (version, build))
+        raise SystemExit("CHANGELOG entry for %s is empty" % version)
     # Drop sub-sections that are explicitly documentation-only, they add no user value.
     body = re.sub(r"^### .*（不(?:产生|新增).*?）\s*$.*?(?=^### |\Z)", "", body, flags=re.M | re.S)
     return body.strip()

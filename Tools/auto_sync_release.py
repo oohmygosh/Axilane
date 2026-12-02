@@ -23,7 +23,7 @@ def version(v):
     require(re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)',v),'Invalid version')
     return tuple(map(int,v.split('.')))
 def release_tag(info):
-    return 'v'+info['CFBundleShortVersionString']+'-build'+info['CFBundleVersion']
+    return 'v'+info['CWReleaseVersion']
 def preserved(p,protected):
     return (p in protected or p in {INFO,MANIFEST,'README.md','CHANGELOG.md','LICENSE','THIRD_PARTY_NOTICES.txt',KEEP}
         or p.lower().endswith('.md')
@@ -106,13 +106,13 @@ def prepare():
             if p in b:run('git','restore','--source='+cleanbase,'--staged','--worktree','--',p)
             else:run('git','rm','-f','--ignore-unmatch','--',p)
         require(not git('diff','--name-only','--diff-filter=U'),'Unresolved merge conflicts; main unchanged')
-        major,minor,_=version(info['CFBundleShortVersionString']);local=f'{major}.{minor+1}.0'
-        info.update(CWReleaseVersion=local,CFBundleShortVersionString=local,CFBundleVersion='1',MotoLinkUpstreamVersion=v)
+        major,minor,_=version(info['CFBundleShortVersionString']);short=f'{major}.{minor+1}.0';local=short+'.1'
+        info.update(CWReleaseVersion=local,CFBundleShortVersionString=short,CFBundleVersion='1',MotoLinkUpstreamVersion=v)
         Path(INFO).write_bytes(plistlib.dumps(info,sort_keys=False))
         ch=Path('CHANGELOG.md');s=ch.read_text();i=s.index('\n## [')
-        n=f'\n## [{local}] — Build 1\n\n- 自动同步正式上游基线 {v} ({upstream})。\n- 保留定制资源及源码；跳过 {len(skipped)} 个受保护路径。\n- 自动编译及回归检查通过后发布；未经真机验证。\n\n'
+        n=f'\n## [{local}]\n\n- 自动同步正式上游基线 {v} ({upstream})。\n- 保留定制资源及源码；跳过 {len(skipped)} 个受保护路径。\n- 自动编译及回归检查通过后发布；未经真机验证。\n\n'
         ch.write_text(s[:i]+n+s[i:])
-        rd=Path('README.md');rd.write_text(re.sub(r'\*\*\d+\.\d+\.\d+ Build \d+\*\*',f'**{local} Build 1**',rd.read_text(),count=1))
+        rd=Path('README.md');rd.write_text(re.sub(r'\*\*\d+\.\d+\.\d+(?:\.\d+)? Build \d+\*\*',f'**{local}**',rd.read_text(),count=1))
         run('git','add','--',INFO,'CHANGELOG.md','README.md')
         run('python3','Tools/verify_public.py','--index')
         run('git','commit','-m',f'Sync stable upstream {v}; preserve MotoLink customizations')
@@ -139,12 +139,12 @@ def publish():
     verify_preserved(cleanbase,candidate)
     run('python3','Tools/verify_public.py','--history',candidate)
     run('python3','Tools/verify_public.py','--tree',candidate)
-    info=plistlib.loads(blob(candidate,INFO));v=info['CFBundleShortVersionString'];b=info['CFBundleVersion'];version(v)
+    info=plistlib.loads(blob(candidate,INFO));v=info['CWReleaseVersion'];b=info['CFBundleVersion'];version(info['CFBundleShortVersionString'])
     require(v==os.environ['VERSION'] and b==os.environ['BUILD'] and re.fullmatch('[1-9][0-9]*',b),'Release metadata mismatch')
-    tag=release_tag(info);name=f'MotoLink-{v}-build{b}-unsigned.ipa';ipas=list(temp.rglob(name));require(len(ipas)==1,'IPA missing or duplicated');ipa=ipas[0]
+    tag=release_tag(info);name=f'MotoLink-{v}-unsigned.ipa';ipas=list(temp.rglob(name));require(len(ipas)==1,'IPA missing or duplicated');ipa=ipas[0]
     run('python3','Tools/verify_public.py','--ipa',str(ipa))
     with tempfile.TemporaryDirectory() as d:
-        notes=Path(d)/'notes.txt';notes.write_text(f'MotoLink {v} Build {b}\n已同步正式上游基线 {info["MotoLinkUpstreamVersion"]}；保留定制功能。自动回归及构建通过，未进行真机验证。公开 IPA 不含本地认证材料。\n')
+        notes=Path(d)/'notes.txt';notes.write_text(f'MotoLink {v}\n已同步正式上游基线 {info["MotoLinkUpstreamVersion"]}；保留定制功能。自动回归及构建通过，未进行真机验证。公开 IPA 不含本地认证材料。\n')
         manifest=Path(d)/'ios-update.json';run('python3','Tools/make_ios_update.py',str(ipa),'--notes',str(notes),'--output',str(manifest))
         m=json.loads(manifest.read_text());require(m['version']==v and m['build']==int(b) and m['releaseTag']==tag,'IPA metadata mismatch')
         require(git('ls-remote','origin','refs/heads/main').split()[0]==base,'main advanced; retry')

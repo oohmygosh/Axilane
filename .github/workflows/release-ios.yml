@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          ipa="build/MotoLink-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           mkdir -p release-assets
           cp "$ipa" release-assets/
@@ -138,7 +138,7 @@ jobs:
                   raise SystemExit("Personal IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-build${build}-local-only.ipa.age" "$tmp/MotoLink-${version}-build${build}-local-only.ipa"
+          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-local-only.ipa.age" "$tmp/MotoLink-${version}-build${build}-local-only.ipa"
           printf 'MotoLink %s Build %s（age 加密 · 含 MFi 身份）\n\n本包用 age 加密，需用对应私钥解密后才能安装。包内含 certificate.p7b、leaf.cer 与 private.x963，请勿把解密后的 IPA 分发或上传到公开位置。\n' "$version" "$build" > "encrypted-assets/motolink-enc-notes.txt"
           python3 Tools/verify_public.py --index
       - uses: actions/upload-artifact@v4
@@ -190,7 +190,7 @@ jobs:
           ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           mkdir -p bundled-assets
-          python3 - "$ipa" "bundled-assets/MotoLink-${version}-build${build}.ipa" <<'PY'
+          python3 - "$ipa" "bundled-assets/MotoLink-${version}.ipa" <<'PY'
           import base64, os, sys, zipfile
           pairs = {
               "certificate.p7b": "MOTOLINK_CERTIFICATE",
@@ -213,7 +213,7 @@ jobs:
                   raise SystemExit("Bundled-identity IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          ipa="bundled-assets/MotoLink-${version}-build${build}.ipa"
+          ipa="bundled-assets/MotoLink-${version}.ipa"
           # 应用内更新提示用的简短摘要
           printf '保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。\n' > "bundled-assets/update-notes.txt"
           python3 Tools/make_ios_update.py "$ipa" --notes "bundled-assets/update-notes.txt" --output "bundled-assets/ios-update.json"
@@ -248,8 +248,8 @@ jobs:
           set -euo pipefail
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          tag="v${version}-build${build}"
-          ipa="bundled-assets/MotoLink-${version}-build${build}.ipa"
+          tag="v${version}"
+          ipa="bundled-assets/MotoLink-${version}.ipa"
           manifest="bundled-assets/ios-update.json"
           notes="bundled-assets/release-notes.md"
           test -f "$ipa" || { echo 'Missing bundled IPA.'; exit 1; }
@@ -291,8 +291,8 @@ jobs:
           set -euo pipefail
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          tag="v${version}-build${build}-enc"
-          ipa="encrypted-assets/MotoLink-${version}-build${build}-local-only.ipa.age"
+          tag="v${version}-enc"
+          ipa="encrypted-assets/MotoLink-${version}-local-only.ipa.age"
           notes="encrypted-assets/motolink-enc-notes.txt"
           test -f "$ipa" || { echo 'Missing encrypted IPA.'; exit 1; }
           test -f "$notes" || { echo 'Missing notes.'; exit 1; }
@@ -332,8 +332,8 @@ jobs:
           set -euo pipefail
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          tag="v${version}-build${build}"
-          ipa="release-assets/MotoLink-${version}-build${build}-unsigned.ipa"
+          tag="v${version}"
+          ipa="release-assets/MotoLink-${version}-unsigned.ipa"
           manifest=release-assets/ios-update.json
           python3 Tools/verify_public.py --ipa "$ipa"
           python3 - "$ipa" "$manifest" "$version" "$build" "$tag" "$RUNNER_TEMP/motolink-notes.txt" <<'PY'

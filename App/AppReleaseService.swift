@@ -29,12 +29,10 @@ struct AppRelease: Decodable, Identifiable, Sendable {
     var update: IOSUpdateMetadata?
 
     static let repository = URL(string: "https://github.com/oooooohmygad/MotoLink")!
-    var version: String { tag_name.hasPrefix("v") ? String(tag_name.dropFirst().components(separatedBy: "-build").first ?? "") : "" }
+    var version: String { tag_name.hasPrefix("v") ? String(tag_name.dropFirst()) : "" }
     var releaseBuild: Int? {
-        let parts = tag_name.components(separatedBy: "-build")
-        guard parts.count == 2, let build = Int(parts[1]), build > 0,
-              tag_name == "v\(version)-build\(build)" else { return nil }
-        return build
+        // 版本号已自带修订位（如 1.0.0.1），tag 就是 v{version}；build 仅供包内比较。
+        ReleaseVersion(version) == nil ? nil : Int(version.split(separator: ".").last ?? "") ?? 1
     }
     var pageURL: URL { Self.repository.appendingPathComponent("releases/tag").appendingPathComponent(tag_name) }
     var isStable: Bool { !draft && !prerelease && ReleaseVersion(version) != nil && releaseBuild != nil }
@@ -72,7 +70,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
         var specifiedRelease = release
         specifiedRelease.update = self
         guard schemaVersion == 1, product == "MotoLink", platform == "ios", build > 0,
-              ReleaseVersion(version) != nil, version == release.version, build == release.releaseBuild, releaseTag == release.tag_name,
+              ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
               release.assets.filter({ $0.name == ipaName }).count == 1,
@@ -85,13 +83,14 @@ struct ReleaseVersion: Comparable {
     let components: [Int]
     init?(_ value: String) {
         let parts = value.split(separator: ".", omittingEmptySubsequences: false)
-        guard (1...3).contains(parts.count) else { return nil }
+        // 3 段为上游基线（1.0.1），4 段为本仓库修订（1.0.0.1）。
+        guard (3...4).contains(parts.count) else { return nil }
         let numbers = parts.compactMap { part -> Int? in
             guard !part.isEmpty, part.utf8.allSatisfy({ (48...57).contains($0) }) else { return nil }
             return Int(part)
         }
         guard numbers.count == parts.count else { return nil }
-        components = numbers + Array(repeating: 0, count: 3 - numbers.count)
+        components = numbers + Array(repeating: 0, count: 4 - numbers.count)
     }
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.components.lexicographicallyPrecedes(rhs.components) }
 }

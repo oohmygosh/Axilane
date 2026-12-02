@@ -134,8 +134,7 @@ struct ReleaseHistoryView: View {
                             Text(release.name ?? "MotoLink \(release.version)")
                                 .foregroundStyle(.primary)
                             Spacer()
-                            if ReleaseVersion(release.version) == ReleaseVersion(installed),
-                               release.releaseBuild == Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") {
+                            if ReleaseVersion(release.version) == ReleaseVersion(installed) {
                                 Text(CWL("当前安装")).foregroundStyle(.secondary).font(.caption)
                             }
                             if release.tag_name == latestTag {
@@ -230,7 +229,7 @@ struct ReleaseDetailView: View {
                     if let update = release.update {
                         Text(CWL("发布构建 {1}", [String(describing: update.build)])).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    Text(CWL("当前安装 {1}（{2}）", [String(describing: installed), String(describing: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")]))
+                    Text(CWL("当前安装 {1}", [String(describing: installed)]))
                         .font(.subheadline).foregroundStyle(.secondary)
                     if let date = release.published_at {
                         Text(date, style: .date).font(.subheadline).foregroundStyle(.secondary)

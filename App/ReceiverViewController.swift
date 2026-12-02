@@ -4015,7 +4015,8 @@ extension ReceiverViewController {
         name.adjustsFontForContentSizeCategory = true
         name.accessibilityTraits.insert(.header)
         let version = UILabel()
-        version.text = CWL("版本 {1}（{2}）", [String(describing: info["CWReleaseVersion"] as? String ?? info["CFBundleShortVersionString"] as? String ?? "-"), String(describing: info["CFBundleVersion"] as? String ?? "-")])
+        // 版本号已含修订位（如 1.0.0.1），不再重复显示构建号。
+        version.text = CWL("版本 {1}", [String(describing: info["CWReleaseVersion"] as? String ?? info["CFBundleShortVersionString"] as? String ?? "-")])
         version.font = .preferredFont(forTextStyle: .subheadline)
         version.textColor = .secondaryLabel
         version.adjustsFontForContentSizeCategory = true

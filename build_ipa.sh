@@ -10,10 +10,11 @@ export TDS_BUNDLE_IDENTIFIER="${TDS_BUNDLE_IDENTIFIER:-com.hanlinlin.carwithin.d
 mkdir -p build
 release_version="$(python3 Tools/check_release.py)"
 build_number="$(python3 Tools/check_release.py --build-number)"
-ipa_name="MotoLink-${release_version}-build${build_number}-unsigned.ipa"
+# Release identity already carries the revision (1.0.0.1); no separate build token.
+ipa_name="MotoLink-${release_version}-unsigned.ipa"
 if [[ "$mode" == --local-only ]]; then
     umask 077
-    ipa_name="MotoLink-${release_version}-build${build_number}-local-only.ipa"
+    ipa_name="MotoLink-${release_version}-local-only.ipa"
 fi
 include_identity=false
 if [[ "$mode" != --public ]]; then
