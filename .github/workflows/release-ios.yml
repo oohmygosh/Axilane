@@ -139,11 +139,14 @@ jobs:
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
           age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-build${build}-local-only.ipa.age" "$tmp/MotoLink-${version}-build${build}-local-only.ipa"
+          printf 'MotoLink %s Build %s（age 加密 · 含 MFi 身份）\n\n本包用 age 加密，需用对应私钥解密后才能安装。包内含 certificate.p7b、leaf.cer 与 private.x963，请勿把解密后的 IPA 分发或上传到公开位置。\n' "$version" "$build" > "encrypted-assets/motolink-enc-notes.txt"
           python3 Tools/verify_public.py --index
       - uses: actions/upload-artifact@v4
         with:
           name: motolink-personal-encrypted
-          path: encrypted-assets/*.ipa.age
+          path: |
+            encrypted-assets/*.ipa.age
+            encrypted-assets/motolink-enc-notes.txt
           if-no-files-found: error
           retention-days: 1
   bundled:
@@ -256,6 +259,47 @@ jobs:
             gh release create "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build (MFi 身份版)" --notes-file "$notes"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
+  publish-personal:
+    needs: personal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: motolink-personal-encrypted
+          path: encrypted-assets
+      - name: Publish age-encrypted IPA
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          tag="v${version}-build${build}-enc"
+          ipa="encrypted-assets/MotoLink-${version}-build${build}-local-only.ipa.age"
+          notes="encrypted-assets/motolink-enc-notes.txt"
+          test -f "$ipa" || { echo 'Missing encrypted IPA.'; exit 1; }
+          test -f "$notes" || { echo 'Missing notes.'; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$RUNNER_TEMP/existing-enc.json" 2>/dev/null; then
+            if test "$(jq -r .isDraft "$RUNNER_TEMP/existing-enc.json")" = false; then
+              echo 'Encrypted version already published. Refusing to overwrite.'
+              exit 1
+            fi
+            test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-enc.json")" = "$GITHUB_SHA"
+            gh release upload "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build (age 加密 · 含 MFi)" --notes-file "$notes"
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
   publish:
     needs: build
