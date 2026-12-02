@@ -32,9 +32,9 @@ final class StartupAnimation {
             symbol.widthAnchor.constraint(equalToConstant: 152),
             symbol.heightAnchor.constraint(equalTo: symbol.widthAnchor),
             symbol.centerXAnchor.constraint(equalTo: surface.centerXAnchor),
-            symbol.centerYAnchor.constraint(equalTo: surface.centerYAnchor, constant: -10),
+            symbol.centerYAnchor.constraint(equalTo: surface.centerYAnchor, constant: -34),
             name.centerXAnchor.constraint(equalTo: symbol.centerXAnchor),
-            name.topAnchor.constraint(equalTo: symbol.centerYAnchor, constant: 35),
+            name.topAnchor.constraint(equalTo: symbol.bottomAnchor, constant: 16),
             name.leadingAnchor.constraint(greaterThanOrEqualTo: surface.leadingAnchor, constant: 12),
             name.trailingAnchor.constraint(lessThanOrEqualTo: surface.trailingAnchor, constant: -12)
         ])
@@ -50,16 +50,33 @@ final class StartupAnimation {
         window.layoutIfNeeded()
         surface.layoutIfNeeded()
 
+        // Set the pre-animation state before the overlay's first rendered frame so the
+        // mark never flashes at full size, and the sequence is visible after the
+        // system launch screen hands off.
+        name.alpha = 0
         if UIAccessibility.isReduceMotionEnabled {
-            // Keep the lockup stationary; no waiting for a decorative sequence.
-            dismiss(window, after: 0, duration: 0)
+            // Static lockup, but held long enough to be seen. No transform or opacity choreography.
+            name.alpha = 1
+            dismiss(window, after: 0.6, duration: 0.25)
             return
         }
-        name.alpha = 0
-        UIView.animate(withDuration: 0.18, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
-            name.alpha = 1
+        symbol.alpha = 0
+        symbol.transform = CGAffineTransform(scaleX: 0.86, y: 0.86)
+        name.transform = CGAffineTransform(translationX: 0, y: 8)
+        window.layoutIfNeeded()
+
+        // The MotoLink mark settles in first, then the wordmark rises beneath it.
+        UIView.animate(withDuration: 0.42, delay: 0.04, usingSpringWithDamping: 0.82,
+                       initialSpringVelocity: 0.6,
+                       options: [.curveEaseOut, .allowUserInteraction]) {
+            symbol.alpha = 1
+            symbol.transform = .identity
         }
-        dismiss(window, after: 0.36, duration: 0.16)
+        UIView.animate(withDuration: 0.3, delay: 0.3, options: [.curveEaseOut, .allowUserInteraction]) {
+            name.alpha = 1
+            name.transform = .identity
+        }
+        dismiss(window, after: 1.15, duration: 0.3)
     }
 
     private func dismiss(_ window: UIWindow, after delay: TimeInterval, duration: TimeInterval) {

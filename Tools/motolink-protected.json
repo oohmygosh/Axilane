@@ -24,7 +24,7 @@
   "App/NativeReceiver.swift": "f8e936076d023b9b1a11cda48ee548fd0c8ded36e149205c5979873a29c1ed16",
   "App/NinebotOutput.swift": "72096353be88238ea132100b8f818ae0905f4fea6c9c53c89dd70f7ced3c947e",
   "App/ReceiverViewController.swift": "7b499080cc5710fcc051f3bac14b0b316ccd85b2461190a290749d8214dddf89",
-  "App/StartupAnimation.swift": "f307ced3530a9f0eb6703361669aea342583b0f7a720abd64329586df1d4736e",
+  "App/StartupAnimation.swift": "de5a0b48d2cca1f9d4e243362363e52ad48bbeaa20da7335ee2d82e676c650c3",
   "App/TailingConnection.swift": "36f75b9885f40152e61d5733c4c566b8b99614dd81f31410055920a950d9a487",
   "App/ZeehoOutput.swift": "90e7133417be646e26e26411f348776f7febac2cb6a4b155dd5a50a540c8819f",
   "Sources/TDSCarKitCore/BMSFamily.swift": "76e499d6220dda24dfee4ab55d872b1c68a23bc4ae28607d7dc41c740e422bcc",
