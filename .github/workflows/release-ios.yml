@@ -210,7 +210,7 @@ jobs:
                   raise SystemExit("Bundled-identity IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          printf 'MotoLink %s Build %s（含 MFi 身份）\n\n⚠️ 本包内含 certificate.p7b、leaf.cer 与 private.x963（私钥），请勿再分发或上传到公开位置；泄露会使 MFi 授权面临被吊销风险。仅限授权设备侧载使用。\n' "$version" "$build" > "$RUNNER_TEMP/motolink-mfi-notes.txt"
+          printf 'MotoLink %s Build %s（含 MFi 身份）\n\n⚠️ 本包内含 certificate.p7b、leaf.cer 与 private.x963（私钥），请勿再分发或上传到公开位置；泄露会使 MFi 授权面临被吊销风险。仅限授权设备侧载使用。\n' "$version" "$build" > "bundled-assets/motolink-mfi-notes.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: motolink-bundled-identity
@@ -242,7 +242,7 @@ jobs:
           build=$(python3 Tools/check_release.py --build-number)
           tag="v${version}-build${build}-mfi"
           ipa="bundled-assets/MotoLink-${version}-build${build}-mfi.ipa"
-          notes="$RUNNER_TEMP/motolink-mfi-notes.txt"
+          notes="bundled-assets/motolink-mfi-notes.txt"
           test -f "$ipa" || { echo 'Missing bundled IPA.'; exit 1; }
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$RUNNER_TEMP/existing-mfi.json" 2>/dev/null; then
