@@ -213,7 +213,7 @@ jobs:
                   raise SystemExit("Bundled-identity IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          printf 'MotoLink %s Build %s\n\n保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过。\n' "$version" "$build" > "bundled-assets/motolink-mfi-notes.txt"
+          printf 'MotoLink %s (%s)\n\n保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过。\n' "$version" "$build" > "bundled-assets/motolink-mfi-notes.txt"
           python3 Tools/make_ios_update.py "bundled-assets/MotoLink-${version}-build${build}.ipa" --notes "bundled-assets/motolink-mfi-notes.txt" --output "bundled-assets/ios-update.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -259,7 +259,7 @@ jobs:
             test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-mfi.json")" = "$GITHUB_SHA"
             gh release upload "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build" --notes-file "$notes"
+            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version ($build)" --notes-file "$notes"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
