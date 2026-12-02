@@ -19,13 +19,13 @@ final class UpdateStub: URLProtocol {
 @main
 struct UpdateSmoke {
     static func main() async throws {
-        let base = "https://github.com/oooooohmygad/MotoLink/releases/download/v1.0.1-build13/"
+        let base = "https://github.com/oooooohmygad/MotoLink/releases/download/v1.0.1.13/"
         let api = "https://api.github.com/repos/oooooohmygad/MotoLink/releases/latest"
         let checksum = String(repeating: "a", count: 64)
         var manifest: [String: Any] = ["schemaVersion": 1, "product": "MotoLink", "platform": "ios",
-            "version": "1.0.1", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "v1.0.1-build13",
+            "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "v1.0.1.13",
             "ipaName": "MotoLink.ipa", "size": 100, "sha256": checksum, "notes": "Short summary"]
-        var release: [String: Any] = ["id": 1, "tag_name": "v1.0.1-build13", "body": "Full release notes",
+        var release: [String: Any] = ["id": 1, "tag_name": "v1.0.1.13", "body": "Full release notes",
             "draft": false, "prerelease": false, "assets": [
                 ["id": 2, "name": "MotoLink.ipa", "size": 100, "browser_download_url": base + "MotoLink.ipa"],
                 ["id": 3, "name": "ios-update.json", "size": 800, "browser_download_url": base + "ios-update.json"]]]
@@ -58,16 +58,16 @@ struct UpdateSmoke {
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let policy = AppUpdatePolicy(defaults: defaults)
-        assert(policy.shouldOffer(latest, installedVersion: "1.0.1", installedBuild: 12))
-        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1", installedBuild: 13))
-        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1", installedBuild: 14))
+        assert(policy.shouldOffer(latest, installedVersion: "1.0.1.12", installedBuild: 12))
+        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.13", installedBuild: 13))
+        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.14", installedBuild: 14))
         var lowerVersion = latest
-        lowerVersion.update = IOSUpdateMetadata(schemaVersion: 1, product: "MotoLink", platform: "ios", version: "0.1.0",
-            build: 14, minimumOSVersion: "16.4", releaseTag: "v0.1.0-build14", ipaName: "MotoLink.ipa", size: 100, sha256: checksum, notes: "Test")
-        assert(!policy.shouldOffer(lowerVersion, installedVersion: "1.0.1", installedBuild: 13), "Reject older version even with larger build")
+        lowerVersion.update = IOSUpdateMetadata(schemaVersion: 1, product: "MotoLink", platform: "ios", version: "0.1.0.14",
+            build: 14, minimumOSVersion: "16.4", releaseTag: "v0.1.0.14", ipaName: "MotoLink.ipa", size: 100, sha256: checksum, notes: "Test")
+        assert(!policy.shouldOffer(lowerVersion, installedVersion: "1.0.1.13", installedBuild: 13), "Reject older version even with larger revision")
         policy.ignore(latest)
-        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1", installedBuild: 12))
-        assert(policy.shouldOffer(lowerVersion, installedVersion: "0.0.9", installedBuild: 99), "Newer version wins even when build resets")
+        assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.12", installedBuild: 12))
+        assert(policy.shouldOffer(lowerVersion, installedVersion: "0.0.9.99", installedBuild: 99), "Newer version wins even when revision resets")
         policy.succeeded(now: 100_000)
         assert(!policy.shouldCheck(now: 100_001))
         assert(policy.shouldCheck(now: 100_000 + 86400))

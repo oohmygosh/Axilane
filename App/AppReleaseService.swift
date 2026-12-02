@@ -83,8 +83,9 @@ struct ReleaseVersion: Comparable {
     let components: [Int]
     init?(_ value: String) {
         let parts = value.split(separator: ".", omittingEmptySubsequences: false)
-        // 3 段为上游基线（1.0.1），4 段为本仓库修订（1.0.0.1）。
-        guard (3...4).contains(parts.count) else { return nil }
+        // 1–4 段：系统版本可能写作 "16" 或 "16.4"，发布版本为 3 段（上游）
+        // 或 4 段（含本仓库修订，如 1.0.0.1）。
+        guard (1...4).contains(parts.count) else { return nil }
         let numbers = parts.compactMap { part -> Int? in
             guard !part.isEmpty, part.utf8.allSatisfy({ (48...57).contains($0) }) else { return nil }
             return Int(part)
