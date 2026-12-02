@@ -110,12 +110,12 @@ jobs:
           umask 077
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          ipa="build/MotoLink-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           tmp=$(mktemp -d "$RUNNER_TEMP/motolink-personal.XXXXXX")
           trap 'rm -rf "$tmp"' EXIT
           mkdir -p encrypted-assets
-          python3 - "$ipa" "$tmp/MotoLink-${version}-build${build}-local-only.ipa" <<'PY'
+          python3 - "$ipa" "$tmp/MotoLink-${version}-local-only.ipa" <<'PY'
           import base64, os, sys, zipfile
           pairs = {
               "certificate.p7b": "MOTOLINK_CERTIFICATE",
@@ -138,7 +138,7 @@ jobs:
                   raise SystemExit("Personal IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-local-only.ipa.age" "$tmp/MotoLink-${version}-build${build}-local-only.ipa"
+          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-local-only.ipa.age" "$tmp/MotoLink-${version}-local-only.ipa"
           printf 'MotoLink %s Build %s（age 加密 · 含 MFi 身份）\n\n本包用 age 加密，需用对应私钥解密后才能安装。包内含 certificate.p7b、leaf.cer 与 private.x963，请勿把解密后的 IPA 分发或上传到公开位置。\n' "$version" "$build" > "encrypted-assets/motolink-enc-notes.txt"
           python3 Tools/verify_public.py --index
       - uses: actions/upload-artifact@v4
@@ -187,7 +187,7 @@ jobs:
           umask 077
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          ipa="build/MotoLink-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           mkdir -p bundled-assets
           python3 - "$ipa" "bundled-assets/MotoLink-${version}.ipa" <<'PY'
