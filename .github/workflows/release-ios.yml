@@ -3,13 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'public: standard release; personal: encrypted personal IPA'
+        description: 'public: identity-free release; personal: age-encrypted personal IPA; bundled: public IPA with bundled MFi identity (plaintext, high risk)'
         type: choice
         required: true
         default: personal
         options:
           - personal
           - public
+          - bundled
       recipient:
         description: 'Personal build: age public recipient (age1...), never a private key'
         type: string
@@ -145,6 +146,117 @@ jobs:
           path: encrypted-assets/*.ipa.age
           if-no-files-found: error
           retention-days: 1
+  bundled:
+    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'bundled'
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source and release metadata
+        run: |
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_public.py --history HEAD
+          python3 Tools/verify_motolink.py
+          python3 Tools/check_release.py
+          python3 Tools/verify_legacy62.py
+      - name: Regression tests
+        run: |
+          bash Tools/test_bms.sh
+          bash Tools/test_concurrency_handlebar.sh
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
+          /tmp/motolink-update-smoke
+      - name: Build identity-free application
+        run: bash build_ipa.sh --public
+      - name: Assemble bundled-identity IPA
+        shell: bash
+        env:
+          MOTOLINK_CERTIFICATE: ${{ secrets.MOTOLINK_CERTIFICATE }}
+          MOTOLINK_LEAF: ${{ secrets.MOTOLINK_LEAF }}
+          MOTOLINK_PRIVATE_KEY: ${{ secrets.MOTOLINK_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          python3 Tools/verify_public.py --ipa "$ipa"
+          mkdir -p bundled-assets
+          python3 - "$ipa" "bundled-assets/MotoLink-${version}-build${build}-mfi.ipa" <<'PY'
+          import base64, os, sys, zipfile
+          pairs = {
+              "certificate.p7b": "MOTOLINK_CERTIFICATE",
+              "leaf.cer": "MOTOLINK_LEAF",
+              "private.x963": "MOTOLINK_PRIVATE_KEY",
+          }
+          try:
+              data = {name: base64.b64decode("".join(os.environ[var].split()), validate=True) for name, var in pairs.items()}
+              if any(not value for value in data.values()):
+                  raise ValueError("empty")
+          except (KeyError, ValueError):
+              raise SystemExit("A required identity secret is missing or invalid Base64.")
+          with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2], "w") as dst:
+              for entry in src.infolist():
+                  dst.writestr(entry, src.read(entry))
+              for name, value in data.items():
+                  dst.writestr("Payload/MotoLink.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
+          with zipfile.ZipFile(sys.argv[2]) as z:
+              if z.testzip() is not None:
+                  raise SystemExit("Bundled-identity IPA failed integrity verification.")
+          PY
+          unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
+          printf 'MotoLink %s Build %s（含 MFi 身份）\n\n⚠️ 本包内含 certificate.p7b、leaf.cer 与 private.x963（私钥），请勿再分发或上传到公开位置；泄露会使 MFi 授权面临被吊销风险。仅限授权设备侧载使用。\n' "$version" "$build" > "$RUNNER_TEMP/motolink-mfi-notes.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motolink-bundled-identity
+          path: bundled-assets/
+          if-no-files-found: error
+          retention-days: 1
+  publish-bundled:
+    needs: bundled
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: motolink-bundled-identity
+          path: bundled-assets
+      - name: Publish bundled-identity IPA
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          tag="v${version}-build${build}-mfi"
+          ipa="bundled-assets/MotoLink-${version}-build${build}-mfi.ipa"
+          notes="$RUNNER_TEMP/motolink-mfi-notes.txt"
+          test -f "$ipa" || { echo 'Missing bundled IPA.'; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$RUNNER_TEMP/existing-mfi.json" 2>/dev/null; then
+            if test "$(jq -r .isDraft "$RUNNER_TEMP/existing-mfi.json")" = false; then
+              echo 'MFI version already published. Refusing to overwrite.'
+              exit 1
+            fi
+            test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-mfi.json")" = "$GITHUB_SHA"
+            gh release upload "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build (MFi 身份版)" --notes-file "$notes"
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
   publish:
     needs: build
     runs-on: ubuntu-latest
