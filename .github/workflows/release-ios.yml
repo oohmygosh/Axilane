@@ -213,8 +213,12 @@ jobs:
                   raise SystemExit("Bundled-identity IPA failed integrity verification.")
           PY
           unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          printf 'MotoLink %s (%s)\n\n保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过。\n' "$version" "$build" > "bundled-assets/motolink-mfi-notes.txt"
-          python3 Tools/make_ios_update.py "bundled-assets/MotoLink-${version}-build${build}.ipa" --notes "bundled-assets/motolink-mfi-notes.txt" --output "bundled-assets/ios-update.json"
+          ipa="bundled-assets/MotoLink-${version}-build${build}.ipa"
+          # 应用内更新提示用的简短摘要
+          printf '保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。\n' > "bundled-assets/update-notes.txt"
+          python3 Tools/make_ios_update.py "$ipa" --notes "bundled-assets/update-notes.txt" --output "bundled-assets/ios-update.json"
+          # Release 正文：标题 + 完整变更 + 安装与更新
+          python3 Tools/make_release_notes.py --ipa "$ipa" --output "bundled-assets/release-notes.md" --asset-name "$(basename "$ipa")"
       - uses: actions/upload-artifact@v4
         with:
           name: motolink-bundled-identity
@@ -247,9 +251,10 @@ jobs:
           tag="v${version}-build${build}"
           ipa="bundled-assets/MotoLink-${version}-build${build}.ipa"
           manifest="bundled-assets/ios-update.json"
-          notes="bundled-assets/motolink-mfi-notes.txt"
+          notes="bundled-assets/release-notes.md"
           test -f "$ipa" || { echo 'Missing bundled IPA.'; exit 1; }
           test -f "$manifest" || { echo 'Missing update manifest.'; exit 1; }
+          test -f "$notes" || { echo 'Missing release notes.'; exit 1; }
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$RUNNER_TEMP/existing-mfi.json" 2>/dev/null; then
             if test "$(jq -r .isDraft "$RUNNER_TEMP/existing-mfi.json")" = false; then
@@ -259,7 +264,7 @@ jobs:
             test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-mfi.json")" = "$GITHUB_SHA"
             gh release upload "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version ($build)" --notes-file "$notes"
+            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version" --notes-file "$notes"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
