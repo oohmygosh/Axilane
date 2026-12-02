@@ -38,5 +38,6 @@ __pycache__/
 analysis/
 reference/
 
-# Entire local-only identity directory (all file types, including nested files)
-/App/BundledIdentity/
+# Local-only identity contents; only an empty directory marker is tracked
+/App/BundledIdentity/*
+!/App/BundledIdentity/.gitkeep

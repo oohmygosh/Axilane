@@ -3,7 +3,7 @@
   ".githooks/pre-push": "7d7f40869d57e805e98f8793c2e72b3c70a25d44b1f55f9e5b424a5f26377083",
   ".github/workflows/build-ios.yml": "47c392d4cd54fbbe9b72b2eed3e7a034694b01b0e2a044e5a7597d4f4a3008a7",
   ".github/workflows/sync-upstream.yml": "9899abf40b1ef4ba351d29c6183a9bfc9678d70255284596e36c7b92c1407511",
-  ".gitignore": "24808737af3ad52616e8c836af36e77a3f37f99139eb221cf53aeb17255f7c88",
+  ".gitignore": "10353deede359765c69737da404dd10dd69d34147cdfb4a342f067d55b1cdfea",
   "App/ANTBMSClient.swift": "e524e9fe61a11f4737103dfbb57d32cd4e24cfe1741aabb84a6df439b875d7a5",
   "App/ANTBMSController.swift": "a4422848b3f6dab8866978b836f88f536ba6687667926b41378fd295eebad360",
   "App/AppReleaseService.swift": "7834700581437f6f599ae501be9a282e6240ac1e5a1e052cd7c4d2b29cdfc8d0",
@@ -40,7 +40,7 @@
   "Tools/sync_upstream.sh": "c0673f847eec7cfefa4285c015d1555517c47f2e20fe656270137c670d68f7f1",
   "Tools/test_concurrency_handlebar.sh": "a48b8946aea148945f680926018327a63e8b08d5b949f8b89e4b93b8339c6b47",
   "Tools/verify_motolink.py": "69e4168e6a32f3fe73ba678103acabc074ea7ed413fb5146db1d819a007ea849",
-  "Tools/verify_public.py": "a432179df6984e3441ae44b34e57dcdfe18b84e963735e220728b4ec02ab557b",
+  "Tools/verify_public.py": "955ff2fb4e81e161542e50a411b59af15dff108b9faf82410198e46b60cf2cd9",
   "build_ipa.sh": "071abf4d3f4035fcf0cb882ce91aa14f34e2f40901a29ab0be609d588a06bb21",
   "publish_local.sh": "1dcb2c75423ceeda6b8836135001576827c4ce3fdd5eb2dc797c5b06aaad1eb2"
 }

@@ -18,10 +18,24 @@ def forbidden(name):
 def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args])
 
-def check(names):
+KEEP = "App/BundledIdentity/.gitkeep"
+
+def check(names, allow_marker=False):
     # Never print file contents or key material.
-    if any(forbidden(n) for n in names if n):
+    if any(forbidden(n) for n in names if n and not (allow_marker and n == KEEP)):
         raise SystemExit('Blocked: private identity/credential path found. Nothing may be published until removed from the proposed Git history or IPA.')
+
+def check_marker(ref=None, index=False):
+    empty = subprocess.check_output(['git', '-C', str(ROOT), 'hash-object', '--stdin'], input=b'').strip()
+    raw = git('ls-files', '--stage', '-z', '--', KEEP) if index else git('ls-tree', '-r', '-z', ref, '--', KEEP)
+    for entry in raw.split(b'\0'):
+        if not entry:
+            continue
+        meta, name = entry.split(b'\t', 1)
+        fields = meta.split()
+        expected = [b'100644', empty, b'0'] if index else [b'100644', b'blob', empty]
+        if name != KEEP.encode() or fields != expected:
+            raise SystemExit('Blocked: BundledIdentity marker must be an empty regular file.')
 
 def check_ipa(path):
     if path.name.endswith('-local-only.ipa'):
@@ -51,7 +65,15 @@ def main():
         raw=git('ls-tree','-r','--name-only','-z',args.tree)
     else:
         raw=git('log','--full-history','-m','--format=','--name-only','-z',args.history,'--')
-    check(n.lstrip('\n') for n in raw.decode('utf-8','surrogateescape').split('\0'))
+    check((n.lstrip('\n') for n in raw.decode('utf-8','surrogateescape').split('\0')), allow_marker=True)
+    if args.index:
+        check_marker(index=True)
+    elif args.tree:
+        check_marker(ref=args.tree)
+    else:
+        check_marker(ref=args.history)
+        for commit in set(git('log', '--full-history', '-m', '--format=%H', args.history, '--', KEEP).decode().split()):
+            check_marker(ref=commit)
     print('Git identity path check passed.')
 
 if __name__ == '__main__':
