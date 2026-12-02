@@ -121,8 +121,41 @@ struct AppReleaseService {
     let session: URLSession
     init(session: URLSession = .shared) { self.session = session }
 
+    /// GitHub 匿名 API 每 IP 每小时仅 60 次，共享出口很容易触发 403/429。
+    /// 这条回退路径只用 github.com 的 atom feed 与发布资产直链，不消耗 API 额度。
+    private func latestWithoutAPI() async throws -> AppRelease {
+        let feedURL = AppRelease.repository.appendingPathComponent("releases.atom")
+        let (feedData, _) = try await read(feedURL.absoluteString, allowGitHubWeb: true)
+        guard feedData.count <= 512 * 1024,
+              let feed = String(data: feedData, encoding: .utf8) else { throw ReleaseError.invalid }
+        guard let tag = Self.firstReleaseTag(in: feed), !tag.isEmpty else { throw ReleaseError.missing }
+
+        let manifestURL = AppRelease.repository.appendingPathComponent("releases/latest/download/ios-update.json")
+        let (metadataData, _) = try await read(manifestURL.absoluteString, allowGitHubWeb: true)
+        guard metadataData.count <= 128 * 1024 else { throw ReleaseError.invalid }
+        let metadata = try JSONDecoder().decode(IOSUpdateMetadata.self, from: metadataData)
+        let expectedVersion = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        guard metadata.releaseTag == tag, metadata.version == expectedVersion,
+              ReleaseVersion(metadata.version) != nil else { throw ReleaseError.invalid }
+
+        let ipaURL = AppRelease.repository.appendingPathComponent("releases/latest/download").appendingPathComponent(metadata.ipaName)
+        let release = AppRelease(id: 0, tag_name: tag, name: "MotoLink \(metadata.version)", body: metadata.notes,
+                                 published_at: nil, draft: false, prerelease: false,
+                                 assets: [AppRelease.Asset(id: 0, name: metadata.ipaName, size: metadata.size,
+                                                           browser_download_url: ipaURL, digest: "sha256:" + metadata.sha256)],
+                                 update: nil)
+        var result = release
+        result.update = metadata
+        return result
+    }
+
     func latest() async throws -> AppRelease {
-        var release = try await publishedLatest()
+        var release: AppRelease
+        do { release = try await publishedLatest() }
+        catch ReleaseError.response(let status) where status == 403 || status == 429 {
+            return try await latestWithoutAPI()
+        }
+        catch ReleaseError.invalid { return try await latestWithoutAPI() }
         let manifests = release.assets.filter { $0.name == "ios-update.json" }
         guard !manifests.isEmpty else { throw ReleaseError.missingMetadata }
         let address = AppRelease.repository.appendingPathComponent("releases/download")
@@ -131,7 +164,7 @@ struct AppReleaseService {
               manifests[0].size > 0, manifests[0].size <= 128 * 1024 else { throw ReleaseError.invalid }
         // Fetch on every actual check, even when already current. The attachment's download_count
         // is only an approximate request count, not unique users or guaranteed successful checks.
-        let (metadataData, _) = try await read(address.absoluteString)
+        let (metadataData, _) = try await read(address.absoluteString, allowGitHubWeb: true)
         guard metadataData.count <= 128 * 1024 else { throw ReleaseError.invalid }
         let metadata = try JSONDecoder().decode(IOSUpdateMetadata.self, from: metadataData)
         try metadata.validate(for: release)
@@ -149,7 +182,16 @@ struct AppReleaseService {
     }
 
     // Browsing history must not download the manifest or inflate its check-count proxy.
-    func latestTag() async throws -> String { try await publishedLatest().tag_name }
+    func latestTag() async throws -> String {
+        do { return try await publishedLatest().tag_name }
+        catch ReleaseError.response(let status) where status == 403 || status == 429 {
+            let feedURL = AppRelease.repository.appendingPathComponent("releases.atom")
+            let (data, _) = try await read(feedURL.absoluteString, allowGitHubWeb: true)
+            guard let feed = String(data: data, encoding: .utf8),
+                  let tag = Self.firstReleaseTag(in: feed) else { throw ReleaseError.missing }
+            return tag
+        }
+    }
 
     private func publishedLatest() async throws -> AppRelease {
         let (data, _) = try await read("https://api.github.com/repos/oooooohmygad/MotoLink/releases/latest")
@@ -164,8 +206,14 @@ struct AppReleaseService {
         return Page(releases: releases, hasNext: response.value(forHTTPHeaderField: "Link")?.contains("rel=\"next\"") == true)
     }
 
-    private func read(_ address: String) async throws -> (Data, HTTPURLResponse) {
-        var request = URLRequest(url: URL(string: address)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+    private func read(_ address: String, allowGitHubWeb: Bool = false) async throws -> (Data, HTTPURLResponse) {
+        guard let url = URL(string: address) else { throw ReleaseError.invalid }
+        if !allowGitHubWeb, url.host?.lowercased() != "api.github.com" { throw ReleaseError.invalid }
+        if allowGitHubWeb {
+            // atom feed / 发布资产直链均走 github.com，不占匿名 API 额度。
+            guard url.host?.lowercased() == "github.com", url.scheme?.lowercased() == "https" else { throw ReleaseError.invalid }
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("MotoLink-iOS", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
@@ -175,6 +223,14 @@ struct AppReleaseService {
         guard http.statusCode == 200 else { throw ReleaseError.response(http.statusCode) }
         guard data.count < 4 * 1024 * 1024 else { throw ReleaseError.invalid }
         return (data, http)
+    }
+
+    /// Extract the newest release tag from GitHub's public releases.atom feed.
+    private static func firstReleaseTag(in feed: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: "releases/tag/([^\"<>\\s]+)"),
+              let match = regex.firstMatch(in: feed, range: NSRange(feed.startIndex..., in: feed)),
+              let range = Range(match.range(at: 1), in: feed) else { return nil }
+        return String(feed[range])
     }
 
     static func decoder() -> JSONDecoder {
