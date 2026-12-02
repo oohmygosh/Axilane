@@ -1,10 +1,19 @@
 name: Publish MotoLink iOS
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/release-ios.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'public: standard release; personal: encrypted personal IPA'
+        type: choice
+        required: true
+        default: personal
+        options:
+          - personal
+          - public
+      recipient:
+        description: 'Personal build: age public recipient (age1...), never a private key'
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -12,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main'
+    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && inputs.mode == 'public'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -54,6 +63,88 @@ jobs:
           path: release-assets/
           if-no-files-found: error
           retention-days: 7
+  personal:
+    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'personal'
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate encryption recipient and source
+        shell: bash
+        env:
+          AGE_RECIPIENT: ${{ inputs.recipient }}
+        run: |
+          set -euo pipefail
+          [[ "$AGE_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]] || { echo 'Supply an age public recipient; never supply its private identity.'; exit 1; }
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_public.py --history HEAD
+          python3 Tools/verify_motolink.py
+          python3 Tools/check_release.py
+          python3 Tools/verify_legacy62.py
+          command -v age >/dev/null || brew install age
+          printf test | age -r "$AGE_RECIPIENT" >/dev/null
+      - name: Regression tests
+        run: |
+          bash Tools/test_bms.sh
+          bash Tools/test_concurrency_handlebar.sh
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
+          /tmp/motolink-update-smoke
+      - name: Build identity-free application
+        run: bash build_ipa.sh --public
+      - name: Assemble and encrypt personal package
+        shell: bash
+        env:
+          AGE_RECIPIENT: ${{ inputs.recipient }}
+          MOTOLINK_CERTIFICATE: ${{ secrets.MOTOLINK_CERTIFICATE }}
+          MOTOLINK_LEAF: ${{ secrets.MOTOLINK_LEAF }}
+          MOTOLINK_PRIVATE_KEY: ${{ secrets.MOTOLINK_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          python3 Tools/verify_public.py --ipa "$ipa"
+          tmp=$(mktemp -d "$RUNNER_TEMP/motolink-personal.XXXXXX")
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir -p encrypted-assets
+          python3 - "$ipa" "$tmp/MotoLink-${version}-build${build}-local-only.ipa" <<'PY'
+          import base64, os, sys, zipfile
+          pairs = {
+              "certificate.p7b": "MOTOLINK_CERTIFICATE",
+              "leaf.cer": "MOTOLINK_LEAF",
+              "private.x963": "MOTOLINK_PRIVATE_KEY",
+          }
+          try:
+              data = {name: base64.b64decode("".join(os.environ[var].split()), validate=True) for name,var in pairs.items()}
+              if any(not value for value in data.values()):
+                  raise ValueError("empty")
+          except (KeyError, ValueError):
+              raise SystemExit("A required identity secret is missing or invalid Base64.")
+          with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2], "w") as dst:
+              for entry in src.infolist():
+                  dst.writestr(entry, src.read(entry))
+              for name, value in data.items():
+                  dst.writestr("Payload/MotoLink.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
+          with zipfile.ZipFile(sys.argv[2]) as z:
+              if z.testzip() is not None:
+                  raise SystemExit("Personal IPA failed integrity verification.")
+          PY
+          unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
+          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-build${build}-local-only.ipa.age" "$tmp/MotoLink-${version}-build${build}-local-only.ipa"
+          python3 Tools/verify_public.py --index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motolink-personal-encrypted
+          path: encrypted-assets/*.ipa.age
+          if-no-files-found: error
+          retention-days: 1
   publish:
     needs: build
     runs-on: ubuntu-latest
