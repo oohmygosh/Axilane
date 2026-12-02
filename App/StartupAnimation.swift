@@ -16,10 +16,19 @@ final class StartupAnimation {
         surface.isUserInteractionEnabled = false
         surface.accessibilityElementsHidden = true
 
-        let symbol = UIImageView(image: UIImage(named: "BrandMark"))
-        symbol.contentMode = .scaleAspectFit
+        let symbol = UIView()
         symbol.translatesAutoresizingMaskIntoConstraints = false
         surface.addSubview(symbol)
+        let artwork = UIImageView(image: UIImage(named: "BrandMark"))
+        artwork.contentMode = .scaleAspectFit
+        artwork.translatesAutoresizingMaskIntoConstraints = false
+        symbol.addSubview(artwork)
+        NSLayoutConstraint.activate([
+            artwork.leadingAnchor.constraint(equalTo: symbol.leadingAnchor),
+            artwork.trailingAnchor.constraint(equalTo: symbol.trailingAnchor),
+            artwork.topAnchor.constraint(equalTo: symbol.topAnchor),
+            artwork.bottomAnchor.constraint(equalTo: symbol.bottomAnchor)
+        ])
         let name = UILabel()
         name.translatesAutoresizingMaskIntoConstraints = false
         name.text = "MotoLink"
@@ -46,37 +55,88 @@ final class StartupAnimation {
         window.accessibilityElementsHidden = true
         window.rootViewController = controller
         overlay = window
+
+        // Set initial opacity before the overlay becomes visible.
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+        artwork.alpha = reduceMotion ? 1 : 0
+        name.alpha = reduceMotion ? 1 : 0
         window.isHidden = false
         window.layoutIfNeeded()
         surface.layoutIfNeeded()
 
-        // Set the pre-animation state before the overlay's first rendered frame so the
-        // mark never flashes at full size, and the sequence is visible after the
-        // system launch screen hands off.
-        name.alpha = 0
-        if UIAccessibility.isReduceMotionEnabled {
-            // Static lockup, but held long enough to be seen. No transform or opacity choreography.
-            name.alpha = 1
-            dismiss(window, after: 0.6, duration: 0.25)
+        if reduceMotion {
+            dismiss(window, after: 0.38, duration: 0.15)
             return
         }
-        symbol.alpha = 0
-        symbol.transform = CGAffineTransform(scaleX: 0.86, y: 0.86)
-        name.transform = CGAffineTransform(translationX: 0, y: 8)
-        window.layoutIfNeeded()
 
-        // The MotoLink mark settles in first, then the wordmark rises beneath it.
-        UIView.animate(withDuration: 0.42, delay: 0.04, usingSpringWithDamping: 0.82,
-                       initialSpringVelocity: 0.6,
+        // Draw the two existing Split Trace polygons, in their existing colors.
+        // Coordinates match Branding/MotoLink.svg's 100 x 100 master exactly.
+        // The solid reveal uses the unchanged BrandMark image asset.
+        let traces: [(points: [CGPoint], color: UIColor)] = [
+            ([
+                .init(x: 16, y: 65), .init(x: 31, y: 35), .init(x: 40, y: 35),
+                .init(x: 43, y: 49), .init(x: 57, y: 35), .init(x: 66, y: 35),
+                .init(x: 51, y: 65), .init(x: 41, y: 65), .init(x: 48, y: 51),
+                .init(x: 37, y: 62), .init(x: 34, y: 49), .init(x: 26, y: 65)
+            ], ink),
+            ([
+                .init(x: 57, y: 65), .init(x: 69, y: 41), .init(x: 79, y: 41),
+                .init(x: 71, y: 56), .init(x: 84, y: 56), .init(x: 79.5, y: 65)
+            ], UIColor(red: 72/255, green: 220/255, blue: 198/255, alpha: 1))
+        ]
+        let scale = min(symbol.bounds.width, symbol.bounds.height) / 100
+        func position(_ point: CGPoint) -> CGPoint {
+            CGPoint(x: symbol.bounds.midX + (point.x - 50) * scale,
+                    y: symbol.bounds.midY + (point.y - 50) * scale)
+        }
+
+        for trace in traces {
+            let path = UIBezierPath()
+            path.move(to: position(trace.points[0]))
+            for point in trace.points.dropFirst() {
+                path.addLine(to: position(point))
+            }
+            path.close()
+
+            let contour = CAShapeLayer()
+            contour.frame = symbol.bounds
+            contour.path = path.cgPath
+            contour.fillColor = UIColor.clear.cgColor
+            contour.strokeColor = trace.color.cgColor
+            contour.lineWidth = 0.85
+            contour.lineJoin = .round
+            contour.strokeEnd = 1
+            contour.opacity = 0
+            symbol.layer.addSublayer(contour)
+
+            let draw = CABasicAnimation(keyPath: "strokeEnd")
+            draw.fromValue = 0.18
+            draw.toValue = 1
+            draw.duration = 0.30
+            draw.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            draw.fillMode = .forwards
+            let fade = CAKeyframeAnimation(keyPath: "opacity")
+            fade.values = [0.35, 0.95, 0]
+            fade.keyTimes = [0, 0.55, 1]
+            fade.duration = 0.46
+            fade.timingFunctions = [CAMediaTimingFunction(name: .easeOut),
+                                    CAMediaTimingFunction(name: .easeIn)]
+            let reveal = CAAnimationGroup()
+            reveal.animations = [draw, fade]
+            reveal.duration = 0.46
+            reveal.isRemovedOnCompletion = true
+            contour.add(reveal, forKey: "launch.contour")
+        }
+
+        UIView.animate(withDuration: 0.24, delay: 0.22,
+                       options: [.curveEaseInOut, .allowUserInteraction]) {
+            artwork.alpha = 1
+        }
+        UIView.animate(withDuration: 0.24, delay: 0.38,
                        options: [.curveEaseOut, .allowUserInteraction]) {
-            symbol.alpha = 1
-            symbol.transform = .identity
-        }
-        UIView.animate(withDuration: 0.3, delay: 0.3, options: [.curveEaseOut, .allowUserInteraction]) {
             name.alpha = 1
-            name.transform = .identity
         }
-        dismiss(window, after: 1.15, duration: 0.3)
+        dismiss(window, after: 0.88, duration: 0.22)
     }
 
     private func dismiss(_ window: UIWindow, after delay: TimeInterval, duration: TimeInterval) {
