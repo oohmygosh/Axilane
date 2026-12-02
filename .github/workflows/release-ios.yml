@@ -1,0 +1,113 @@
+name: Publish MotoLink iOS
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: motolink-ios-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify source and release metadata
+        run: |
+          python3 Tools/verify_public.py --history HEAD
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_motolink.py
+          python3 Tools/check_release.py
+          python3 Tools/verify_legacy62.py
+      - name: Regression tests
+        run: |
+          bash Tools/test_bms.sh
+          bash Tools/test_concurrency_handlebar.sh
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
+          /tmp/motolink-update-smoke
+      - name: Build unsigned public IPA
+        run: bash build_ipa.sh --public
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          ipa="build/MotoLink-${version}-build${build}-unsigned.ipa"
+          python3 Tools/verify_public.py --ipa "$ipa"
+          mkdir -p release-assets
+          cp "$ipa" release-assets/
+          printf 'MotoLink %s Build %s\n\n首次独立版本。保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过，不含本地认证材料，尚未完成真机验证。\n' "$version" "$build" > "$RUNNER_TEMP/motolink-notes.txt"
+          python3 Tools/make_ios_update.py "$ipa" --notes "$RUNNER_TEMP/motolink-notes.txt" --output release-assets/ios-update.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motolink-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: motolink-release-assets
+          path: release-assets
+      - name: Verify package and publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 Tools/check_release.py)
+          build=$(python3 Tools/check_release.py --build-number)
+          tag="v${version}-build${build}"
+          ipa="release-assets/MotoLink-${version}-build${build}-unsigned.ipa"
+          manifest=release-assets/ios-update.json
+          python3 Tools/verify_public.py --ipa "$ipa"
+          python3 - "$ipa" "$manifest" "$version" "$build" "$tag" "$RUNNER_TEMP/motolink-notes.txt" <<'PY'
+          import hashlib,json,sys,zipfile,plistlib
+          from pathlib import Path
+          ipa,manifest,version,build,tag,notes=sys.argv[1:]
+          p=Path(ipa)
+          m=json.loads(Path(manifest).read_text())
+          with zipfile.ZipFile(p) as z:
+              pl=plistlib.loads(z.read("Payload/MotoLink.app/Info.plist"))
+          assert pl["CFBundleShortVersionString"]==version and pl["CFBundleVersion"]==build
+          assert m["product"]=="MotoLink" and m["platform"]=="ios"
+          assert m["version"]==version and m["build"]==int(build)
+          assert m["ipaName"]==p.name and m["releaseTag"]==tag
+          assert m["size"]==p.stat().st_size
+          with p.open("rb") as f:
+              assert m["sha256"]==hashlib.file_digest(f,"sha256").hexdigest()
+          Path(notes).write_text(m["notes"])
+          PY
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish > "$RUNNER_TEMP/existing-release.json" 2>/dev/null; then
+            if test "$(jq -r .isDraft "$RUNNER_TEMP/existing-release.json")" = false; then
+              echo 'Version already published. Refusing to overwrite.'
+              exit 1
+            fi
+            test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-release.json")" = "$GITHUB_SHA"
+            gh release upload "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build" --notes-file "$RUNNER_TEMP/motolink-notes.txt"
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
