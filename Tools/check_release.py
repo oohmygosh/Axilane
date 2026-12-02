@@ -20,6 +20,23 @@ FOUR = r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){3}'
 THREE = r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'
 
 
+def release_values(info):
+    release, short, build = (info.get(k, '') for k in KEYS)
+    if not all(isinstance(v, str) for v in (release, short, build)):
+        raise ValueError('Release metadata must be strings')
+    if not re.fullmatch(FOUR, release):
+        raise ValueError('CWReleaseVersion must be four-part, e.g. 1.0.0.1')
+    if not re.fullmatch(THREE, short):
+        raise ValueError('CFBundleShortVersionString must be three-part (iOS requirement)')
+    if release.rsplit('.', 1)[0] != short:
+        raise ValueError('CFBundleShortVersionString must be the first three parts of CWReleaseVersion')
+    if not re.fullmatch(r'[1-9][0-9]*', build):
+        raise ValueError('CFBundleVersion must be a positive integer')
+    if int(build) != int(release.rsplit('.', 1)[1]):
+        raise ValueError('CFBundleVersion must equal the trailing revision of CWReleaseVersion')
+    return release, short, build
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--built-plist', type=Path)
@@ -27,19 +44,10 @@ def main():
     args = parser.parse_args()
     with (ROOT / 'App/Info.plist').open('rb') as f:
         info = plistlib.load(f)
-    release, short, build = (info.get(k, '') for k in KEYS)
-    if not all(isinstance(v, str) for v in (release, short, build)):
-        parser.error('Release metadata must be strings')
-    if not re.fullmatch(FOUR, release):
-        parser.error('CWReleaseVersion must be four-part, e.g. 1.0.0.1')
-    if not re.fullmatch(THREE, short):
-        parser.error('CFBundleShortVersionString must be three-part (iOS requirement)')
-    if release.rsplit('.', 1)[0] != short:
-        parser.error('CFBundleShortVersionString must be the first three parts of CWReleaseVersion')
-    if not re.fullmatch(r'[1-9][0-9]*', build):
-        parser.error('CFBundleVersion must be a positive integer')
-    if int(build) != int(release.rsplit('.', 1)[1]):
-        parser.error('CFBundleVersion must equal the trailing revision of CWReleaseVersion')
+    try:
+        release, short, build = release_values(info)
+    except ValueError as error:
+        parser.error(str(error))
     notes = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     # Only the MotoLink section is governed by this scheme; the archived CarWithin
     # history below its own banner keeps the older three-part/Build headings.

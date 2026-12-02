@@ -2,7 +2,7 @@
 # Run the production ZEEHO output/codec with a native in-memory instrument transport.
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-zeeho_bms_dir="$(mktemp -d "${TMPDIR:-/tmp}/carwithin-zeeho-bms.XXXXXX")"
+zeeho_bms_dir="$(mktemp -d "${TMPDIR:-/tmp}/motolink-zeeho-bms.XXXXXX")"
 trap 'rm -rf "$zeeho_bms_dir"' EXIT
 # Compile the production error type without importing the unrelated receiver configuration graph.
 python3 - "$project_root/App/ReceiverConfiguration.swift" "$zeeho_bms_dir/ConfigurationError.swift" <<'PYTHON'

@@ -74,7 +74,7 @@ final class CarPlayAudio {
     private let feedbackLock = NSLock()
     private var renderedSampleTime: UInt32?
     private var browserClock: (rtp: UInt32, host: UInt64)?
-    private static let renderQueue = DispatchQueue(label: "TDSCarKit.audio", qos: .userInteractive)
+    private static let renderQueue = DispatchQueue(label: "MotoLink.audio", qos: .userInteractive)
     // Audio decoding never blocks the video/RTSP queue. All streams share this queue.
     private static var playingStreams = 0
     #if os(iOS)

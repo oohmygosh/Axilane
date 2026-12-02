@@ -46,7 +46,7 @@ final class CfmotoOutput {
     private var session: Session?
 
     init(name: String = "cfmoto") {
-        queue = DispatchQueue(label: "CarWithin.\(name)", qos: .userInitiated)
+        queue = DispatchQueue(label: "MotoLink.\(name)", qos: .userInitiated)
     }
 
     deinit { stop() }

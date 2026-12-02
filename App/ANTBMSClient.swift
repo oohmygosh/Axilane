@@ -623,7 +623,7 @@ final class ANTBMSClient {
             sample = worker.sample; status = worker.status; presentation = worker.presentation; devices = worker.devices
         }
     }
-    private let queue = DispatchQueue(label: "CarWithin.bms.telemetry", qos: .utility, autoreleaseFrequency: .workItem)
+    private let queue = DispatchQueue(label: "MotoLink.bms.telemetry", qos: .utility, autoreleaseFrequency: .workItem)
     private let worker: ANTBMSWorker
     private let delivery = LatestWork<(UInt64, Snapshot)>()
     // snapshot and deliveredRevision: main queue only. revision and publishPending: worker queue only.

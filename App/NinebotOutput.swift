@@ -18,7 +18,7 @@ final class NinebotOutput {
         case fiveInch, sevenInch, fourThreeInch
     }
 
-    private let queue = DispatchQueue(label: "CarWithin.ninebot", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "MotoLink.ninebot", qos: .userInitiated)
     private var session: Session?
 
     private var bmsImage: CGImage?

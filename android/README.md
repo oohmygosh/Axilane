@@ -1,6 +1,6 @@
-# CarWithin Android
+# MotoLink Android
 
-**简体中文** · [English](README.en.md) · [CarWithin 项目首页](../README.md)
+**简体中文** · [English](README.en.md) · [MotoLink 项目首页](../README.md)
 
 CarWithin 在同一台 Android 手机上接收系统 CarLife 画面，支持手机预览、触控回传和 Wi-Fi Direct 仪表投屏。
 
@@ -11,8 +11,8 @@ CarWithin 在同一台 Android 手机上接收系统 CarLife 画面，支持手�
 ## 开始使用
 
 1. 打开手机 Wi-Fi，让仪表进入其投屏或导航互联模式。
-2. 在 CarWithin 首页打开「当前输出」，选择仪表类型，扫描并连接自己的仪表。首次扫描按系统提示授予附近设备或位置权限。
-3. 回首页点「启动本机 CarLife」。进入 Car+ 后可回 CarWithin 查看界面或切换全屏。应用会向已连接的仪表发送画面，后续启动也会尝试重连上次成功连接的仪表。
+2. 在 MotoLink 首页打开「当前输出」，选择仪表类型，扫描并连接自己的仪表。首次扫描按系统提示授予附近设备或位置权限。
+3. 回首页点「启动本机 CarLife」。进入 Car+ 后可回 MotoLink 查看界面或切换全屏。应用会向已连接的仪表发送画面，后续启动也会尝试重连上次成功连接的仪表。
 4. 无画面时，从「当前输出」先测试动态测试图。使用结束后，在首页停止 CarLife。
 
 「设置 → 画面帧率」可选 20、25 或 30 FPS，用于本机 CarLife 和九号 5 寸。实际帧率取决于手机和仪表。其他仪表沿用各自的投屏预设。
@@ -24,7 +24,7 @@ CarWithin 在同一台 Android 手机上接收系统 CarLife 画面，支持手�
 | OPPO PHB110，Android 16 | 已验证本机 CarLife 出画与触控 |
 | 九号 KZ110 5 寸 | 已验证 OPPO 同机 CarLife 到仪表出画 |
 | 九号 7 寸、九号 4.3 寸 | 实验模式，待对应仪表验证 |
-| 台铃 4.3 寸、极核 6.2 寸 | 已接入协议预设，待 CarWithin 真机验证 |
+| 台铃 4.3 寸、极核 6.2 寸 | 已接入协议预设，待 MotoLink 真机验证 |
 
 ## 从源码构建
 

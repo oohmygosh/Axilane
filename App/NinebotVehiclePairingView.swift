@@ -44,9 +44,9 @@ struct NinebotVehiclePairingView: View {
             return .systemRed
         case .scanning, .connecting, .discovering, .preparing,
              .pairing, .authenticating, .starting, .stopping:
-            return .systemBlue
+            return .instrumentTeal
         case .idle:
-            return connection.garage.selected == nil ? .systemGray : .systemBlue
+            return connection.garage.selected == nil ? .systemGray : .instrumentTeal
         }
     }
 
@@ -263,7 +263,7 @@ struct NinebotVehiclePairingView: View {
                     vehicleRow(
                         vehicle.name,
                         subtitle: subtitle,
-                        icon: ("scooter", isSelected ? .systemBlue : .systemGray),
+                        icon: ("scooter", isSelected ? .instrumentTeal : .systemGray),
                         selected: isSelected
                     ) {
                         connection.selectVehicle(vehicle.id)
@@ -354,7 +354,7 @@ struct NinebotVehiclePairingView: View {
                 } label: {
                     HStack(spacing: 14) {
                         SettingsIconBadge(symbol: "antenna.radiowaves.left.and.right",
-                                          color: connection.canScan ? .systemBlue : .systemGray)
+                                          color: connection.canScan ? .instrumentTeal : .systemGray)
                         Text(CWL("扫描附近车辆"))
                             .font(.body)
                             .foregroundStyle(connection.canScan ? Color.primary : Color.secondary)
@@ -415,7 +415,7 @@ struct NinebotVehiclePairingView: View {
             guideRow(
                 CWL("1. 扫描并连接车辆"),
                 description: CWL("给车辆通电并靠近车头，点击「扫描附近车辆」后点选自己的车辆。"),
-                icon: ("antenna.radiowaves.left.and.right", .systemBlue)
+                icon: ("antenna.radiowaves.left.and.right", .instrumentTeal)
             )
             guideRow(
                 CWL("2. 等待就绪再按 P 键"),
@@ -513,7 +513,7 @@ struct NinebotVehicleDiagnosticsLogView: View {
                     } label: {
                         HStack(spacing: 14) {
                             SettingsIconBadge(symbol: copiedLogs ? "checkmark" : "doc.on.doc.fill",
-                                              color: copiedLogs ? .systemGreen : .systemBlue)
+                                              color: copiedLogs ? .systemGreen : .instrumentTeal)
                             Text(copiedLogs ? CWL("已复制蓝牙日志") : CWL("复制蓝牙日志"))
                                 .font(.body)
                                 .foregroundStyle(.primary)
@@ -555,10 +555,10 @@ private struct SettingsIconBadge: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color(uiColor: color))
+                .fill(Color(uiColor: color).opacity(0.13))
             Image(systemName: symbol)
                 .font(.system(size: symbolSize, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color(uiColor: color))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -577,7 +577,7 @@ private struct PairingActionButtonStyle: ButtonStyle {
 
     private var foregroundColor: Color {
         switch kind {
-        case .primary: return .white
+        case .primary: return Color(uiColor: .instrumentOnTeal)
         case .tinted(let color): return Color(uiColor: color)
         case .secondary: return .primary
         }
@@ -585,7 +585,7 @@ private struct PairingActionButtonStyle: ButtonStyle {
 
     private var backgroundColor: Color {
         switch kind {
-        case .primary: return Color(uiColor: .systemBlue)
+        case .primary: return Color(uiColor: .instrumentTeal)
         case .tinted(let color): return Color(uiColor: color).opacity(0.12)
         case .secondary: return Color(uiColor: .tertiarySystemFill)
         }

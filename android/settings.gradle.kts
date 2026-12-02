@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CarWithin"
+rootProject.name = "MotoLink"
 include(":app")

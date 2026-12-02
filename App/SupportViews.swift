@@ -206,7 +206,7 @@ final class ContributionsViewController: UITableViewController {
             content.text = CWL("联系作者")
             content.secondaryText = DeveloperSupport.email
             content.image = UIImage(systemName: "envelope")
-            content.imageProperties.tintColor = .systemBlue
+            content.imageProperties.tintColor = .instrumentTeal
             cell.accessoryType = .disclosureIndicator; cell.selectionStyle = .default
         }
         cell.contentConfiguration = content
@@ -224,7 +224,7 @@ final class ContributionsViewController: UITableViewController {
 
 final class SupportInformationViewController: UITableViewController {
     private let rules: [(String, String, String, UIColor)] = [
-        (CWL("展示昵称"), CWL("优先使用备注昵称。未备注时，微信使用赞赏昵称，支付宝使用脱敏姓名。"), "person.text.rectangle", .systemBlue),
+        (CWL("展示昵称"), CWL("优先使用备注昵称。未备注时，微信使用赞赏昵称，支付宝使用脱敏姓名。"), "person.text.rectangle", .instrumentTeal),
         (CWL("匿名或不上名单"), CWL("备注「匿名」隐藏昵称；备注「不上名单」不展示。也可通过邮件修改或移除。"), "hand.raised.fill", .systemTeal),
         (CWL("累计与颜色"), CWL("昵称颜色按累计赞赏金额区分，仅用于表达感谢，不展示具体金额。"), "paintpalette.fill", .systemPurple)
     ]
@@ -366,7 +366,7 @@ final class DeveloperSupportViewController: UITableViewController {
             content.text = CWL("感谢你对开发与维护的支持")
             content.textProperties.font = .preferredFont(forTextStyle: .headline)
             content.textProperties.numberOfLines = 0
-            content.secondaryText = CWL("赞赏完全自愿，感谢每一份心意。")
+            content.secondaryText = CWL("赞赏款项支付给上游项目作者，不影响 MotoLink 的使用。")
             content.secondaryTextProperties.numberOfLines = 0
             cell.contentConfiguration = content
             return cell
@@ -392,9 +392,9 @@ final class DeveloperSupportViewController: UITableViewController {
 
     private func paymentCard(wechat: Bool) -> UIView {
         let card = UIView()
-        card.backgroundColor = .secondarySystemGroupedBackground
+        card.backgroundColor = .instrumentPanel
         card.layer.cornerRadius = 20; card.layer.cornerCurve = .continuous
-        let color: UIColor = wechat ? .systemGreen : .systemBlue
+        let color: UIColor = wechat ? .systemGreen : .instrumentTeal
         let title = UILabel()
         title.text = wechat ? CWL("微信赞赏") : CWL("支付宝")
         title.font = .preferredFont(forTextStyle: .headline); title.adjustsFontForContentSizeCategory = true
@@ -475,7 +475,7 @@ final class DeveloperSupportViewController: UITableViewController {
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
                 let prompt = UIAlertController(title: CWL("需要保存照片的权限"),
-                    message: CWL("请在系统设置中允许 CarWithin 添加照片，然后重试。"), preferredStyle: .alert)
+                    message: CWL("请在系统设置中允许 MotoLink 添加照片，然后重试。"), preferredStyle: .alert)
                 prompt.addAction(UIAlertAction(title: CWL("取消"), style: .cancel))
                 prompt.addAction(UIAlertAction(title: CWL("打开设置"), style: .default) { _ in
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

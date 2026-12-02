@@ -1,4 +1,4 @@
-# CarWithin Android 第三方声明 / Third-party notices
+# MotoLink Android 第三方声明 / Third-party notices
 
 - [CarNine](https://github.com/xiaolu5hao/CarNine-Ninebot)，提交 f97b9300d62a2737c098a58108057b3e25960b72。CarLife 会话和软件解码模块按 Apache-2.0 引入并适配。保留 [LICENSE](app/src/main/assets/licenses/CarNine-LICENSE.txt) 与 [NOTICE](app/src/main/assets/licenses/CarNine-NOTICE.txt)。
 - [KCP](https://github.com/skywind3000/kcp)。Kcp.java 通过 Ninebot Pro 使用其可靠 UDP 核心的 Java 移植，保留 [MIT 许可](app/src/main/assets/licenses/KCP-LICENSE.txt)。

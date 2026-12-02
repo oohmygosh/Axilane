@@ -54,7 +54,7 @@ struct UpdateSmoke {
         try publish()
         UpdateStub.requests.removeAll()
         _ = try await service.latest()
-        let suite = "CarWithin.UpdateSmoke." + UUID().uuidString
+        let suite = "MotoLink.UpdateSmoke." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let policy = AppUpdatePolicy(defaults: defaults)
@@ -88,6 +88,23 @@ struct UpdateSmoke {
         try publish()
         do { _ = try await service.latest(); fatalError("Missing manifest accepted") }
         catch ReleaseError.missingMetadata {}
+        let feedURL = "https://github.com/oooooohmygad/MotoLink/releases.atom"
+        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/MotoLink/releases/tag/v1.0.1.13"/></entry></feed>"#
+        UpdateStub.responses[feedURL] = (200, Data(feed.utf8))
+        manifest["size"] = 100
+        for status in [403, 429] {
+            try publish()
+            UpdateStub.responses[api] = (status, Data())
+            let fallback = try await service.latest()
+            assert(fallback.ipa?.browser_download_url.absoluteString == base + "MotoLink.ipa" && fallback.ipa?.sha256 == checksum)
+            let fallbackTag = try await service.latestTag()
+            assert(fallbackTag == "v1.0.1.13")
+        }
+        manifest["build"] = 14
+        try publish()
+        UpdateStub.responses[api] = (403, Data())
+        do { _ = try await service.latest(); fatalError("Fallback accepted mismatched revision") }
+        catch ReleaseError.invalid {}
         print("JSON discovery, strict validation, version-first ordering, ignore and fetch-count checks passed")
     }
 }

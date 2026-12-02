@@ -7,6 +7,7 @@ enum LocalTLSIdentity {
     private static let keyTag = Data("com.carplays.browser-https.key".utf8)
     /// Internal Keychain label from before the rename; kept so the trusted certificate survives updates.
     private static let certificateLabel = CWL("CarPlays 浏览器 HTTPS")
+    // These Keychain tags and labels identify installed trust material, not the display brand.
     private static let rootTag = Data("com.carwithin.browser-https.root".utf8)
     private static let rootLabel = "CarWithin HTTPS Root"
     private static let addressesKey = "browserHTTPSAddresses.v2"
@@ -32,7 +33,7 @@ enum LocalTLSIdentity {
             return Result(identity: existing.identity, rootDER: rootDER, created: false)
         }
         let wanted = Array(Set(addresses)).sorted()
-        let created = try create(addresses: wanted, rootKey: rootKey)
+        let created = try create(addresses: wanted, rootKey: rootKey, rootDER: rootDER)
         defaults.set(wanted, forKey: addressesKey)
         defaults.set(created.expiry, forKey: expiryKey)
         return Result(identity: created.identity, rootDER: rootDER, created: true)
@@ -94,16 +95,16 @@ enum LocalTLSIdentity {
             key = item as! SecKey
         }
         if let cert = try? findCertificate(label: rootLabel) { return (key, SecCertificateCopyData(cert) as Data) }
-        let (der, _) = try encodeCertificate(key: key, issuerKey: key, addresses: [], isRoot: true)
+        let (der, _) = try encodeCertificate(key: key, issuerKey: key, addresses: [], root: nil)
         _ = try storeCertificate(der, label: rootLabel)
         return (key, der)
     }
 
-    private static func create(addresses: [String], rootKey: SecKey) throws -> (identity: SecIdentity, expiry: Date) {
+    private static func create(addresses: [String], rootKey: SecKey, rootDER: Data) throws -> (identity: SecIdentity, expiry: Date) {
         SecItemDelete(keychain.merging([kSecClass: kSecClassCertificate, kSecAttrLabel: certificateLabel]) { $1 } as CFDictionary)
         SecItemDelete(keychain.merging([kSecClass: kSecClassKey, kSecAttrApplicationTag: keyTag]) { $1 } as CFDictionary)
         let key = try createKey(tag: keyTag)
-        let (der, notAfter) = try encodeCertificate(key: key, issuerKey: rootKey, addresses: addresses, isRoot: false)
+        let (der, notAfter) = try encodeCertificate(key: key, issuerKey: rootKey, addresses: addresses, root: rootDER)
         return (try identity(for: storeCertificate(der, label: certificateLabel)), notAfter)
     }
 
@@ -136,15 +137,26 @@ enum LocalTLSIdentity {
         return point
     }
 
-    private static func encodeCertificate(key: SecKey, issuerKey: SecKey, addresses: [String], isRoot: Bool)
+    private static func encodeCertificate(key: SecKey, issuerKey: SecKey, addresses: [String], root: Data?)
         throws -> (der: Data, notAfter: Date) {
         let point = try publicKeyPoint(key)
-        let issuerPoint = isRoot ? point : try publicKeyPoint(issuerKey)
-        let suffix = SHA256.hash(data: issuerPoint).prefix(4).map { String(format: "%02X", $0) }.joined()
-        let issuer = name("CarWithin HTTPS " + suffix)
+        let issuer: Data
+        let isRoot = root == nil
+        if let root {
+            // Our local CAs use a single UTF-8 common name. Reuse the installed CA’s
+            // actual name on renewal: changing it would break previously granted trust.
+            var commonName: CFString?
+            guard let certificate = SecCertificateCreateWithData(nil, root as CFData),
+                  SecCertificateCopyCommonName(certificate, &commonName) == errSecSuccess,
+                  let commonName else { throw TLSIdentityError.certificate(CWL("证书编码无效")) }
+            issuer = name(commonName as String)
+        } else {
+            let suffix = SHA256.hash(data: point).prefix(4).map { String(format: "%02X", $0) }.joined()
+            issuer = name("MotoLink HTTPS " + suffix)
+        }
         let notBefore = Date().addingTimeInterval(-3600)
         let notAfter = Date().addingTimeInterval((isRoot ? 3650 : 397) * 86_400)
-        let tbs = tbsCertificate(publicKey: point, issuer: issuer, subject: isRoot ? issuer : name("CarWithin"),
+        let tbs = tbsCertificate(publicKey: point, issuer: issuer, subject: isRoot ? issuer : name("MotoLink"),
                                  addresses: addresses, notBefore: notBefore, notAfter: notAfter, isRoot: isRoot)
         var error: Unmanaged<CFError>?
         guard let signature = SecKeyCreateSignature(issuerKey, .ecdsaSignatureMessageX962SHA256, tbs as CFData, &error) as Data? else {
@@ -232,16 +244,17 @@ enum LocalTLSIdentity {
 extension LocalTLSIdentity {
     static func profile(root: Data) throws -> Data {
         let id = fingerprint(root).replacingOccurrences(of: ":", with: "").prefix(16)
+        // Stable per-CA ID allows a newly named profile to replace the installed profile.
         let identifier = "com.carwithin.https.\(id)"
         let certificate: [String: Any] = [
             "PayloadType": "com.apple.security.root", "PayloadVersion": 1,
             "PayloadUUID": UUID().uuidString, "PayloadIdentifier": identifier + ".root",
-            "PayloadDisplayName": CWL("CarWithin HTTPS 根证书"), "PayloadContent": root
+            "PayloadDisplayName": CWL("MotoLink HTTPS 根证书"), "PayloadContent": root
         ]
         let configuration: [String: Any] = [
             "PayloadType": "Configuration", "PayloadVersion": 1,
             "PayloadUUID": UUID().uuidString, "PayloadIdentifier": identifier,
-            "PayloadDisplayName": "CarWithin HTTPS", "PayloadContent": [certificate]
+            "PayloadDisplayName": "MotoLink HTTPS", "PayloadContent": [certificate]
         ]
         return try PropertyListSerialization.data(fromPropertyList: configuration, format: .xml, options: 0)
     }
@@ -249,15 +262,15 @@ extension LocalTLSIdentity {
     static func setupPage(root: Data, port: UInt16) -> Data {
         Data("""
         <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>CarWithin HTTPS</title><style>
+        <title>MotoLink HTTPS</title><style>
         :root{color-scheme:light dark}body{max-width:40rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui}
         code{overflow-wrap:anywhere}li{margin:.75rem 0}
         </style>
-        <h1>\(CWL("配置 CarWithin HTTPS"))</h1>
+        <h1>\(CWL("配置 MotoLink HTTPS"))</h1>
         <ol>
-        <li>\(CWL("在 CarWithin 的日志中核对根证书 SHA-256"))<br><code>\(fingerprint(root))</code></li>
-        <li>iPhone / iPad：<a href="/carwithin.mobileconfig">\(CWL("下载描述文件"))</a>\(CWL("，在「设置」安装。之后进入「通用 → 关于本机 → 证书信任设置」，为该证书启用完全信任。"))</li>
-        <li>Android：<a href="/carwithin.crt" download>\(CWL("下载 CA 证书"))</a>\(CWL("，在系统「设置」搜索「安装证书」，选择「CA 证书」，安装下载的文件。不同机型的菜单名称可能不同。安装后用支持系统用户证书的浏览器打开 HTTPS 接收页。"))</li>
+        <li>\(CWL("在 MotoLink 的日志中核对根证书 SHA-256"))<br><code>\(fingerprint(root))</code></li>
+        <li>iPhone / iPad：<a href="/motolink.mobileconfig">\(CWL("下载描述文件"))</a>\(CWL("，在「设置」安装。之后进入「通用 → 关于本机 → 证书信任设置」，为该证书启用完全信任。"))</li>
+        <li>Android：<a href="/motolink.crt" download>\(CWL("下载 CA 证书"))</a>\(CWL("，在系统「设置」搜索「安装证书」，选择「CA 证书」，安装下载的文件。不同机型的菜单名称可能不同。安装后用支持系统用户证书的浏览器打开 HTTPS 接收页。"))</li>
         </ol>
         <p><a id="play" href="/">\(CWL("打开 HTTPS 接收页"))</a> · <a href="/">\(CWL("使用 HTTP 接收页"))</a></p>
         <script>document.getElementById('play').href='https://'+location.hostname+':\(port)/';</script>

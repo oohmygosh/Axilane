@@ -138,7 +138,7 @@ struct ReleaseHistoryView: View {
                                 Text(CWL("当前安装")).foregroundStyle(.secondary).font(.caption)
                             }
                             if release.tag_name == latestTag {
-                                Text(CWL("最新发布")).foregroundStyle(.blue).font(.caption)
+                                Text(CWL("最新发布")).foregroundStyle(Color(uiColor: .instrumentTeal)).font(.caption)
                             }
                         }
                         if let date = release.published_at {
@@ -224,7 +224,7 @@ struct ReleaseDetailView: View {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(status, systemImage: automatic ? "arrow.down.circle" : "info.circle")
-                        .font(.subheadline.weight(.medium)).foregroundStyle(.blue)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Color(uiColor: .instrumentTeal))
                     Text("MotoLink \(release.version)").font(.title2.bold())
                     if let update = release.update {
                         Text(CWL("发布构建 {1}", [String(describing: update.build)])).font(.subheadline).foregroundStyle(.secondary)
@@ -248,7 +248,7 @@ struct ReleaseDetailView: View {
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(Color(uiColor: .instrumentCanvas))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
                 if !supportedOS {
@@ -275,7 +275,7 @@ struct ReleaseDetailView: View {
             .padding(.bottom, 12)
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(Color(uiColor: .instrumentCanvas))
             .overlay(alignment: .top) { Divider() }
         }
         .navigationTitle(automatic ? CWL("版本更新") : CWL("版本详情"))
@@ -309,8 +309,8 @@ private struct ReleaseActionStyle: ButtonStyle {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(kind == .primary ? Color.white : kind == .secondary ? Color.blue : Color.secondary)
-            .background(kind == .primary ? Color.blue : kind == .secondary ? Color.blue.opacity(0.1) : Color.clear,
+            .foregroundStyle(kind == .primary ? Color(uiColor: .instrumentOnTeal) : kind == .secondary ? Color(uiColor: .instrumentTeal) : Color.secondary)
+            .background(kind == .primary ? Color(uiColor: .instrumentTeal) : kind == .secondary ? Color(uiColor: .instrumentTeal).opacity(0.1) : Color.clear,
                         in: RoundedRectangle(cornerRadius: 14))
             .overlay {
                 if kind == .outline {
@@ -457,7 +457,7 @@ private struct ReleaseNotesView: View {
                 if block.code {
                     Text(block.text).font(.system(.footnote, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10))
+                        .padding(12).background(Color(uiColor: .instrumentPanel), in: RoundedRectangle(cornerRadius: 10))
                 } else {
                     Text(.init(block.text))
                         .font(block.heading > 0 ? .headline : .body)

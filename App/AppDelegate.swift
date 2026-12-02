@@ -20,7 +20,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: scene)
         let navigation = UINavigationController(rootViewController: ReceiverViewController())
         CWNativeAppearance.apply(to: navigation.navigationBar)
-        window.tintColor = .systemBlue
+        window.tintColor = .instrumentTeal
         window.rootViewController = navigation
         window.makeKeyAndVisible()
         self.window = window
@@ -60,12 +60,30 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 enum CWNativeAppearance {
     static func apply(to bar: UINavigationBar) {
         let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .instrumentPanel
         appearance.titleTextAttributes = [.foregroundColor: UIColor.label]
         appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.label]
         bar.standardAppearance = appearance
         bar.scrollEdgeAppearance = appearance
         bar.compactAppearance = appearance
-        bar.tintColor = .systemBlue
+        bar.tintColor = .instrumentTeal
     }
+}
+
+// Instrument surfaces follow system appearance; semantic warnings retain system colors.
+extension UIColor {
+    private static func instrumentColor(light: UInt32, dark: UInt32) -> UIColor {
+        UIColor { traits in
+            let rgb = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((rgb >> 16) & 255) / 255,
+                           green: CGFloat((rgb >> 8) & 255) / 255,
+                           blue: CGFloat(rgb & 255) / 255, alpha: 1)
+        }
+    }
+    static let instrumentTeal = instrumentColor(light: 0x00665F, dark: 0x71DFCB)
+    static let instrumentCanvas = instrumentColor(light: 0xEDF2F0, dark: 0x101718)
+    static let instrumentPanel = instrumentColor(light: 0xFFFFFF, dark: 0x1B2526)
+    static let instrumentFill = instrumentColor(light: 0xDDEDE8, dark: 0x203635)
+    static let instrumentOnTeal = instrumentColor(light: 0xFFFFFF, dark: 0x092B28)
 }

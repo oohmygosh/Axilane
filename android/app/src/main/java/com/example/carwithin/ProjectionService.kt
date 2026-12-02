@@ -271,7 +271,7 @@ class ProjectionService : Service() {
 
     internal fun record(message: String) {
         if (message.isBlank()) return
-        android.util.Log.i("CarWithin", message)
+        android.util.Log.i("MotoLink", message)
         mutableState.update { it.copy(logs = (listOf(message) + it.logs).take(30)) }
     }
 
@@ -282,7 +282,7 @@ class ProjectionService : Service() {
         val stop = PendingIntent.getService(this, 0, Intent(this, ProjectionService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_slideshow)
-            .setContentTitle("CarWithin")
+            .setContentTitle(getString(R.string.app_name))
             .setContentText("车联会话运行中")
             .setContentIntent(open)
             .setOngoing(true)
@@ -433,7 +433,7 @@ class ProjectionService : Service() {
             lastReport = now
             lastReceived = received
             lastRendered = rendered
-            android.util.Log.i("CarWithinPreview", description + " · 解码输入丢帧 " + surfaceDecoder.dropped)
+            android.util.Log.i("MotoLinkPreview", description + " · 解码输入丢帧 " + surfaceDecoder.dropped)
             dispatch { mutableState.update { it.copy(source = description, width = actualWidth, height = actualHeight) } }
             if (surfaceDecoder.needsKeyFrame && now - lastRequested >= 3000) {
                 lastRequested = now

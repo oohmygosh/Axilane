@@ -1,21 +1,16 @@
 # MotoLink
 
-智能骑行互联系统 · 基于 [CarWithin](https://github.com/xmz28/CarWithin)（xmz28 及贡献者）的独立二次开发。
+**MotoLink 1.0.0.1** · 摩托车仪表互联。连接手机与仪表，查看受支持 BMS 的电池数据，使用车把控制投屏。车型及功能支持范围以应用内选项为准。
 
-**MotoLink 1.0.0 Build 1** · 初始上游基线 CarWithin v1.0.7（`856a1a5b525b26794921da51444add167dba3bb7`）。
+[下载 iOS 版](https://github.com/oooooohmygad/MotoLink/releases/latest) · [更新记录](CHANGELOG.md) · [设计规范](DESIGN.md)
 
-- CarPlay 投屏、黄金锂电与其他受支持的 BMS 读取、极核仪表适配、车把控制。
-- 黄金锂电通信曾在旧版本实机读取成功；本独立版尚未完成真机压力测试和 Xcode 编译。
-- iOS 16.0+；保留原协议与原 Bundle ID，使用自己的合法签名配置。
+## 安装与开发
 
-## 下载及编译
+- iOS / iPadOS 16.0 及以上。下载 `MotoLink-1.0.0.1.ipa`，使用自己的签名配置安装。覆盖安装请沿用原有签名与最终 Bundle ID；同版本重发需手动下载。
+- 在 macOS / Xcode 上执行 `bash build_ipa.sh --public` 生成可发布的未签名 IPA。请勿把个人认证材料加入仓库或公开安装包。
+- Android 客户端源码位于 [android](android/)。iOS IPA 不能安装到 Android 设备。
+- 项目独立发布，按 [上游同步说明](MOTOLINK-SYNC.md) 维护。系统安装标识、配对记录及设备要求的协议字符串不随品牌变化。
 
-[独立发布页面](https://github.com/oooooohmygad/MotoLink/releases)（首次发布前为空）。在 macOS/Xcode 上执行 `bash build_ipa.sh`，输出 `build/MotoLink-1.0.0-build1-unsigned.ipa`。IPA 需要自行合法签名安装。不要提交本机认证材料。默认构建在本地身份三件套完整时包含它们，缺失时生成无身份包；`bash build_ipa.sh --public` 明确排除身份。源码始终不跟踪 `App/BundledIdentity/`。公开 Release 仅分发有权公开的资源，自动发布草稿使用 `bash publish_local.sh`（需要 GitHub CLI 登录，拒绝已知私钥路径）。
+## 来源与许可
 
-## 开发与同步
-
-`main` 为正式源码；`upstream-sync` 镜像上游 main；`integration/upstream-*` 为候选合并分支。每六小时检查一次，冲突不自动解决、正式分支不自动覆盖。详见 [MOTOLINK-SYNC.md](MOTOLINK-SYNC.md)。
-
-## 致谢及许可证
-
-保留 CarWithin 原作者及贡献者的全部版权与许可声明。项目遵循 [AGPL-3.0](LICENSE)，第三方代码见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。[上游历史说明](README.upstream.md) · [英文原版说明](README.en.md) · [统一更新记录（历次修复、优化、合并及测试）](CHANGELOG.md)。
+MotoLink 基于 [CarWithin](https://github.com/xmz28/CarWithin)（xmz28 及贡献者）二次开发，初始上游基线为 v1.0.7。历史资料和版权声明保留原名。见 [AGPL-3.0 许可证](LICENSE)、[第三方声明](THIRD_PARTY_NOTICES.txt) 与 [上游原版说明](README.upstream.md)。

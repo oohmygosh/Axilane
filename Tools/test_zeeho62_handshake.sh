@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-stage="$(mktemp -d /private/tmp/carwithin-zeeho62.XXXXXX)"
+stage="$(mktemp -d /private/tmp/motolink-zeeho62.XXXXXX)"
 trap 'rm -rf "$stage"' EXIT
 python3 - "$root" "$stage" <<'PY'
 from pathlib import Path

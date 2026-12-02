@@ -6,7 +6,6 @@ mode="${1:---auto}"
 [[ $# -le 1 && ( "$mode" == --auto || "$mode" == --public || "$mode" == --local-only ) ]] || { echo 'Usage: bash build_ipa.sh [--auto|--public|--local-only]' >&2; exit 1; }
 # Default: use the local identity if all required files exist; --public excludes it.
 [[ "$(uname -s)" == Darwin ]] || { echo 'Requires macOS and Xcode.' >&2; exit 1; }
-export TDS_BUNDLE_IDENTIFIER="${TDS_BUNDLE_IDENTIFIER:-com.hanlinlin.carwithin.dev}"
 mkdir -p build
 release_version="$(python3 Tools/check_release.py)"
 build_number="$(python3 Tools/check_release.py --build-number)"

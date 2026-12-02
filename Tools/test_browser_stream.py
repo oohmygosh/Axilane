@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify CarWithin's live LAN transport (WebSocket packets, not browser rendering)."""
+"""Verify MotoLink's live LAN transport (WebSocket packets, not browser rendering)."""
 
 import argparse
 import asyncio

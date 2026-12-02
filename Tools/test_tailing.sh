@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-work_dir="$(mktemp -d /private/tmp/carwithin-tailing.XXXXXX)"
+work_dir="$(mktemp -d /private/tmp/motolink-tailing.XXXXXX)"
 trap 'rm -rf "$work_dir"' EXIT
 swiftc -swift-version 5 -D TAILING_MEDIA_SMOKE \
   "$project_root"/Sources/TDSCarKitCore/{Binary,VideoCodec,AnnexB,Localization}.swift \

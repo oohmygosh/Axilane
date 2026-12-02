@@ -27,7 +27,7 @@ final class BMSLiveSummaryView: UIView {
                 tile.axis = .vertical; tile.spacing = 4
                 tile.isLayoutMarginsRelativeArrangement = true
                 tile.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
-                tile.backgroundColor = .tertiarySystemFill; tile.layer.cornerRadius = 16; tile.layer.cornerCurve = .continuous
+                tile.backgroundColor = .instrumentFill; tile.layer.cornerRadius = 16; tile.layer.cornerCurve = .continuous
                 tile.isAccessibilityElement = true; tile.accessibilityLabel = field.title
                 values[field] = value; tiles[field] = tile; row.addArrangedSubview(tile)
             }
@@ -63,7 +63,7 @@ final class BMSLiveSummaryView: UIView {
         for (field, label) in values {
             let text = reading.map { field.text($0).replacingOccurrences(of: "压差 ", with: "") } ?? "--"
             label.text = text
-            label.textColor = reading == nil ? .secondaryLabel : .label
+            label.textColor = reading == nil ? .secondaryLabel : .instrumentTeal
             tiles[field]?.accessibilityValue = reading == nil ? "没有实时数据" : text
         }
     }

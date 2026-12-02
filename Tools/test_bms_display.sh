@@ -2,7 +2,7 @@
 # Production CoreText/CoreGraphics bitmap rendering and Core Image placement on native macOS.
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-display_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/carwithin-bms-display.XXXXXX")"
+display_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/motolink-bms-display.XXXXXX")"
 trap 'rm -rf "$display_test_dir"' EXIT
 swiftc -swift-version 5 \
     "$project_root/Sources/TDSCarKitCore/Localization.swift" \

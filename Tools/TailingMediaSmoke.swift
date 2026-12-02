@@ -146,7 +146,7 @@ func tailingMediaSmoke() throws {
         } catch { failure.set(error) }
     }
     let output = TailingOutputSession(localAddress: "127.0.0.1", targetAddress: "127.0.0.1",
-        phone: TailingPhoneInfo(package: "test.carwithin", versionCode: 12, model: "iPhone", systemVersion: "16.0",
+        phone: TailingPhoneInfo(package: "test.motolink", versionCode: 12, model: "iPhone", systemVersion: "16.0",
             width: 1320, height: 2868, rotation: 0), log: { print($0) }, ports: ports, identityProvider: { identity })
     defer { output.close() }
     output.start()

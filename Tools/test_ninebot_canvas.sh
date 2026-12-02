@@ -2,7 +2,7 @@
 # Real Core Image / JPEG composition on native macOS; no simulator.
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-canvas_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/carwithin-ninebot-canvas.XXXXXX")"
+canvas_test_dir="$(mktemp -d "${TMPDIR:-/tmp}/motolink-ninebot-canvas.XXXXXX")"
 trap 'rm -rf "$canvas_test_dir"' EXIT
 "${SWIFTC:-swiftc}" -swift-version 5 \
     "$project_root/Sources/TDSCarKitCore/BMSFamily.swift" \

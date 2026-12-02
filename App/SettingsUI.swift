@@ -99,14 +99,15 @@ final class StatusLabel: UILabel {
 enum SettingsIcon {
     private static var cache: [String: UIImage] = [:]
     static func image(_ symbol: String, _ color: UIColor) -> UIImage {
-        let key = "\(symbol)|\(color.description)"
+        let resolved = color.resolvedColor(with: UITraitCollection.current)
+        let key = "\(symbol)|\(resolved.description)"
         if let cached = cache[key] { return cached }
         let size = CGSize(width: 29, height: 29)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
-            color.setFill()
+            resolved.withAlphaComponent(0.13).setFill()
             UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 7).fill()
             let configuration = UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
-            if let glyph = UIImage(systemName: symbol, withConfiguration: configuration)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+            if let glyph = UIImage(systemName: symbol, withConfiguration: configuration)?.withTintColor(resolved, renderingMode: .alwaysOriginal) {
                 let fitted = glyph.size.width > 22 ? CGSize(width: 22, height: glyph.size.height * 22 / glyph.size.width) : glyph.size
                 glyph.draw(in: CGRect(x: (size.width - fitted.width) / 2, y: (size.height - fitted.height) / 2, width: fitted.width, height: fitted.height))
             }
@@ -214,7 +215,7 @@ final class SettingsPageController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        tableView.backgroundColor = .systemGroupedBackground
+        tableView.backgroundColor = .instrumentCanvas
         tableView.separatorColor = .separator
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 52

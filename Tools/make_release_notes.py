@@ -3,7 +3,7 @@
 """Build a GitHub Release body from the newest CHANGELOG entry for the exact IPA.
 
 Body layout mirrors the upstream project's release notes:
-    # MotoLink <version>（<build>）
+    # MotoLink <version>
 
     <body paragraphs / bullets>
 
@@ -32,7 +32,7 @@ def read_ipa_versions(ipa):
 
 
 def changelog_section(version, build):
-    """Return the Markdown body under the matching '## [version] — Build N' heading."""
+    """Return the Markdown body under the matching '## [version]' heading."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     heading = re.compile(r"^## \[%s\]\s*$" % re.escape(version), re.M)
     match = heading.search(text)
@@ -58,16 +58,23 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--asset-name", required=True, help="IPA asset file name shown in the notes")
     parser.add_argument("--extra-assets", default="", help="Comma separated extra asset names")
+    parser.add_argument("--summary-output", type=Path, help="Optional plain-text summary for the update manifest")
     args = parser.parse_args()
 
     version, build, minimum = read_ipa_versions(args.ipa)
     body = changelog_section(version, build)
 
     extra = [x.strip() for x in args.extra_assets.split(",") if x.strip()]
-    attachments = "、".join(["对应源码", "`ios-update.json`"] + ["`%s`" % e for e in extra])
+    if args.summary_output:
+        # Populate the small update dialog from the same entry without headings or Markdown list markers.
+        lines = [line.strip().removeprefix("- ") for line in body.splitlines() if line.strip() and not line.startswith("#")]
+        summary = "\n".join(lines)
+        if len(summary.encode("utf-8")) > 2048:
+            summary = summary.encode("utf-8")[:2045].decode("utf-8", errors="ignore").rstrip() + "…"
+        args.summary_output.write_text(summary + "\n", encoding="utf-8")
 
     notes = "\n".join([
-        "# MotoLink %s（%s）" % (version, build),
+        f"# MotoLink {version}",
         "",
         body,
         "",

@@ -9,6 +9,8 @@ import re
 import zipfile
 from pathlib import Path
 
+from check_release import release_values
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -26,16 +28,15 @@ def main():
         if len(names) != 1:
             parser.error("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
-    # MotoLink uses a four-part release version (1.0.0.1). CFBundleShortVersionString
-    # stays three-part because iOS requires it, so the release identity comes from
-    # CWReleaseVersion while CFBundleVersion carries the trailing revision.
-    version = info.get("CWReleaseVersion") or info["CFBundleShortVersionString"]
-    build_text = info["CFBundleVersion"]
-    minimum = info["MinimumOSVersion"]
-    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){3}", version):
-        parser.error("version must have four numeric components")
-    if not re.fullmatch(r"[0-9]+", build_text) or int(build_text) <= 0:
-        parser.error("build must be a positive integer")
+    if info.get("CFBundleDisplayName") != "MotoLink":
+        parser.error("expected a MotoLink application")
+    try:
+        version, _, build_text = release_values(info)
+    except ValueError as error:
+        parser.error(str(error))
+    minimum = info.get("MinimumOSVersion", "")
+    if not isinstance(minimum, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", minimum):
+        parser.error("missing or invalid minimum iOS version")
     notes = args.notes.read_text(encoding="utf-8").strip()
     if not notes:
         parser.error("notes must not be empty")

@@ -42,7 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.carwithin.ui.theme.CarWithinTheme
+import com.example.carwithin.ui.theme.MotoLinkTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bound = bindService(Intent(this, ProjectionService::class.java), connection, Context.BIND_AUTO_CREATE)
-        setContent { CarWithinTheme { Interface() } }
+        setContent { MotoLinkTheme { Interface() } }
     }
 
     override fun onResume() {
@@ -205,7 +205,7 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(page != Page.HOME) { back() }
         if (page == Page.FULLSCREEN && service != null) {
-            Box(Modifier.fillMaxSize().background(UiColor(0xFF030819))) {
+            Box(Modifier.fillMaxSize().background(UiColor(0xFF101718))) {
                 AndroidView(
                     modifier = Modifier.align(Alignment.Center).fillMaxWidth()
                         .aspectRatio(state.width.toFloat() / state.height),
@@ -222,7 +222,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                         .statusBarsPadding().heightIn(min = 58.dp).padding(horizontal = 16.dp)) {
                         val title = when (page) {
-                            Page.HOME -> "CarWithin"
+                            Page.HOME -> "MotoLink"
                             Page.SETTINGS -> "设置"
                             Page.OUTPUT -> "仪表投屏"
                             Page.ABOUT -> "关于"
@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
                             (slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { -direction * it / 7 } +
                                 fadeOut(tween(140)))
                     },
-                    label = "CarWithin page transition",
+                    label = "MotoLink page transition",
                 ) { visiblePage ->
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -276,11 +276,11 @@ class MainActivity : ComponentActivity() {
                             Page.OUTPUT -> if (service != null) Output(service, state)
                             Page.SETTINGS -> {
                                 Group("连接与画面") {
-                                    Setting(Icons.Outlined.Share, Blue, "当前输出", state.model.title) { showOutput(Page.SETTINGS) }
+                                    Setting(Icons.Outlined.Share, Instrument, "当前输出", state.model.title) { showOutput(Page.SETTINGS) }
                                     Rule()
                                     var expanded by remember { mutableStateOf(false) }
                                     Box {
-                                        Setting(ImageVector.vectorResource(R.drawable.ic_frame_speed), Indigo, "画面帧率", "${state.fps} FPS",
+                                        Setting(ImageVector.vectorResource(R.drawable.ic_frame_speed), Graphite, "画面帧率", "${state.fps} FPS",
                                             enabled = idle) { expanded = true }
                                         DropdownMenu(expanded, { expanded = false }) {
                                             listOf(20, 25, 30).forEach { fps ->
@@ -297,7 +297,7 @@ class MainActivity : ComponentActivity() {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Group("更新") {
-                                    Setting(Icons.Outlined.Refresh, Blue, "自动检查更新", trailing = {
+                                    Setting(Icons.Outlined.Refresh, Instrument, "自动检查更新", trailing = {
                                         Switch(automatic, onCheckedChange = {
                                             automatic = it
                                             getSharedPreferences("android_updates", MODE_PRIVATE).edit()
@@ -306,15 +306,15 @@ class MainActivity : ComponentActivity() {
                                     })
                                 }
                                 Group("支持") {
-                                    Setting(Icons.Outlined.FavoriteBorder, Red, "关注作者", "抖音", external = true) { open("https://v.douyin.com/x64M2NbYj0A/") }
+                                    Setting(Icons.Outlined.FavoriteBorder, Red, "关注上游作者", "抖音", external = true) { open("https://v.douyin.com/x64M2NbYj0A/") }
                                     Rule()
-                                    Setting(ImageVector.vectorResource(R.drawable.ic_support_coffee), Orange, "请我喝杯咖啡", "支付宝", external = true) {
+                                    Setting(ImageVector.vectorResource(R.drawable.ic_support_coffee), Orange, "支持上游作者", "支付宝", external = true) {
                                         open("https://qr.alipay.com/fkx16608y1puemmltuocze0")
                                     }
                                     Rule()
-                                    Setting(Icons.Outlined.Build, Indigo, "诊断与实验") { page = Page.DIAGNOSTICS }
+                                    Setting(Icons.Outlined.Build, Graphite, "诊断与实验") { page = Page.DIAGNOSTICS }
                                     Rule()
-                                    Setting(Icons.Outlined.Info, Blue, "关于", BuildConfig.VERSION_NAME) { page = Page.ABOUT }
+                                    Setting(Icons.Outlined.Info, Instrument, "关于", BuildConfig.VERSION_NAME) { page = Page.ABOUT }
                                 }
                             }
                             Page.ABOUT -> {
@@ -327,7 +327,7 @@ class MainActivity : ComponentActivity() {
                                             Image(painterResource(R.drawable.carwithin_ios_icon), null,
                                                 Modifier.size(60.dp).clip(RoundedCornerShape(16.dp)))
                                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text("CarWithin", style = MaterialTheme.typography.titleLarge,
+                                                Text("MotoLink", style = MaterialTheme.typography.titleLarge,
                                                     fontWeight = FontWeight.Bold)
                                                 Text("Android ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）",
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -340,9 +340,9 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                                 Group("项目") {
-                                    Setting(Icons.Outlined.Share, Indigo, "GitHub 项目", external = true) { open(AndroidUpdates.REPO) }
+                                    Setting(Icons.Outlined.Share, Graphite, "GitHub 项目", external = true) { open(AndroidUpdates.REPO) }
                                     Rule()
-                                    Setting(Icons.Outlined.Info, Indigo, "第三方许可") {
+                                    Setting(Icons.Outlined.Info, Graphite, "第三方许可") {
                                         val text = listOf("CarNine-NOTICE.txt", "KCP-LICENSE.txt").joinToString("\n\n") { file ->
                                             assets.open("licenses/$file").bufferedReader().use { it.readText() }
                                         }
@@ -350,10 +350,10 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                                 Group("更新") {
-                                    Setting(Icons.Outlined.Refresh, Blue, "检查更新", if (checking) "正在检查" else null,
+                                    Setting(Icons.Outlined.Refresh, Instrument, "检查更新", if (checking) "正在检查" else null,
                                         enabled = !checking) { check(true) }
                                     Rule()
-                                    Setting(Icons.Outlined.DateRange, Indigo, "版本记录") { page = Page.HISTORY }
+                                    Setting(Icons.Outlined.DateRange, Graphite, "版本记录") { page = Page.HISTORY }
                                 }
                                 Text("Copyright © 2026 xmz28", Modifier.padding(horizontal = 8.dp),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -363,7 +363,7 @@ class MainActivity : ComponentActivity() {
                             }
                             Page.DIAGNOSTICS -> {
                                 Group("CarLife") {
-                                    Setting(Icons.AutoMirrored.Outlined.ArrowForward, Blue, "仅连接 CarLife", enabled = !state.carLifeRunning && service != null) {
+                                    Setting(Icons.AutoMirrored.Outlined.ArrowForward, Instrument, "仅连接 CarLife", enabled = !state.carLifeRunning && service != null) {
                                         service?.startCarLife()
                                     }
                                 }
@@ -434,11 +434,11 @@ class MainActivity : ComponentActivity() {
                 items.orEmpty().isEmpty() -> Text("暂无 Android 发布记录", Modifier.padding(16.dp))
                 else -> items.orEmpty().forEachIndexed { index, release ->
                     if (index > 0) Rule()
-                    Setting(Icons.Outlined.DateRange, Blue, release.name) { show(release) }
+                    Setting(Icons.Outlined.DateRange, Instrument, release.name) { show(release) }
                 }
             }
             Rule()
-            Setting(Icons.Outlined.Share, Indigo, "在 GitHub 查看", external = true) { open(AndroidUpdates.REPO + "/releases") }
+            Setting(Icons.Outlined.Share, Graphite, "在 GitHub 查看", external = true) { open(AndroidUpdates.REPO + "/releases") }
         }
     }
 
@@ -451,14 +451,14 @@ class MainActivity : ComponentActivity() {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
                         Text("本机 CarLife", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text("OPPO Car+", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text("OPPO Car+  ·  ${state.width} × ${state.height}", color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
                     }
                     if (state.carLifeRunning) TextButton(onClick = fullScreen) { Text("全屏") }
                 }
                 Box(
                     Modifier.fillMaxWidth().aspectRatio(state.width.toFloat() / state.height)
-                        .clip(RoundedCornerShape(14.dp)).background(UiColor(0xFF080F24)),
+                        .clip(RoundedCornerShape(14.dp)).background(UiColor(0xFF151D20)),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (state.carLifeRunning && showLiveSurface) {
@@ -483,7 +483,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         Group("输出") {
-            Setting(Icons.Outlined.Share, Indigo, "当前输出", state.model.title) { showOutput() }
+            Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title) { showOutput() }
             if (state.carLifeRunning || state.connected || state.outputRunning) {
                 Rule()
                 val status = when {
@@ -491,7 +491,7 @@ class MainActivity : ComponentActivity() {
                     state.carLifeRunning -> state.output
                     else -> "仪表已连接"
                 }
-                Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Blue, status) { showOutput() }
+                Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Instrument, status) { showOutput() }
             }
         }
     }
@@ -501,7 +501,7 @@ class MainActivity : ComponentActivity() {
         var showModels by remember { mutableStateOf(false) }
         Group("输出设置") {
             Box {
-                Setting(Icons.Outlined.Share, Indigo, "当前输出", state.model.title,
+                Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title,
                     enabled = !state.connected && !state.connecting) { showModels = true }
                 DropdownMenu(showModels, { showModels = false }) {
                     InstrumentModel.entries.forEach { model ->
@@ -513,14 +513,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Rule()
-            Setting(Icons.Outlined.CheckCircle, Blue, state.connection)
+            Setting(Icons.Outlined.CheckCircle, Instrument, state.connection)
             if (!state.connected && !state.connecting) {
                 Rule()
-                Setting(Icons.Outlined.Search, Blue, "扫描仪表", onClick = ::scan)
+                Setting(Icons.Outlined.Search, Instrument, "扫描仪表", onClick = ::scan)
                 state.peers.filter { state.model.matches(it.deviceName) }
                     .sortedBy { it.deviceName.orEmpty() }.forEach { device ->
                         Rule()
-                        Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Indigo, device.deviceName.orEmpty(), device.deviceAddress.orEmpty()) {
+                        Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Graphite, device.deviceName.orEmpty(), device.deviceAddress.orEmpty()) {
                             service.connect(device)
                         }
                     }
@@ -536,7 +536,7 @@ class MainActivity : ComponentActivity() {
             if (state.outputRunning) {
                 Setting(ImageVector.vectorResource(R.drawable.ic_stop_screen), Red, "停止仪表投屏") { service.pauseOutput() }
             } else {
-                Setting(Icons.Outlined.PlayArrow, Blue, "投送 CarLife", enabled = state.connected && state.carLifeRunning) {
+                Setting(Icons.Outlined.PlayArrow, Instrument, "投送 CarLife", enabled = state.connected && state.carLifeRunning) {
                     service.startOutput(false)
                 }
                 Rule()
@@ -586,8 +586,8 @@ class MainActivity : ComponentActivity() {
 }
 
 
-private val Blue = UiColor(0xFF1575D4)
-private val Indigo = UiColor(0xFF5759D4)
+private val Instrument = UiColor(0xFF00665F)
+private val Graphite = UiColor(0xFF445853)
 private val Orange = UiColor(0xFFAC5314)
 private val Red = UiColor(0xFFBE3854)
 
@@ -621,10 +621,12 @@ private fun Setting(
         Box(Modifier.size(36.dp).background(tileColor, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = UiColor.White, modifier = Modifier.size(22.dp))
         }
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium,
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
         if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (trailing != null) trailing()
         else if (onClick != null && enabled) Icon(
             if (external) ImageVector.vectorResource(R.drawable.ic_external_link)

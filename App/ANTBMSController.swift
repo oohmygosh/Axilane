@@ -276,7 +276,7 @@ final class ANTBMSController: NSObject {
             [SettingsSection(CWL("电池与保护板"), [
                 .control("读取并显示 BMS", self.bmsEnabledSwitch),
                 .note(self.bmsStatus),
-                .page("连接设备", icon: ("antenna.radiowaves.left.and.right", .systemBlue), detail: { [unowned self] in
+                .page("连接设备", icon: ("antenna.radiowaves.left.and.right", .instrumentTeal), detail: { [unowned self] in
                     self.bmsClient.selectedName
                 }) { [unowned self] in self.bmsDevicesPage() }
             ]),
@@ -284,10 +284,10 @@ final class ANTBMSController: NSObject {
                 ? "小哈仅从 HBB 名称广播读取电量，不建立 GATT 连接。后台更新受 iOS 广播限制，超过 5 秒没有有效广播会清空旧值。"
                 : "只显示最近 5 秒内的有效数据，断开后自动清空旧值。总容量为设备报告的额定或配置容量，不代表实测健康容量；陆行剩余容量按 SOC × 额定容量计算。未提供的容量显示 --。", [.view(self.bmsLiveSummary)]),
             SettingsSection("显示与记录", [
-                .page(CWL("板型与支持范围"), icon: ("cpu", .systemBlue), detail: { [unowned self] in
+                .page(CWL("板型与支持范围"), icon: ("cpu", .instrumentTeal), detail: { [unowned self] in
                     self.bmsClient.selectedFamily.title
                 }) { [unowned self] in self.bmsFamilyPage() },
-                .page("卡片显示", icon: ("rectangle.topthird.inset.filled", .systemBlue), detail: { [unowned self] in
+                .page("卡片显示", icon: ("rectangle.topthird.inset.filled", .instrumentTeal), detail: { [unowned self] in
                     "\(self.bmsCardConfiguration.fields.count) 项 · \(self.bmsCardConfiguration.size.title)号"
                 }) { [unowned self] in self.bmsCardPage() },
                 .page("本次统计与记录", icon: ("chart.xyaxis.line", .systemGreen)) { [unowned self] in self.bmsStatisticsPage() },
@@ -312,12 +312,12 @@ final class ANTBMSController: NSObject {
         page("BMS 连接设备") { [unowned self] in
             var currentRows: [SettingsRow] = [.info("已记住的设备", self.bmsClient.savedName), .note(self.bmsDeviceStatus)]
             if !self.bmsClient.isManualRetryBlocked {
-                currentRows.append(.action("重新连接", icon: ("arrow.clockwise", .systemBlue)) { [unowned self] in self.bmsClient.retry() })
+                currentRows.append(.action("重新连接", icon: ("arrow.clockwise", .instrumentTeal)) { [unowned self] in self.bmsClient.retry() })
             }
             var sections = [SettingsSection("当前设备", currentRows)]
             guard self.bmsEnabledSwitch.isOn else {
                 sections.append(SettingsSection(footer: "开启读取后搜索并选择自己的保护板或电量计。", [
-                    .action("开启读取并查找设备", icon: ("antenna.radiowaves.left.and.right", .systemBlue)) { [unowned self] in
+                    .action("开启读取并查找设备", icon: ("antenna.radiowaves.left.and.right", .instrumentTeal)) { [unowned self] in
                         self.bmsEnabledSwitch.setOn(true, animated: false)
                         self.bmsSettingsChanged()
                     }
@@ -328,7 +328,7 @@ final class ANTBMSController: NSObject {
                 sections.append(SettingsSection([.page(CWL("继续核对并保存电池")) { [unowned self] in self.bmsSetupPage() }]))
             }
             sections.append(SettingsSection(footer: "选择后先核对板型与实时读数，确认后记住并自动重连。连接不上时，先断开其他 BMS App。", [
-                .action("扫描附近 BMS", icon: ("antenna.radiowaves.left.and.right", .systemBlue)) { [unowned self] in self.bmsClient.scan() },
+                .action("扫描附近 BMS", icon: ("antenna.radiowaves.left.and.right", .instrumentTeal)) { [unowned self] in self.bmsClient.scan() },
                 .action("忘记当前 BMS", destructive: true) { [unowned self] in
                     self.bmsClient.forget()
                     self.reloadVisibleSettings()
@@ -361,7 +361,7 @@ final class ANTBMSController: NSObject {
             if self.bmsClient.selectedID != nil,
                [.jbd, .lanbao].contains(self.bmsClient.selectedFamily) {
                 sections.append(SettingsSection(footer: "模块登录信息保存在本机 Keychain，不进入日志或导出。", [
-                    .action(CWL("设置模块登录信息"), icon: ("key", .systemBlue)) { [unowned self] in self.configureBMSAccess() }
+                    .action(CWL("设置模块登录信息"), icon: ("key", .instrumentTeal)) { [unowned self] in self.configureBMSAccess() }
                 ]))
             }
             sections.append(SettingsSection("支持范围", footer: "板型在点击设备后选择；以下仅列出支持范围。", BMSFamily.allCases.map {
@@ -417,10 +417,10 @@ final class ANTBMSController: NSObject {
         let controller = page(CWL("核对并保存电池")) { [unowned self] in
             var rows: [SettingsRow] = [.note(self.bmsSetupStatus), .view(self.bmsSetupSummary)]
             if self.bmsClient.freshReading == nil, !self.bmsClient.isManualRetryBlocked {
-                rows.append(.action("立即重试", icon: ("arrow.clockwise", .systemBlue)) { [unowned self] in self.bmsClient.retry() })
+                rows.append(.action("立即重试", icon: ("arrow.clockwise", .instrumentTeal)) { [unowned self] in self.bmsClient.retry() })
             }
             if [.jbd, .lanbao].contains(self.bmsClient.selectedFamily) {
-                rows.append(.action(CWL("模块登录信息"), icon: ("key", .systemBlue)) { [unowned self] in self.configureBMSAccess() })
+                rows.append(.action(CWL("模块登录信息"), icon: ("key", .instrumentTeal)) { [unowned self] in self.configureBMSAccess() })
             }
             if self.bmsClient.freshReading != nil {
                 rows.append(.action(CWL("读数正确，保存此设备"), icon: ("checkmark.circle", .systemGreen)) { [unowned self] in
@@ -459,7 +459,7 @@ final class ANTBMSController: NSObject {
                 .control("吸附到角落", self.bmsPosition),
                 .note(self.bmsPositionStatus),
                 .control("背景", self.bmsCardBackground),
-                .page("字段顺序", icon: ("arrow.up.arrow.down", .systemBlue)) { [unowned self] in
+                .page("字段顺序", icon: ("arrow.up.arrow.down", .instrumentTeal)) { [unowned self] in
                     BMSCardOrderViewController(fields: self.bmsCardConfiguration.fields) { [weak self] field, destination in
                         guard let self else { return }
                         self.bmsCardConfiguration.move(field, to: destination)
@@ -471,23 +471,23 @@ final class ANTBMSController: NSObject {
                 .note(self.bmsCardPreviewStatus), .view(self.bmsCardPreview)
             ]))
             sections.append(SettingsSection("场景预设", footer: "手动选择后保持固定，不随充放电自动切换。第一项为大字主值，可在字段顺序中调整。未提供的字段显示 --。", ANTBMSCardConfiguration.Scene.allCases.map { scene in
-                var row = SettingsRow.action(scene.title, icon: (scene == .riding ? "bicycle" : scene == .monitoring ? "waveform.path.ecg" : "bolt", .systemBlue)) { [unowned self] in
+                var row = SettingsRow.action(scene.title, icon: (scene == .riding ? "bicycle" : scene == .monitoring ? "waveform.path.ecg" : "bolt", .instrumentTeal)) { [unowned self] in
                     self.bmsCardConfiguration.apply(scene); self.saveBMSCardConfiguration()
                 }
                 row.subtitle = { scene.fields.map(\.title).joined(separator: "、") }
                 return row
             }))
             sections.append(SettingsSection("位置微调", [
-                .action("向左移动", icon: ("arrow.left", .systemBlue)) { [unowned self] in self.bmsCardPreview.nudge(dx: -0.05, dy: 0) },
-                .action("向右移动", icon: ("arrow.right", .systemBlue)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0.05, dy: 0) },
-                .action("向上移动", icon: ("arrow.up", .systemBlue)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0, dy: -0.05) },
-                .action("向下移动", icon: ("arrow.down", .systemBlue)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0, dy: 0.05) }
+                .action("向左移动", icon: ("arrow.left", .instrumentTeal)) { [unowned self] in self.bmsCardPreview.nudge(dx: -0.05, dy: 0) },
+                .action("向右移动", icon: ("arrow.right", .instrumentTeal)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0.05, dy: 0) },
+                .action("向上移动", icon: ("arrow.up", .instrumentTeal)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0, dy: -0.05) },
+                .action("向下移动", icon: ("arrow.down", .instrumentTeal)) { [unowned self] in self.bmsCardPreview.nudge(dx: 0, dy: 0.05) }
             ]))
             sections.append(SettingsSection("快捷布局", [
-                .action("精简：电量、总压、压差", icon: ("minus.circle", .systemBlue)) { [unowned self] in
+                .action("精简：电量、总压、压差", icon: ("minus.circle", .instrumentTeal)) { [unowned self] in
                     self.applyBMSCardPreset(ANTBMSCardConfiguration.compactFields)
                 },
-                .action("常用：显示全部六项", icon: ("square.grid.2x2", .systemBlue)) { [unowned self] in
+                .action("常用：显示全部六项", icon: ("square.grid.2x2", .instrumentTeal)) { [unowned self] in
                     self.applyBMSCardPreset(ANTBMSCardConfiguration().fields)
                 }
             ]))
@@ -513,8 +513,8 @@ final class ANTBMSController: NSObject {
             text.heightAnchor.constraint(equalToConstant: 360).isActive = true
             return page(title) { [weak self] in
                 [SettingsSection(footer: footer, [.view(text)]), SettingsSection([
-                    .action(CWL("复制内容"), icon: ("doc.on.doc", .systemBlue)) { UIPasteboard.general.string = text.text },
-                    .action("分享 \(format) 文件", icon: ("square.and.arrow.up", .systemBlue)) {
+                    .action(CWL("复制内容"), icon: ("doc.on.doc", .instrumentTeal)) { UIPasteboard.general.string = text.text },
+                    .action("分享 \(format) 文件", icon: ("square.and.arrow.up", .instrumentTeal)) {
                         self?.shareReport(snapshot, name: name)
                     }
                 ])]
@@ -526,7 +526,7 @@ final class ANTBMSController: NSObject {
 
     private func shareReport(_ data: Data, name: String) {
         do {
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("CarWithinReports", isDirectory: true)
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("MotoLinkReports", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let file = directory.appendingPathComponent(name)
             try data.write(to: file, options: .atomic)
@@ -653,17 +653,17 @@ final class ANTBMSController: NSObject {
                 "有效采样时长不计入断线间隔；峰值取绝对值。记录电池读数，不计算里程或预计续航。", [.note(self.bmsSessionStatus), .view(self.bmsTrend)])]
             var controls: [SettingsRow] = []
             if self.bmsSessionStartedAt != nil {
-                controls.append(.action(CWL("结束并保存本次记录"), icon: ("stop.circle", .systemBlue)) { [unowned self] in
+                controls.append(.action(CWL("结束并保存本次记录"), icon: ("stop.circle", .instrumentTeal)) { [unowned self] in
                     self.finishBMSSession(); self.reloadVisibleSettings()
                 })
             } else {
-                controls.append(.action(CWL("开始新记录"), icon: ("record.circle", .systemBlue)) { [unowned self] in
+                controls.append(.action(CWL("开始新记录"), icon: ("record.circle", .instrumentTeal)) { [unowned self] in
                     guard self.bmsEnabledSwitch.isOn else { self.alert(CWL("先开启 BMS"), "在电池与 BMS 页面开启读取并连接自己的设备。"); return }
                     self.beginBMSSessionIfNeeded(); self.reloadVisibleSettings()
                 })
             }
-            controls.append(.page(CWL("预览并导出本次统计"), icon: ("square.and.arrow.up", .systemBlue)) { [unowned self] in
-                self.reportPreviewPage(title: CWL("BMS 统计预览"), name: "CarWithin-bms-statistics.json", data: {
+            controls.append(.page(CWL("预览并导出本次统计"), icon: ("square.and.arrow.up", .instrumentTeal)) { [unowned self] in
+                self.reportPreviewPage(title: CWL("BMS 统计预览"), name: "MotoLink-bms-statistics.json", data: {
                     let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
                     return try encoder.encode(self.bmsSession)
                 })
@@ -755,7 +755,7 @@ final class ANTBMSController: NSObject {
 
     private func bmsCSVRow(_ statistics: @escaping () -> ANTBMSSessionStatistics) -> SettingsRow {
         .page(CWL("预览并导出电压 CSV"), icon: ("tablecells", .systemGreen)) { [unowned self] in
-            self.reportPreviewPage(title: CWL("电压 CSV 预览"), name: "CarWithin-bms-voltage-\(UUID().uuidString).csv",
+            self.reportPreviewPage(title: CWL("电压 CSV 预览"), name: "MotoLink-bms-voltage-\(UUID().uuidString).csv",
                 format: "CSV", footer: "仅导出曲线保留的最近 120 个区间，含最低、最高与最新电压，并非全程逐帧数据。旧版缺少的极值留空；时间单位为秒，电压单位为伏。") {
                     Data(statistics().voltageCSV.utf8)
                 }
@@ -774,8 +774,8 @@ final class ANTBMSController: NSObject {
             let date = DateFormatter.localizedString(from: current.startedAt, dateStyle: .medium, timeStyle: .short)
             return [SettingsSection("电池记录 · \(date)", footer: active ? "正在记录，读数与曲线持续更新。" : current.completed ? "已结束并保存。" : "这是最近保存的片段，可能尚未正常结束。", [.note(summary), .view(trend)]),
              SettingsSection([
-                .page(CWL("预览并导出完整统计 JSON"), icon: ("square.and.arrow.up", .systemBlue)) { [unowned self] in
-                    self.reportPreviewPage(title: CWL("记录预览"), name: "CarWithin-bms-\(record.id.uuidString).json", data: {
+                .page(CWL("预览并导出完整统计 JSON"), icon: ("square.and.arrow.up", .instrumentTeal)) { [unowned self] in
+                    self.reportPreviewPage(title: CWL("记录预览"), name: "MotoLink-bms-\(record.id.uuidString).json", data: {
                         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
                         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
                         return try encoder.encode(self.resolvedBMSRecord(record))

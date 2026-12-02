@@ -32,7 +32,9 @@ struct AppRelease: Decodable, Identifiable, Sendable {
     var version: String { tag_name.hasPrefix("v") ? String(tag_name.dropFirst()) : "" }
     var releaseBuild: Int? {
         // 版本号已自带修订位（如 1.0.0.1），tag 就是 v{version}；build 仅供包内比较。
-        ReleaseVersion(version) == nil ? nil : Int(version.split(separator: ".").last ?? "") ?? 1
+        guard version.split(separator: ".", omittingEmptySubsequences: false).count == 4,
+              let parsed = ReleaseVersion(version), let revision = parsed.components.last, revision > 0 else { return nil }
+        return revision
     }
     var pageURL: URL { Self.repository.appendingPathComponent("releases/tag").appendingPathComponent(tag_name) }
     var isStable: Bool { !draft && !prerelease && ReleaseVersion(version) != nil && releaseBuild != nil }
@@ -60,7 +62,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     let notes: String
     var notesEn: String? = nil
 
-    func localizedNotes(english: Bool = CarWithinLanguage.isEnglish) -> String {
+    func localizedNotes(english: Bool = MotoLinkLanguage.isEnglish) -> String {
         guard english, let translated = notesEn?.trimmingCharacters(in: .whitespacesAndNewlines),
               !translated.isEmpty else { return notes }
         return translated
@@ -69,7 +71,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     func validate(for release: AppRelease) throws {
         var specifiedRelease = release
         specifiedRelease.update = self
-        guard schemaVersion == 1, product == "MotoLink", platform == "ios", build > 0,
+        guard schemaVersion == 1, product == "MotoLink", platform == "ios", build == release.releaseBuild,
               ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
@@ -130,7 +132,8 @@ struct AppReleaseService {
               let feed = String(data: feedData, encoding: .utf8) else { throw ReleaseError.invalid }
         guard let tag = Self.firstReleaseTag(in: feed), !tag.isEmpty else { throw ReleaseError.missing }
 
-        let manifestURL = AppRelease.repository.appendingPathComponent("releases/latest/download/ios-update.json")
+        let base = AppRelease.repository.appendingPathComponent("releases/download").appendingPathComponent(tag)
+        let manifestURL = base.appendingPathComponent("ios-update.json")
         let (metadataData, _) = try await read(manifestURL.absoluteString, allowGitHubWeb: true)
         guard metadataData.count <= 128 * 1024 else { throw ReleaseError.invalid }
         let metadata = try JSONDecoder().decode(IOSUpdateMetadata.self, from: metadataData)
@@ -138,12 +141,14 @@ struct AppReleaseService {
         guard metadata.releaseTag == tag, metadata.version == expectedVersion,
               ReleaseVersion(metadata.version) != nil else { throw ReleaseError.invalid }
 
-        let ipaURL = AppRelease.repository.appendingPathComponent("releases/latest/download").appendingPathComponent(metadata.ipaName)
+        let ipaURL = base.appendingPathComponent(metadata.ipaName)
         let release = AppRelease(id: 0, tag_name: tag, name: "MotoLink \(metadata.version)", body: metadata.notes,
                                  published_at: nil, draft: false, prerelease: false,
                                  assets: [AppRelease.Asset(id: 0, name: metadata.ipaName, size: metadata.size,
                                                            browser_download_url: ipaURL, digest: "sha256:" + metadata.sha256)],
                                  update: nil)
+        guard release.isStable else { throw ReleaseError.invalid }
+        try metadata.validate(for: release)
         var result = release
         result.update = metadata
         return result
@@ -155,7 +160,6 @@ struct AppReleaseService {
         catch ReleaseError.response(let status) where status == 403 || status == 429 {
             return try await latestWithoutAPI()
         }
-        catch ReleaseError.invalid { return try await latestWithoutAPI() }
         let manifests = release.assets.filter { $0.name == "ios-update.json" }
         guard !manifests.isEmpty else { throw ReleaseError.missingMetadata }
         let address = AppRelease.repository.appendingPathComponent("releases/download")
@@ -227,7 +231,7 @@ struct AppReleaseService {
 
     /// Extract the newest release tag from GitHub's public releases.atom feed.
     private static func firstReleaseTag(in feed: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: "releases/tag/([^\"<>\\s]+)"),
+        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/MotoLink/releases/tag/(v[0-9]+(?:\.[0-9]+){2}\.[1-9][0-9]*)""#),
               let match = regex.firstMatch(in: feed, range: NSRange(feed.startIndex..., in: feed)),
               let range = Range(match.range(at: 1), in: feed) else { return nil }
         return String(feed[range])

@@ -4,7 +4,7 @@ import Foundation
 struct LocalizationSmoke {
     static func main() {
         let english = CommandLine.arguments.contains("--expect-english")
-        assert(CarWithinLanguage.isEnglish == english, "Unexpected bundle language: \(Bundle.main.preferredLocalizations)")
+        assert(MotoLinkLanguage.isEnglish == english, "Unexpected bundle language: \(Bundle.main.preferredLocalizations)")
         assert(CWL("设置") == (english ? "Settings" : "设置"))
         let inserted = "Cafe {2}"
         let result = CWL("已保存 Wi-Fi 预设“{1}”", [inserted])
@@ -15,7 +15,7 @@ struct LocalizationSmoke {
         let page = String(decoding: BrowserReceiverPage.html, as: UTF8.self)
         assert(!page.contains("\\#(version)"), "Page version must be expanded")
         assert(page.contains("const PAGE_VERSION='" + BrowserReceiverPage.version + "'"))
-        assert(page.contains(english ? "Connecting to CarWithin…" : "正在连接 CarWithin…"))
+        assert(page.contains(english ? "Connecting to MotoLink…" : "正在连接 MotoLink…"))
         print("Localization lookup, language selection, fallback and parameter checks passed: \(Bundle.main.preferredLocalizations)")
     }
 }
