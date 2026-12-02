@@ -1,7 +1,6 @@
 import UIKit
 
-/// A non-key, non-interactive overlay tied to the active scene. The receiver
-/// remains running underneath; no sleep, blocking work or networking is used.
+/// Scene-bound visual overlay. Never becomes key or blocks the receiver.
 final class StartupAnimation {
     private var overlay: UIWindow?
     private var completion: (() -> Void)?
@@ -9,50 +8,34 @@ final class StartupAnimation {
     func show(in scene: UIWindowScene, completion: @escaping () -> Void) {
         guard overlay == nil else { return }
         self.completion = completion
-        let background = UIColor(red: 17/255, green: 19/255, blue: 21/255, alpha: 1)
+        let background = UIColor(red: 8/255, green: 14/255, blue: 20/255, alpha: 1)
+        let ink = UIColor(red: 245/255, green: 245/255, blue: 247/255, alpha: 1)
         let controller = UIViewController()
         let surface = controller.view!
         surface.backgroundColor = background
-        surface.accessibilityElementsHidden = true
         surface.isUserInteractionEnabled = false
+        surface.accessibilityElementsHidden = true
 
-        let mark = UIImageView(image: UIImage(named: "BrandMark"))
-        mark.contentMode = .scaleAspectFit
-        mark.translatesAutoresizingMaskIntoConstraints = false
+        let symbol = UIView()
+        symbol.translatesAutoresizingMaskIntoConstraints = false
+        surface.addSubview(symbol)
         let name = UILabel()
-        name.text = "CarWithin"
-        name.textColor = .white
-        name.font = .systemFont(ofSize: 30, weight: .semibold)
+        name.translatesAutoresizingMaskIntoConstraints = false
+        name.text = "MotoLink"
+        name.font = .systemFont(ofSize: 21, weight: .semibold)
+        name.textColor = ink
         name.textAlignment = .center
-        let accent = UIView()
-        accent.backgroundColor = UIColor(red: 217/255, green: 250/255, blue: 57/255, alpha: 1)
-        accent.translatesAutoresizingMaskIntoConstraints = false
-        let stack = UIStackView(arrangedSubviews: [mark, name, accent])
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.spacing = 12
-        stack.setCustomSpacing(20, after: name)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        surface.addSubview(stack)
+        surface.addSubview(name)
         NSLayoutConstraint.activate([
-            mark.widthAnchor.constraint(equalToConstant: 166),
-            mark.heightAnchor.constraint(equalTo: mark.widthAnchor),
-            accent.widthAnchor.constraint(equalToConstant: 32),
-            accent.heightAnchor.constraint(equalToConstant: 3),
-            stack.centerXAnchor.constraint(equalTo: surface.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: surface.centerYAnchor)
+            symbol.widthAnchor.constraint(equalToConstant: 108),
+            symbol.heightAnchor.constraint(equalToConstant: 52),
+            symbol.centerXAnchor.constraint(equalTo: surface.centerXAnchor),
+            symbol.centerYAnchor.constraint(equalTo: surface.centerYAnchor),
+            name.centerXAnchor.constraint(equalTo: symbol.centerXAnchor),
+            name.topAnchor.constraint(equalTo: symbol.bottomAnchor, constant: 15),
+            name.leadingAnchor.constraint(greaterThanOrEqualTo: surface.leadingAnchor, constant: 12),
+            name.trailingAnchor.constraint(lessThanOrEqualTo: surface.trailingAnchor, constant: -12)
         ])
-
-        let reduceMotion = UIAccessibility.isReduceMotionEnabled
-        // The mark is visible from the first frame, even before motion begins.
-        if !reduceMotion {
-            mark.alpha = 0.8
-            mark.transform = CGAffineTransform(scaleX: 0.94, y: 0.94)
-            name.alpha = 0
-            name.transform = CGAffineTransform(translationX: 0, y: 8)
-            accent.alpha = 0
-            accent.transform = CGAffineTransform(scaleX: 0.12, y: 1)
-        }
         let window = UIWindow(windowScene: scene)
         window.frame = scene.coordinateSpace.bounds
         window.backgroundColor = background
@@ -61,39 +44,89 @@ final class StartupAnimation {
         window.accessibilityElementsHidden = true
         window.rootViewController = controller
         overlay = window
-        window.isHidden = false // Do not make the overlay key.
+        window.isHidden = false
         window.layoutIfNeeded()
         surface.layoutIfNeeded()
 
-        // Leave a visible first frame before animation; keep the completed lockup
-        // on screen, instead of letting it disappear during the launch transition.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { [weak self, weak window] in
-            guard let self, let window, self.overlay === window else { return }
-            if reduceMotion {
-                self.dismiss(window, after: 1.35)
-                return
-            }
-            UIView.animateKeyframes(withDuration: 0.72, delay: 0, options: [.calculationModeCubic, .allowUserInteraction]) {
-                UIView.addKeyframe(withRelativeStartTime: 0, relativeDuration: 0.55) {
-                    mark.alpha = 1; mark.transform = .identity
-                }
-                UIView.addKeyframe(withRelativeStartTime: 0.18, relativeDuration: 0.55) {
-                    name.alpha = 1; name.transform = .identity
-                }
-                UIView.addKeyframe(withRelativeStartTime: 0.45, relativeDuration: 0.55) {
-                    accent.alpha = 1; accent.transform = .identity
-                }
-            } completion: { [weak self, weak window] _ in
-                guard let self, let window, self.overlay === window else { return }
-                self.dismiss(window, after: 0.85)
-            }
+        // Same original ML silhouette as the app icon. Vector edges stay sharp at any scale.
+        let points: [CGPoint] = [
+            .init(x: 16, y: 72), .init(x: 16, y: 28), .init(x: 27, y: 28),
+            .init(x: 48, y: 49), .init(x: 69, y: 28), .init(x: 80, y: 28),
+            .init(x: 80, y: 60), .init(x: 111, y: 60), .init(x: 111, y: 72),
+            .init(x: 68, y: 72), .init(x: 68, y: 48), .init(x: 48, y: 68),
+            .init(x: 28, y: 48), .init(x: 28, y: 72)
+        ]
+        let scale = min(symbol.bounds.width / 95, symbol.bounds.height / 44)
+        func position(_ p: CGPoint) -> CGPoint {
+            CGPoint(x: (p.x - 63.5) * scale + symbol.bounds.midX,
+                    y: (p.y - 50) * scale + symbol.bounds.midY)
         }
+        let path = UIBezierPath()
+        path.move(to: position(points[0]))
+        for p in points.dropFirst() { path.addLine(to: position(p)) }
+        path.close()
+
+        let fill = CAShapeLayer()
+        fill.frame = symbol.bounds
+        fill.path = path.cgPath
+        fill.fillColor = ink.cgColor
+        let outline = CAShapeLayer()
+        outline.frame = symbol.bounds
+        outline.path = path.cgPath
+        outline.fillColor = UIColor.clear.cgColor
+        outline.strokeColor = ink.cgColor
+        outline.lineWidth = 0.85
+        outline.lineJoin = .round
+        symbol.layer.addSublayer(fill)
+        symbol.layer.addSublayer(outline)
+
+        if UIAccessibility.isReduceMotionEnabled {
+            outline.isHidden = true
+            dismiss(window, after: 0.38, duration: 0.15)
+            return
+        }
+        name.alpha = 0
+        fill.opacity = 0
+        outline.strokeEnd = 1
+        outline.opacity = 0
+        let start = CACurrentMediaTime()
+        func animate(_ layer: CALayer, key: String, from: CGFloat, to: CGFloat,
+                     delay: CFTimeInterval, duration: CFTimeInterval, backwards: Bool = false) {
+            let a = CABasicAnimation(keyPath: key)
+            a.fromValue = from
+            a.toValue = to
+            a.beginTime = layer.convertTime(start, from: nil) + delay
+            a.duration = duration
+            a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            if backwards { a.fillMode = .backwards }
+            layer.add(a, forKey: "launch." + key)
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fill.opacity = 1
+        outline.opacity = 0
+        outline.strokeEnd = 1
+        CATransaction.commit()
+        // Brief contour reveal, then solid mark; no looping effects or artificial loading.
+        animate(outline, key: "strokeEnd", from: 0.18, to: 1, delay: 0, duration: 0.30)
+        let contour = CAKeyframeAnimation(keyPath: "opacity")
+        contour.values = [0.35, 0.95, 0]
+        contour.keyTimes = [0, 0.55, 1]
+        contour.duration = 0.46
+        contour.timingFunctions = [CAMediaTimingFunction(name: .easeOut),
+                                   CAMediaTimingFunction(name: .easeIn)]
+        outline.add(contour, forKey: "launch.opacity")
+        animate(fill, key: "opacity", from: 0, to: 1, delay: 0.22, duration: 0.24, backwards: true)
+        UIView.animate(withDuration: 0.24, delay: 0.38, options: [.curveEaseOut, .allowUserInteraction]) {
+            name.alpha = 1
+        }
+        dismiss(window, after: 0.88, duration: 0.22)
     }
 
-    private func dismiss(_ window: UIWindow, after delay: TimeInterval) {
+    private func dismiss(_ window: UIWindow, after delay: TimeInterval, duration: TimeInterval) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self, weak window] in
             guard let self, let window, self.overlay === window else { return }
-            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+            UIView.animate(withDuration: duration, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
                 window.alpha = 0
             } completion: { [weak self, weak window] _ in
                 guard let self, let window, self.overlay === window else { return }
