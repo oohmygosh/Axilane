@@ -1,0 +1,26 @@
+name: Sync CarWithin upstream
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: motolink-upstream-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Mirror upstream and prepare reviewable merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash Tools/sync_upstream.sh

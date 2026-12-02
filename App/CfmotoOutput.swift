@@ -102,7 +102,10 @@ final class CfmotoOutput {
         private var effectiveBitrate: Int
         private var connection: PxcConnection?
         private var decoder: TailingH264Decoder?
+        private let decoderPolicy = InstrumentDecodePolicy()
         private var encoder: H264Encoder?
+        private var scaledSource: CVPixelBuffer?
+        private let scalePool = InstrumentPixelBufferPool()
         private var scaledBuffer: CVPixelBuffer?
         private var scaledBufferSize = (0, 0)
         private var parameters = VideoParameterSets(codec: .h264)
@@ -343,6 +346,7 @@ final class CfmotoOutput {
                         }
                         decoder?.invalidate()
                         decoder = try TailingH264Decoder(configuration: parameters.decoderConfigurationRecord(),
+                        preferHardware: decoderPolicy.beginDecoderAttempt(),
                             output: { [weak self] image in
                                 guard let self else { return }
                                 self.lock.withLock { self.decoded = image }
@@ -363,6 +367,7 @@ final class CfmotoOutput {
                     if let error { throw error }
                     if let image { latest = image }
                 } catch {
+                if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
                     decoder?.invalidate()
                     decoder = nil
                     lock.withLock { decoded = nil; decodeError = nil }
@@ -414,19 +419,10 @@ final class CfmotoOutput {
         private func fittedImage(_ image: CVPixelBuffer) throws -> CVPixelBuffer {
             let width = encodeWidth, height = encodeHeight
             if CVPixelBufferGetWidth(image) == width, CVPixelBufferGetHeight(image) == height { return image }
-            let buffer: CVPixelBuffer
-            if let existing = scaledBuffer, scaledBufferSize == (width, height) {
-                buffer = existing
-            } else {
-                var created: CVPixelBuffer?
-                let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA,
-                                                 [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &created)
-                guard status == kCVReturnSuccess, let created else {
-                    throw ConfigurationError("无法分配\(profile.label)缩放画面（\(status)）")
-                }
-                scaledBuffer = created
-                scaledBufferSize = (width, height)
-                buffer = created
+            if let scaledSource, scaledSource === image, let scaledBuffer, scaledBufferSize == (width, height) { return scaledBuffer }
+            let (status, created) = scalePool.makeBuffer(width: width, height: height)
+            guard status == kCVReturnSuccess, let buffer = created else {
+                throw ConfigurationError("无法分配\(profile.label)缩放画面（\(status)）")
             }
             let source = CIImage(cvPixelBuffer: image)
             let scale = min(CGFloat(width) / source.extent.width, CGFloat(height) / source.extent.height)
@@ -437,6 +433,7 @@ final class CfmotoOutput {
             let bounds = CGRect(x: 0, y: 0, width: width, height: height)
             compositor.render(positioned.composited(over: CIImage(color: .black)).cropped(to: bounds),
                               to: buffer, bounds: bounds, colorSpace: CGColorSpaceCreateDeviceRGB())
+            scaledSource = image; scaledBuffer = buffer; scaledBufferSize = (width, height)
             return buffer
         }
 
@@ -462,6 +459,7 @@ final class CfmotoOutput {
             decoder = nil
             encoder?.invalidate()
             encoder = nil
+            scaledSource = nil; scalePool.reset()
             scaledBuffer = nil
             scaledBufferSize = (0, 0)
             latest = nil

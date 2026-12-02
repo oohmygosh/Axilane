@@ -49,6 +49,9 @@ final class TailingConnection: @unchecked Sendable {
     private var sentH264Prefix = false
     private var mediaStarted = false
     private var mediaSize: InstrumentFrameSize?
+    private var inputWindowStart = 0.0
+    private var inputWindowCount = 0
+    private var inputSuppressed = 0
     private var isZeeho: Bool { profile.isZeeho }
     private var dashboard: String { profile.isZeeho ? CWL("极核") : CWL("台铃") }
 
@@ -220,8 +223,19 @@ final class TailingConnection: @unchecked Sendable {
 
     /// 输入诊断：按字节打印仪表发来的输入帧，用来确认按键/触摸的真实格式。
     private func logInput(_ name: String, _ payload: Data) {
-        let head = payload.prefix(48).map { String(format: "%02x", $0) }.joined(separator: " ")
-        log("[输入诊断] \(name) \(payload.count) 字节: \(head)\(payload.count > 48 ? " …" : "")")
+        let now = ProcessInfo.processInfo.systemUptime
+        condition.lock()
+        var skipped = 0
+        if now - inputWindowStart >= 1 {
+            inputWindowStart = now; inputWindowCount = 0
+            skipped = inputSuppressed; inputSuppressed = 0
+        }
+        guard inputWindowCount < 20 else { inputSuppressed += 1; condition.unlock(); return }
+        inputWindowCount += 1
+        condition.unlock()
+        if skipped > 0 { log("[输入诊断] 上个窗口合并 \(skipped) 条高频事件") }
+        let head = payload.prefix(96).map { String(format: "%02x", $0) }.joined(separator: " ")
+        log("[输入诊断] uptime=\(String(format: "%.3f", now)) \(name) \(payload.count) 字节: \(head)\(payload.count > 96 ? " …" : "")")
     }
 
     private func accept(_ server: TailingSocket, port: UInt16) {
@@ -442,7 +456,7 @@ final class TailingConnection: @unchecked Sendable {
                 response = 0x61; payload = try TailingProtocol.json(["supportFunction": 0])
             case 0x20:
                 // 仪表屏触摸/按键事件：当前只记录原始载荷，拿到真实帧后再决定转发方式。
-                logInput("反控触摸 0x20", request.payload)
+                logInput("TCP\(ports.auxiliary) 反控 0x20 token=\(request.token)", request.payload)
                 continue
             default:
                 response = 0x7f02

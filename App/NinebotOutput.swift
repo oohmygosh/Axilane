@@ -27,7 +27,7 @@ final class NinebotOutput {
     func setBMSOverlay(_ image: CGImage?, configuration: ANTBMSCardConfiguration) {
         bmsImage = image; bmsConfiguration = configuration
         let current = session
-        queue.async { current?.setBMSOverlay(image, configuration: configuration) }
+        current?.offerOverlay(image, configuration: configuration)
     }
 
     deinit { stop() }
@@ -69,6 +69,13 @@ final class NinebotOutput {
         private var cancelled = false
         private var acceptingFrames = true
         private var queued = 0
+        private let overlayUpdates = LatestWork<(CGImage?, ANTBMSCardConfiguration)>()
+        func offerOverlay(_ image: CGImage?, configuration: ANTBMSCardConfiguration) {
+            overlayUpdates.submit((image, configuration), on: queue) { [weak self] update in
+                guard let self, self.lock.withLock({ !self.cancelled && self.acceptingFrames }) else { return }
+                self.setBMSOverlay(update.0, configuration: update.1)
+            }
+        }
         private var skipping = false
         private var decoded: CVPixelBuffer?
         private var decodeError: Error?
@@ -88,6 +95,7 @@ final class NinebotOutput {
         private var pendingJPEGHeartbeats: [UInt32: TimeInterval] = [:]
         private var startupRetries = 0
         private var decoder: TailingH264Decoder?
+        private let decoderPolicy = InstrumentDecodePolicy()
         private var encoder: H264Encoder?
         private var parameters = VideoParameterSets(codec: .h264)
         private var waitingForIDR = true
@@ -193,6 +201,7 @@ final class NinebotOutput {
                     }
                     decoder?.invalidate()
                     decoder = try TailingH264Decoder(configuration: parameters.decoderConfigurationRecord(),
+                        preferHardware: decoderPolicy.beginDecoderAttempt(),
                         output: { [weak self] image in
                             guard let self else { return }
                             self.lock.withLock { self.decoded = image }
@@ -213,6 +222,7 @@ final class NinebotOutput {
                 if let error { throw error }
                 if let image { latest = image; fresh = true }
             } catch {
+                if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
                 decoder?.invalidate()
                 decoder = nil
                 lock.withLock { decoded = nil; decodeError = nil }
@@ -390,6 +400,8 @@ final class NinebotOutput {
                     return encoded
                 }
                 return try result?.get()
+            } catch InstrumentVideoCanvas.CanvasError.poolBusy {
+                return nil
             } catch H264EncoderError.frameDropped {
                 return nil
             } catch {

@@ -28,12 +28,13 @@ final class TailingH264Decoder {
 
     init(
         configuration: Data,
+        preferHardware: Bool = false,
         output: @escaping (CVPixelBuffer) -> Void,
         failure: @escaping (Error) -> Void
     ) throws {
         callbackBox.output = output
         callbackBox.failure = failure
-        try configure(configuration: configuration)
+        try configure(configuration: configuration, preferHardware: preferHardware)
     }
 
     deinit { invalidate() }
@@ -121,21 +122,23 @@ final class TailingH264Decoder {
         callbackBox.failure = nil
     }
 
-    private func configure(configuration: Data) throws {
+    private func configure(configuration: Data, preferHardware: Bool) throws {
         let parsed = try TailingAVCConfigurationRecord(data: configuration)
         nalUnitHeaderLength = parsed.nalUnitHeaderLength
         let retainedSets = parsed.parameterSets.map { $0 as NSData }
         var pointers = retainedSets.map { $0.bytes.assumingMemoryBound(to: UInt8.self) }
         var sizes = retainedSets.map(\.length)
         var description: CMFormatDescription?
-        let formatStatus = CMVideoFormatDescriptionCreateFromH264ParameterSets(
-            allocator: kCFAllocatorDefault,
-            parameterSetCount: pointers.count,
-            parameterSetPointers: &pointers,
-            parameterSetSizes: &sizes,
-            nalUnitHeaderLength: Int32(parsed.nalUnitHeaderLength),
-            formatDescriptionOut: &description
-        )
+        let formatStatus = withExtendedLifetime(retainedSets) {
+            CMVideoFormatDescriptionCreateFromH264ParameterSets(
+                allocator: kCFAllocatorDefault,
+                parameterSetCount: pointers.count,
+                parameterSetPointers: &pointers,
+                parameterSetSizes: &sizes,
+                nalUnitHeaderLength: Int32(parsed.nalUnitHeaderLength),
+                formatDescriptionOut: &description
+            )
+        }
         guard formatStatus == noErr, let description else { throw TailingH264DecoderError.format(formatStatus) }
         formatDescription = description
 
@@ -152,7 +155,7 @@ final class TailingH264Decoder {
         // secondary output uses the system software decoder where the public switch exists.
         var specification: CFDictionary?
         if #available(iOS 17.0, macOS 10.9, *) {
-            specification = [kVTVideoDecoderSpecification_EnableHardwareAcceleratedVideoDecoder: false] as CFDictionary
+            specification = [kVTVideoDecoderSpecification_EnableHardwareAcceleratedVideoDecoder: preferHardware] as CFDictionary
         }
         var created: VTDecompressionSession?
         let sessionStatus = VTDecompressionSessionCreate(
@@ -171,7 +174,7 @@ final class TailingH264Decoder {
                 allocator: nil, valueOut: &value)
             if queried == noErr, let value {
                 backendDescription = CFBooleanGetValue(value.takeRetainedValue()) ? CWL("硬件解码") : CWL("CPU 软件解码")
-            } else { backendDescription = CWL("请求 CPU 软件解码（系统未提供类型查询）") }
+            } else { backendDescription = preferHardware ? "允许硬件解码（系统未提供类型查询）" : CWL("请求 CPU 软件解码（系统未提供类型查询）") }
         }
         _ = VTSessionSetProperty(created, key: kVTDecompressionPropertyKey_RealTime, value: kCFBooleanTrue)
     }

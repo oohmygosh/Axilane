@@ -8,7 +8,9 @@ final class H264Surface: UIView {
     var pictureInPictureLayer: AVSampleBufferDisplayLayer { display }
     var isReadyForPictureInPicture: Bool {
         guard format != nil, !awaitingKeyframe, !rendererNeedsRecovery, window != nil, !isHidden, !bounds.isEmpty else { return false }
+        #if compiler(>=5.10)
         if #available(iOS 17.4, *) { return display.isReadyForDisplay }
+        #endif
         return hasEnqueuedFrame
     }
     lazy var touchOwnershipGestureRecognizer: UILongPressGestureRecognizer = {
@@ -95,10 +97,12 @@ final class H264Surface: UIView {
         } else if awaitingKeyframe {
             onKeyframeNeeded?(CWL("回到前台等待关键帧"))
         }
+        #if compiler(>=5.10)
         if #available(iOS 17.4, *), !display.isReadyForDisplay {
             checkingDisplaySince = ProcessInfo.processInfo.systemUptime
             onKeyframeNeeded?(CWL("回到前台等待显示"))
         }
+        #endif
     }
 
     func reset() {
@@ -115,16 +119,17 @@ final class H264Surface: UIView {
         let pointers = units.map { $0.bytes.assumingMemoryBound(to: UInt8.self) }
         let sizes = units.map(\.length)
         var description: CMVideoFormatDescription?
-        let status: OSStatus
-        switch sets.codec {
-        case .h264:
-            status = CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: kCFAllocatorDefault,
-                parameterSetCount: pointers.count, parameterSetPointers: pointers, parameterSetSizes: sizes,
-                nalUnitHeaderLength: 4, formatDescriptionOut: &description)
-        case .h265:
-            status = CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator: kCFAllocatorDefault,
-                parameterSetCount: pointers.count, parameterSetPointers: pointers, parameterSetSizes: sizes,
-                nalUnitHeaderLength: 4, extensions: nil, formatDescriptionOut: &description)
+        let status: OSStatus = withExtendedLifetime(units) {
+            switch sets.codec {
+            case .h264:
+                return CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: kCFAllocatorDefault,
+                    parameterSetCount: pointers.count, parameterSetPointers: pointers, parameterSetSizes: sizes,
+                    nalUnitHeaderLength: 4, formatDescriptionOut: &description)
+            case .h265:
+                return CMVideoFormatDescriptionCreateFromHEVCParameterSets(allocator: kCFAllocatorDefault,
+                    parameterSetCount: pointers.count, parameterSetPointers: pointers, parameterSetSizes: sizes,
+                    nalUnitHeaderLength: 4, extensions: nil, formatDescriptionOut: &description)
+            }
         }
         guard status == noErr, let description else {
             throw ProtocolError.malformed(CWL("{1} 参数无效（{2}）", [String(describing: sets.codec.displayName), String(describing: status)]))
@@ -165,16 +170,20 @@ final class H264Surface: UIView {
             guard !rendererNeedsRecovery else { return }
         } else if pending.count >= 30 || pendingBytes > 16 * 1024 * 1024 {
             recover(reason: CWL("显示积压 {1} 帧", [String(describing: pending.count)]))
-        } else if #available(iOS 17.4, *) {
-            if display.isReadyForDisplay {
-                checkingDisplaySince = nil
-            } else if hasEnqueuedFrame {
-                let started = checkingDisplaySince ?? now
-                checkingDisplaySince = started
-                if now - started >= 1.5, now - lastRecovery >= 1.5 {
-                    recover(reason: CWL("收到视频帧后显示层仍未就绪"))
+        } else {
+            #if compiler(>=5.10)
+            if #available(iOS 17.4, *) {
+                if display.isReadyForDisplay {
+                    checkingDisplaySince = nil
+                } else if hasEnqueuedFrame {
+                    let started = checkingDisplaySince ?? now
+                    checkingDisplaySince = started
+                    if now - started >= 1.5, now - lastRecovery >= 1.5 {
+                        recover(reason: CWL("收到视频帧后显示层仍未就绪"))
+                    }
                 }
             }
+            #endif
         }
         if awaitingKeyframe {
             guard keyframe else { return }

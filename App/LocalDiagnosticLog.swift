@@ -4,11 +4,20 @@ import Foundation
 enum LocalDiagnosticLog {
     private static let queue = DispatchQueue(label: "CarWithin.diagnostic-log", qos: .utility)
     private static let maximumBytes = 512 * 1024
+    private static let pendingLock = NSLock()
+    private static var pending = 0
+    private static var dropped = 0
+    private static let maximumPending = 128
     private static var directory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Diagnostics", isDirectory: true)
     }
     static func append(_ line: String) {
+        pendingLock.lock()
+        guard pending < maximumPending else { dropped += 1; pendingLock.unlock(); return }
+        pending += 1; let omitted = dropped; dropped = 0; pendingLock.unlock()
+        let bounded = String(line.prefix(8192))
         queue.async {
+            defer { pendingLock.lock(); pending -= 1; pendingLock.unlock() }
             do {
                 var folder = directory
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -21,8 +30,9 @@ enum LocalDiagnosticLog {
                     try FileManager.default.moveItem(at: file, to: previous)
                 }
                 // Defensive redaction for accidentally interpolated credentials in future logs.
-                let clean = line.replacingOccurrences(of: #"(?i)(password|pwd|privateKey|pairingKey)\s*[=:]\s*[^\s,}]+"#, with: "$1=<redacted>", options: .regularExpression)
-                let bytes = Data((clean.prefix(8192) + "\n").utf8)
+                let clean = bounded.replacingOccurrences(of: #"(?i)(password|pwd|privateKey|pairingKey)\s*[=:]\s*[^\s,}]+"#, with: "$1=<redacted>", options: .regularExpression)
+                let prefix = omitted > 0 ? "[Stability] diagnostic backlog omitted \(omitted) lines\n" : ""
+                let bytes = Data((prefix + clean.prefix(8192) + "\n").utf8)
                 if !FileManager.default.fileExists(atPath: file.path) {
                     try bytes.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 } else {

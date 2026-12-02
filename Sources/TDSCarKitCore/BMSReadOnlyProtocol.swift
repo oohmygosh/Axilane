@@ -57,6 +57,7 @@ public final class BMSReadOnlyProtocol {
     var legacyAuthTried = false
     var challenge: UInt8 = 0
     var halted = false
+    var huangjinCellCount = 0
 
     public init(family: BMSFamily, password: String? = nil, mac: String? = nil) {
         self.family = family
@@ -115,6 +116,9 @@ public final class BMSReadOnlyProtocol {
             }
         case .luxing: step = (step + 1) % 4
         case .jbd: authFailed(command: command)
+        case .huangjin:
+            if command == 3 && mainAt == -Double.infinity { halted = true }
+            else { step = 0; nextAt = now + 1 }
         default: break
         }
     }
@@ -135,6 +139,9 @@ public final class BMSReadOnlyProtocol {
         switch family {
         case .ant:
             bytes = Array(ANTBMSProtocol.realtimeRequest); command = 1
+        case .huangjin:
+            command = step == 0 ? 3 : 4
+            bytes = [0xdd, 0xa5, UInt8(command), 0, 0xff, UInt8(truncatingIfNeeded: -command), 0x77]
         case .jbd:
             if (1...4).contains(authStage) {
                 command = [0, 0x15, 0x15, 0x17, 0x18][authStage]
@@ -188,6 +195,7 @@ public final class BMSReadOnlyProtocol {
         case .xiaoha: return false
         case .dl: return BMSDLSession.permitsHandshake(data)
         case .ant: return data == ANTBMSProtocol.realtimeRequest
+        case .huangjin: return b == [0xdd,0xa5,3,0,0xff,0xfd,0x77] || b == [0xdd,0xa5,4,0,0xff,0xfc,0x77]
         case .jbd:
             if b.count == 7, b[0] == 0xdd, b[1] == 0xa5, (3...5).contains(b[2]) {
                 return b == [0xdd,0xa5,b[2],0,0xff,UInt8(truncatingIfNeeded: -Int(b[2])),0x77]
@@ -242,6 +250,7 @@ public final class BMSReadOnlyProtocol {
     func complete(now: Double) { pending = nil; error = nil; nextAt = now + 0.3 }
     func drain(now: Double) -> [ANTBMSReading] {
         switch family {
+        case .huangjin: return drainHuangjin(now)
         case .jbd: return drainJBD(now)
         case .jikong: return drainJK(now)
         case .yanyang: return drainYY(now)

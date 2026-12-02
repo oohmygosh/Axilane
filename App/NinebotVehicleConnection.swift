@@ -884,7 +884,7 @@ final class NinebotVehicleConnection: NSObject, ObservableObject {
     }
 }
 
-extension NinebotVehicleConnection: @preconcurrency CBCentralManagerDelegate {
+extension NinebotVehicleConnection: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         guard central.state == .poweredOn else {
             isScanning = false
@@ -996,7 +996,7 @@ extension NinebotVehicleConnection: @preconcurrency CBCentralManagerDelegate {
     }
 }
 
-extension NinebotVehicleConnection: @preconcurrency CBPeripheralDelegate {
+extension NinebotVehicleConnection: CBPeripheralDelegate {
     func peripheral(_ item: CBPeripheral, didDiscoverServices error: Error?) {
         guard isCurrent(item), !disconnecting, phase == .discovering else { return }
         guard error == nil, let service = item.services?.first(where: { $0.uuid == Self.service }) else {

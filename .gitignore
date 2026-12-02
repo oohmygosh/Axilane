@@ -37,3 +37,6 @@ __pycache__/
 # Local analysis artifacts
 analysis/
 reference/
+
+# Entire local-only identity directory (all file types, including nested files)
+/App/BundledIdentity/

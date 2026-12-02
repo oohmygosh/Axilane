@@ -53,6 +53,7 @@ public struct BMSFieldCapabilities: Equatable {
     }
     private static func excluded(family: BMSFamily, variant: String?) -> Set<Field> {
         switch family {
+        case .huangjin: return [.power]
         case .xiaoha: return Set(Field.allCases).subtracting([.charge])
         case .jikong where variant == "JK04": return [.charge, .current, .power, .temperature, .capacity, .remaining]
         case .yanyang where variant == "旧 A": return [.charge, .current, .power, .capacity, .remaining]

@@ -19,6 +19,7 @@ final class BMSCardPreviewView: UIView, UIGestureRecognizerDelegate {
     }
     private var aspectConstraint: NSLayoutConstraint?
     private var renderedText: [String]?
+    private var renderedAlarm = false
     private var renderedState: Int?
     private var renderedHasState = false
     private var renderedConfiguration: ANTBMSCardConfiguration?
@@ -29,8 +30,8 @@ final class BMSCardPreviewView: UIView, UIGestureRecognizerDelegate {
         var previewReading = reading ?? Self.example
         if reading == nil, let family { previewReading.family = family }
         let text = configuration.lines(for: previewReading)
-        if renderedText != text || renderedState != previewReading.stateCode || renderedHasState != previewReading.available.contains("state") || renderedConfiguration?.fields != configuration.fields || renderedConfiguration?.style != configuration.style || renderedConfiguration?.background != configuration.background {
-            renderedText = text; renderedConfiguration = configuration
+        if renderedText != text || renderedAlarm != previewReading.hasAlarm || renderedState != previewReading.stateCode || renderedHasState != previewReading.available.contains("state") || renderedConfiguration?.fields != configuration.fields || renderedConfiguration?.style != configuration.style || renderedConfiguration?.background != configuration.background {
+            renderedText = text; renderedConfiguration = configuration; renderedAlarm = previewReading.hasAlarm
             renderedState = previewReading.stateCode; renderedHasState = previewReading.available.contains("state")
             image = BMSOverlayPresenter.preview(previewReading, configuration: configuration)
         }

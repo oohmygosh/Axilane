@@ -32,10 +32,12 @@ final class CarPlayPictureInPicture: NSObject {
     init(surface: H264Surface) {
         self.surface = surface
         super.init()
+        #if compiler(>=5.10)
         if #available(iOS 17.4, *) {
             NotificationCenter.default.addObserver(self, selector: #selector(sourceReadinessChanged),
                 name: .AVSampleBufferDisplayLayerReadyForDisplayDidChange, object: surface.pictureInPictureLayer)
         }
+        #endif
     }
 
     deinit {

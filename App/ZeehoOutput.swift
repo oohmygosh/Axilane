@@ -4,7 +4,7 @@ import VideoToolbox
 
 /// Keeps encoding and the instrument's TCP frame requests off the CarPlay receive queue.
 final class ZeehoOutput {
-    private let queue = DispatchQueue(label: "CarWithin.zeeho", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "CarWithin.zeeho", qos: .userInitiated, autoreleaseFrequency: .workItem)
     private var session: Session?
     private var bmsImage: CGImage?
     private var bmsConfiguration = ANTBMSCardConfiguration()
@@ -12,7 +12,7 @@ final class ZeehoOutput {
     func setBMSOverlay(_ image: CGImage?, configuration: ANTBMSCardConfiguration) {
         bmsImage = image; bmsConfiguration = configuration
         let current = session
-        queue.async { current?.setBMSOverlay(image, configuration: configuration) }
+        current?.offerOverlay(image, configuration: configuration)
     }
 
     deinit { stop() }
@@ -22,12 +22,11 @@ final class ZeehoOutput {
                bitrateOverride: Int? = nil, encodeProfile: ZeehoEncodeProfile = .baseline,
                videoMode: ZeehoVideoMode = .transcode, sourceSize: InstrumentFrameSize? = nil,
                phone: TailingPhoneInfo, onState: @escaping (String) -> Void,
-               onLog: @escaping (String) -> Void, requestKeyframe: @escaping () -> Void) {
+               onEnded: @escaping (String) -> Void = { _ in }, onLog: @escaping (String) -> Void, requestKeyframe: @escaping () -> Void) {
         stop()
         // 自动档按像素数放大码率（2048×968 是旧款 1024×480 的 4 倍，再留余量给文字边缘），
         // 手动档直接采用用户选的 Mbit/s；上限 24 Mbit/s 是为了压住帧率抖动。
-        let automatic = min(24_000_000, Int((Double(frameRate.bitrate) * profile.bitrateScale).rounded()))
-        let bitrate = bitrateOverride ?? automatic
+        let bitrate = profile.outputBitrate(for: frameRate, override: bitrateOverride)
         let level: CFString = encodeProfile == .main
             ? kVTProfileLevel_H264_Main_AutoLevel
             : kVTProfileLevel_H264_Baseline_AutoLevel
@@ -36,7 +35,7 @@ final class ZeehoOutput {
                            sourceSize: sourceSize ?? profile.preferredSize, bitrate: bitrate,
                            prioritizeQuality: profile.prioritizesEncodingQuality,
                            profileLevel: level, encodeProfileName: encodeProfile.title, phone: phone,
-                           onState: onState, onLog: onLog, requestKeyframe: requestKeyframe)
+                           onState: onState, onEnded: onEnded, onLog: onLog, requestKeyframe: requestKeyframe)
         session = next
         let overlay = bmsImage, configuration = bmsConfiguration
         queue.async {
@@ -50,6 +49,11 @@ final class ZeehoOutput {
         session?.append(data, keyframe: keyframe)
     }
 
+    func trimMemory() {
+        guard let current = session else { return }
+        queue.async { current.trimMemory() }
+    }
+
     func stop() {
         guard let previous = session else { return }
         session = nil
@@ -60,12 +64,22 @@ final class ZeehoOutput {
     private final class Session: @unchecked Sendable {
         let queue: DispatchQueue
         let onState: (String) -> Void
+        let onEnded: (String) -> Void
         let onLog: (String) -> Void
         let requestKeyframe: () -> Void
         private let lock = NSLock()
         private var cancelled = false
         private var acceptingFrames = true
         private var queued = 0
+        private var queuedBytes = 0
+        private let maximumQueuedBytes = 8 * 1024 * 1024
+        private let overlayUpdates = LatestWork<(CGImage?, ANTBMSCardConfiguration)>()
+        func offerOverlay(_ image: CGImage?, configuration: ANTBMSCardConfiguration) {
+            overlayUpdates.submit((image, configuration), on: queue) { [weak self] update in
+                guard let self, self.lock.withLock({ !self.cancelled && self.acceptingFrames }) else { return }
+                self.setBMSOverlay(update.0, configuration: update.1)
+            }
+        }
         private var skipping = false
         private var decoded: CVPixelBuffer?
         private var decodeError: Error?
@@ -90,6 +104,7 @@ final class ZeehoOutput {
         private var relayPullTime = 0.0
         private var relayWriteTime = 0.0
         private var decoder: TailingH264Decoder?
+        private let decoderPolicy = InstrumentDecodePolicy()
         private var encoder: H264Encoder?
         private var parameters = VideoParameterSets(codec: .h264)
         private var waitingForIDR = true
@@ -111,7 +126,7 @@ final class ZeehoOutput {
              frameRate: ZeehoFrameRate,
              videoMode: ZeehoVideoMode, sourceSize: InstrumentFrameSize, bitrate: Int,
              prioritizeQuality: Bool, profileLevel: CFString, encodeProfileName: String,
-             phone: TailingPhoneInfo, onState: @escaping (String) -> Void, onLog: @escaping (String) -> Void,
+             phone: TailingPhoneInfo, onState: @escaping (String) -> Void, onEnded: @escaping (String) -> Void, onLog: @escaping (String) -> Void,
              requestKeyframe: @escaping () -> Void) {
             self.queue = queue
             self.frameRate = frameRate
@@ -124,6 +139,7 @@ final class ZeehoOutput {
             self.connection = TailingConnection(localIP: localAddress, targetIP: targetAddress,
                 profile: profile, phone: phone, log: onLog)
             self.onState = onState
+            self.onEnded = onEnded
             self.onLog = onLog
             self.requestKeyframe = requestKeyframe
         }
@@ -165,18 +181,30 @@ final class ZeehoOutput {
                         onLog("极核使用兼容转码，CarPlay 源画面 \(sourceSize)，仪表输出 \(size)")
                         var first = true
                         var nextFrame = ProcessInfo.processInfo.systemUptime
+                        var lastRecoveryRequest = nextFrame
+                        let recoveryStarted = nextFrame
+                        var sourceStalled = false
                         while active {
                             try connection.checkHealth()
-                            let ready = queue.sync { latest != nil }
-                            if !ready { Thread.sleep(forTimeInterval: 0.05); continue }
+                            let now = ProcessInfo.processInfo.systemUptime
+                            let source = queue.sync { (latest != nil, lastFrame) }
+                            let age = now - (source.1.isFinite ? source.1 : recoveryStarted)
+                            if age >= 3 {
+                                if !sourceStalled { sourceStalled = true; onLog("极核源画面暂未更新，保持连接并请求关键帧") }
+                                if now - lastRecoveryRequest >= 2 { lastRecoveryRequest = now; requestKeyframe() }
+                                report("极核画面待恢复 · 源画面未更新")
+                            } else if sourceStalled {
+                                sourceStalled = false; onLog("极核源画面已恢复")
+                            }
+                            if !source.0 { Thread.sleep(forTimeInterval: 0.05); continue }
                             let remaining = nextFrame - ProcessInfo.processInfo.systemUptime
                             if remaining > 0 { Thread.sleep(forTimeInterval: min(remaining, 0.04)); continue }
-                            try connection.waitForH264Request()
+                            try autoreleasepool { try connection.waitForH264Request() }
                             nextFrame = ProcessInfo.processInfo.systemUptime + 1.0 / Double(frameRate.rawValue)
                             guard active else { break }
                             let result = queue.sync { () -> H264EncodedFrame? in
                                 guard active, let image = latest else { return nil }
-                                return encode(image, size: size, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: first)
+                                return autoreleasepool { encode(image, size: size, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: first) }
                             }
                             guard let result else {
                                 // Preserve the pending pull request until an encodable frame is available.
@@ -185,24 +213,30 @@ final class ZeehoOutput {
                                     Thread.sleep(forTimeInterval: 0.05)
                                     recovered = queue.sync {
                                         guard let image = latest else { return nil }
-                                        return encode(image, size: size, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: true)
+                                        return autoreleasepool { encode(image, size: size, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: true) }
                                     }
                                 }
                                 guard let recovered else { throw TailingError.timeout(CWL("等待 H.264 编码画面")) }
-                                try connection.sendH264(recovered.data)
+                                try autoreleasepool { try connection.sendH264(recovered.data) }
                                 first = false
-                                reportFrameSent(size: size)
+                                reportFrameSent(size: size, sourceStalled: sourceStalled)
                                 continue
                             }
-                            try connection.sendH264(result.data)
+                            try autoreleasepool { try connection.sendH264(result.data) }
                             first = false
-                            reportFrameSent(size: size)
+                            reportFrameSent(size: size, sourceStalled: sourceStalled)
                         }
                     }
                 } catch {
                     if active {
                         onLog(CWL("极核输出失败：{1}", [String(describing: error.localizedDescription)]))
-                        report(CWL("极核连接失败：{1}", [String(describing: error.localizedDescription)]))
+                        let message = CWL("极核连接失败：{1}", [String(describing: error.localizedDescription)])
+                        report(message)
+                        lock.withLock { acceptingFrames = false }
+                        DispatchQueue.main.async { [weak self] in
+                            guard let self, self.active else { return }
+                            self.onEnded(message)
+                        }
                     }
                 }
                 connection.close()
@@ -226,22 +260,22 @@ final class ZeehoOutput {
             }
             let (accepted, needsKeyframe) = lock.withLock {
                 guard !cancelled, acceptingFrames else { return (false, false) }
-                if queued >= 6 {
+                if queued >= 4 || data.count > maximumQueuedBytes - queuedBytes {
                     let request = !skipping
                     skipping = true
                     return (false, request)
                 }
                 guard !skipping || keyframe else { return (false, false) }
                 skipping = false
-                queued += 1
+                queued += 1; queuedBytes += data.count
                 return (true, false)
             }
             if needsKeyframe { requestKeyframe() }
             guard accepted else { return }
             queue.async { [self] in
-                defer { lock.withLock { queued -= 1 } }
+                defer { lock.withLock { queued -= 1; queuedBytes -= data.count } }
                 guard lock.withLock({ !cancelled && acceptingFrames }) else { return }
-                decode(data, keyframe: keyframe)
+                autoreleasepool { decode(data, keyframe: keyframe) }
             }
         }
 
@@ -266,9 +300,11 @@ final class ZeehoOutput {
                     let units = relayParameters.ordered.map { $0 as NSData }
                     let pointers = units.map { $0.bytes.assumingMemoryBound(to: UInt8.self) }
                     var description: CMVideoFormatDescription?
-                    let status = CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: kCFAllocatorDefault,
-                        parameterSetCount: pointers.count, parameterSetPointers: pointers,
-                        parameterSetSizes: units.map(\.length), nalUnitHeaderLength: 4, formatDescriptionOut: &description)
+                    let status = withExtendedLifetime(units) {
+                        CMVideoFormatDescriptionCreateFromH264ParameterSets(allocator: kCFAllocatorDefault,
+                            parameterSetCount: pointers.count, parameterSetPointers: pointers,
+                            parameterSetSizes: units.map(\.length), nalUnitHeaderLength: 4, formatDescriptionOut: &description)
+                    }
                     guard status == noErr, let description else { throw ConfigurationError("H.264 直传参数无效（\(status)），请改用兼容转码") }
                     let dimensions = CMVideoFormatDescriptionGetPresentationDimensions(description,
                         usePixelAspectRatio: false, useCleanAperture: true)
@@ -314,17 +350,24 @@ final class ZeehoOutput {
                 try connection.checkHealth()
                 guard let frame = try nextRelayFrame() else {
                     guard active, isRelaying else { break }
-                    requestRelayKeyframe()
-                    if ProcessInfo.processInfo.systemUptime - lastPicture >= 10 {
-                        throw ConfigurationError("H.264 直传连续 10 秒未收到完整源画面，请查看锁屏前后日志或改用兼容转码")
+                    let idle = ProcessInfo.processInfo.systemUptime - lastPicture
+                    relayCondition.lock(); let needsRecovery = relayBuffer.waitingForKeyframe; relayCondition.unlock()
+                    if needsRecovery || idle >= 3 { requestRelayKeyframe() }
+                    if idle >= 10 {
+                        // No pull is outstanding on this path: retain the negotiated socket and
+                        // use the existing transcode pipeline on the next decodable IDR.
+                        lock.withLock { usesRelay = false }
+                        onLog("H.264 直传连续 10 秒无完整画面，保持连接并尝试兼容转码恢复")
+                        requestKeyframe()
+                        return
                     }
                     continue
                 }
                 guard active else { break }
                 let pullStarted = ProcessInfo.processInfo.systemUptime
-                try connection.waitForH264Request()
+                try autoreleasepool { try connection.waitForH264Request() }
                 let writeStarted = ProcessInfo.processInfo.systemUptime
-                try connection.sendH264(frame)
+                try autoreleasepool { try connection.sendH264(frame) }
                 let now = ProcessInfo.processInfo.systemUptime
                 relayPullTime += writeStarted - pullStarted
                 relayWriteTime += now - writeStarted
@@ -350,6 +393,7 @@ final class ZeehoOutput {
                     }
                     decoder?.invalidate()
                     decoder = try TailingH264Decoder(configuration: parameters.decoderConfigurationRecord(),
+                        preferHardware: decoderPolicy.beginDecoderAttempt(),
                         output: { [weak self] image in
                             guard let self else { return }
                             self.lock.withLock { self.decoded = image }
@@ -368,8 +412,9 @@ final class ZeehoOutput {
                     return (decoded, decodeError)
                 }
                 if let error { throw error }
-                if let image { latest = image; fresh = true }
+                if let image { latest = image; fresh = true; lastFrame = ProcessInfo.processInfo.systemUptime }
             } catch {
+                if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
                 decoder?.invalidate()
                 decoder = nil
                 lock.withLock { decoded = nil; decodeError = nil }
@@ -409,6 +454,8 @@ final class ZeehoOutput {
                 let frame = try result?.get()
                 if frame?.isKeyframe == true { lastKeyframe = now }
                 return frame
+            } catch InstrumentVideoCanvas.CanvasError.poolBusy {
+                return nil // transient backpressure: do not rebuild encoder
             } catch H264EncoderError.frameDropped {
                 return nil
             } catch {
@@ -421,11 +468,13 @@ final class ZeehoOutput {
             }
         }
 
+        func trimMemory() { canvas.releaseTransientBuffers() }
+
         private func fittedImage(_ image: CVPixelBuffer, to size: InstrumentFrameSize) throws -> CVPixelBuffer {
             try canvas.fittedImage(image, width: size.width, height: size.height)
         }
 
-        private func reportFrameSent(size: InstrumentFrameSize) {
+        private func reportFrameSent(size: InstrumentFrameSize, sourceStalled: Bool = false) {
             let now = ProcessInfo.processInfo.systemUptime
             if !sentPicture {
                 sentPicture = true
@@ -433,7 +482,7 @@ final class ZeehoOutput {
                     onLog("极核首帧已发送 · \(size) · H.264 直传 · 源目标 \(frameRate.rawValue) FPS · 码率由 CarPlay 决定")
                 } else {
                     let actual = String(format: "%.1f", Double(bitrate) / 1_000_000)
-                    onLog("极核首帧已发送 · \(size) · 兼容转码 · 目标 \(frameRate.rawValue) FPS · 码率 \(actual) Mbit/s")
+                    onLog("极核首帧已发送 · \(size) · 兼容转码 · 目标 \(frameRate.rawValue) FPS · 码率 \(actual) Mbit/s · \(encodeProfileName)")
                 }
             }
             if let started = lastReply {
@@ -461,7 +510,7 @@ final class ZeehoOutput {
                 relayCondition.lock(); relayInputFrames = 0; relayCondition.unlock()
                 relayPullTime = 0; relayWriteTime = 0
             }
-            report("正在投屏 · \(size) · H.264 · 目标 \(frameRate.rawValue) FPS")
+            if !sourceStalled { report("正在投屏 · \(size) · H.264 · 目标 \(frameRate.rawValue) FPS") }
         }
 
         private func logCodecFailure(_ stage: String, _ error: Error) {
@@ -494,6 +543,7 @@ final class ZeehoOutput {
             encoder?.invalidate()
             encoder = nil
             latest = nil
+            canvas.releaseTransientBuffers()
             relayCondition.lock(); relayBuffer.reset(); relayCondition.broadcast(); relayCondition.unlock()
         }
     }

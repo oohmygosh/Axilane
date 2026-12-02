@@ -8,6 +8,11 @@ final class InstrumentVideoCanvas {
     private var bmsOverlay: CIImage?
     private var bmsConfiguration = ANTBMSCardConfiguration()
     private lazy var compositor = CIContext(options: [.useSoftwareRenderer: true, .cacheIntermediates: false])
+    private let pool = InstrumentPixelBufferPool()
+    private var fittedSource: CVPixelBuffer?
+    private var fittedBuffer: CVPixelBuffer?
+    private var fittedWidth = 0
+    private var fittedHeight = 0
     private var cachedJPEG: Data?
     private var cachedBounds: CGRect?
 
@@ -15,6 +20,12 @@ final class InstrumentVideoCanvas {
         bmsOverlay = image.map { CIImage(cgImage: $0) }
         bmsConfiguration = configuration
         cachedJPEG = nil
+        fittedSource = nil; fittedBuffer = nil
+    }
+
+    func releaseTransientBuffers() {
+        fittedSource = nil; fittedBuffer = nil; cachedJPEG = nil; cachedBounds = nil
+        pool.reset(); compositor.clearCaches()
     }
 
     func jpeg(_ image: CVPixelBuffer, in bounds: CGRect, refresh: Bool) -> Data? {
@@ -27,21 +38,23 @@ final class InstrumentVideoCanvas {
         return cachedJPEG
     }
 
-    private enum CanvasError: LocalizedError {
+    enum CanvasError: LocalizedError {
         case allocation(CVReturn)
+        case poolBusy
         var errorDescription: String? {
-            switch self { case .allocation(let status): "无法分配仪表缩放画面（\(status)）" }
+            switch self { case .allocation(let status): "无法分配仪表缩放画面（\(status)）"; case .poolBusy: "仪表缩放缓冲池已满" }
         }
     }
 
     func fittedImage(_ image: CVPixelBuffer, width: Int, height: Int) throws -> CVPixelBuffer {
         if bmsOverlay == nil, CVPixelBufferGetWidth(image) == width, CVPixelBufferGetHeight(image) == height { return image }
-        var buffer: CVPixelBuffer?
-        let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA,
-                                         [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
+        if let fittedSource, fittedSource === image, let fittedBuffer, fittedWidth == width, fittedHeight == height { return fittedBuffer }
+        let (status, buffer) = pool.makeBuffer(width: width, height: height)
+        if status == kCVReturnWouldExceedAllocationThreshold { throw CanvasError.poolBusy }
         guard status == kCVReturnSuccess, let buffer else { throw CanvasError.allocation(status) }
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
         compositor.render(fittedCanvas(image, in: bounds), to: buffer, bounds: bounds, colorSpace: CGColorSpaceCreateDeviceRGB())
+        fittedSource = image; fittedBuffer = buffer; fittedWidth = width; fittedHeight = height
         return buffer
     }
 

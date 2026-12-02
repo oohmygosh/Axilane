@@ -2,13 +2,13 @@ import Foundation
 
 /// Selected support levels follow maibms 6bbb5d6 (2026-11-20); identification is not protocol validation.
 public enum BMSFamily: String, CaseIterable, Codable {
-    case ant, yanyang, jikong, lanbao, jbd, luxing, dl, xiaoha
+    case ant, yanyang, jikong, lanbao, jbd, luxing, dl, xiaoha, huangjin
     public enum Category: String, CaseIterable {
         case protectionBoard, meter
         public var title: String { self == .protectionBoard ? CWL("保护板") : CWL("电量计") }
         public var families: [BMSFamily] {
             switch self {
-            case .protectionBoard: [.ant, .jikong, .yanyang, .jbd, .xiaoha]
+            case .protectionBoard: [.ant, .jikong, .yanyang, .jbd, .huangjin, .xiaoha]
             case .meter: [.lanbao, .luxing, .dl]
             }
         }
@@ -21,12 +21,13 @@ public enum BMSFamily: String, CaseIterable, Codable {
     }
     public var title: String {
         switch self {
-        case .ant: return CWL("蚂蚁保护板")
+        case .ant: return "蚂蚁 ANT BMS"
         case .yanyang: return CWL("彦阳保护板")
         case .jikong: return CWL("极空保护板")
         case .lanbao: return CWL("蓝宝电量计")
         case .luxing: return CWL("陆行电量计")
         case .dl: return CWL("电岭电量计")
+        case .huangjin: return CWL("黄金锂电")
         case .jbd: return CWL("嘉佰达保护板")
         case .xiaoha: return CWL("小哈锂电（广播电量）")
         }
@@ -39,6 +40,7 @@ public enum BMSFamily: String, CaseIterable, Codable {
         case .lanbao: CWL("蓝宝")
         case .luxing: CWL("陆行")
         case .dl: CWL("电岭")
+        case .huangjin: CWL("黄金锂电")
         case .jbd: CWL("嘉佰达")
         case .xiaoha: CWL("小哈")
         }
@@ -51,6 +53,7 @@ public enum BMSFamily: String, CaseIterable, Codable {
         case .lanbao: "FA50 双表"
         case .luxing: "EM2APP / EM02 · FC03"
         case .dl: "DL-BMS · 本地握手 / FC17"
+        case .huangjin: "FF04 · DD03/DD04"
         case .jbd: "JBD 经典 BLE / DD"
         case .xiaoha: "HBB 名称广播电量"
         }
@@ -65,6 +68,7 @@ public enum BMSFamily: String, CaseIterable, Codable {
         case .luxing: return CWL("EM2APP / EM02 只读：自测总压、电流、功率、SOC、最多 30 串、有效温度和中继信息。剩余容量按 SOC × 额定容量计算；不提供保护控制或 SOH。待真机验证。")
         case .dl: return CWL("电岭电量计（DL-BMS）只读：本地加密握手、总压、电流、功率、电量、容量、最多 32 串、温度及压差；循环信息随设备布局提供。具体电岭型号待真机验证，不提供参数或保护控制。")
         case .xiaoha: return CWL("仅 HBB…SOCxxx 广播电量；没有已确认的 GATT 直连协议。仅显示电量，不提供总压、电流、容量、温度或单体。后台广播更新受 iOS 限制，超时清空旧值。")
+        case .huangjin: return CWL("黄金锂电 FF04 只读；兼容订阅异常，实际有效帧确认连接。")
         case .jbd: return CWL("经典 DD 只读；需要登录的模块可填写自己的密码与真实 MAC，不修改设备密码。")
         }
     }
@@ -85,8 +89,14 @@ public enum BMSFamily: String, CaseIterable, Codable {
         case .xiaoha: return []
         case .dl: return [.init("FFE0", "FFE1", "FFE2")]
         case .lanbao, .luxing: return [.init("FFE0", "FFE2", "FFE1")]
+        case .huangjin: return [.init("FF04", "FF02", "FF01")]
         case .jbd: return [.init("FF00", "FF02", "FF01"), .init("FFE0", "FFE1", "FFE1")]
         }
+    }
+    public static func normalizedUUID(_ value: String) -> String {
+        let v = value.uppercased()
+        if v.count == 36, v.hasPrefix("0000"), v.hasSuffix("-0000-1000-8000-00805F9B34FB") { return String(v.dropFirst(4).prefix(4)) }
+        return v
     }
     public static func advertisedSOC(_ name: String) -> Int? {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -97,14 +107,16 @@ public enum BMSFamily: String, CaseIterable, Codable {
     public static func identify(name: String, services: [String] = [], manufacturerID: UInt16? = nil, manufacturerData: Data? = nil) -> Self? {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         guard !n.hasPrefix("CJ01") else { return nil }
+        if ["03HJ", "HJEB", "黄金锂电"].contains(where: { n.hasPrefix($0) }) { return .huangjin }
         if n.range(of: "^BT[0-9]+$", options: .regularExpression) != nil { return .yanyang }
         let prefixes: [(Self, [String])] = [(.ant,["ANT"]),(.yanyang,["YYBMS","YY-","彦阳"]),
             (.jikong,["JK-","JK_","极空"]),(.jbd,["JBD","SP","DB","嘉佰达","XIAOXIANG","DP04S","GJ-"]),
             (.luxing,["EM2APP"]),(.lanbao,["BLUEBABE","BLUE","LB"]) ]
         if let match = prefixes.first(where: { $0.1.contains { n.hasPrefix($0) } }) { return match.0 }
         if n.range(of: "^AP2[0-9]S", options: .regularExpression) != nil { return .jbd }
-        let services = services.map { $0.uppercased().replacingOccurrences(of: "0000-1000-8000-00805F9B34FB", with: "") }
-        func has(_ s: String) -> Bool { services.contains { $0 == s || $0 == "0000" + s + "-" } }
+        let services = services.map(Self.normalizedUUID)
+        func has(_ s: String) -> Bool { services.contains(s) }
+        if has("FF04") { return .huangjin }
         if has("FF00") { return .jbd }
         if has("FEE9") { return .yanyang }
         if has("FFE0"), (manufacturerID == 0x0b65 || manufacturerID == 0x4b4a) { return .jikong }

@@ -314,6 +314,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private lazy var pictureInPicture = CarPlayPictureInPicture(surface: videoSurface)
     private let keepAlive = BackgroundKeepAlive()
     private let keepAliveSwitch = UISwitch()
+    private let handlebar = HandlebarKeyCoordinator()
+    private let handlebarSwitch = UISwitch()
     private let headUnitOutput = ChoiceMenu(items: HeadUnitOutput.menuOrder.map(\.title))
     private enum HeadUnitOutput: Int {
         // Persisted in headUnitOutputV2. Append new modes after existing values.
@@ -458,7 +460,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var updateTimer: Timer?
     private weak var updateSheet: UIViewController?
     private var updateSheetAutomatic = false
-    private static let projectURL = URL(string: "https://github.com/xmz28/CarWithin")!
+    private static let projectURL = URL(string: "https://github.com/oooooohmygad/MotoLink")!
     private static let releasesURL = projectURL.appendingPathComponent("releases")
     private static let authorURL = URL(string: "https://v.douyin.com/x64M2NbYj0A/")!
     private var lines: [String] = []
@@ -507,13 +509,14 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "CarWithin"
+        InstrumentDecodePolicy.setApplicationActive(UIApplication.shared.applicationState == .active)
+        title = "MotoLink"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = .systemGroupedBackground
         navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "gearshape.fill"), style: .plain, target: self, action: #selector(toggleSettings))
         navigationItem.rightBarButtonItem?.accessibilityLabel = CWL("设置")
         locationManager.delegate = self
-        heading.font = .systemFont(ofSize: 32, weight: .bold)
+        heading.font = .preferredFont(forTextStyle: .title1)
         heading.numberOfLines = 0
 
         explanation.font = .preferredFont(forTextStyle: .body); explanation.textColor = .secondaryLabel; explanation.numberOfLines = 0
@@ -530,7 +533,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         ssidField.addTarget(self, action: #selector(networkNameChanged), for: .editingChanged)
         ssidField.addTarget(self, action: #selector(loadWiFiPassword), for: .editingDidEnd)
         UserDefaults.standard.removeObject(forKey: "hotspotModeEnabled")
-        channelField.text = String(Int(selectedPreset?.channel ?? UInt8(UserDefaults.standard.object(forKey: "wifiChannel") as? Int ?? 36)))
+        let savedChannel = UInt8(exactly: UserDefaults.standard.object(forKey: "wifiChannel") as? Int ?? 36) ?? 36
+        channelField.text = String(Int(selectedPreset?.channel ?? savedChannel))
         openNetworkSwitch.isOn = selectedPreset?.isOpen ?? false
         channelField.keyboardType = .numberPad
         channelField.placeholder = CWL("默认 36，一般无需修改")
@@ -567,11 +571,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         startupHint.adjustsFontForContentSizeCategory = true
         startupHint.isHidden = true
         let heroStack = UIStackView(arrangedSubviews: [titleStack, explanation, statusRow, startupHint, connectionHelp, receiverPicker, networkSummary])
-        heroStack.axis = .vertical; heroStack.spacing = 14
+        heroStack.axis = .vertical; heroStack.spacing = 12
         heroStack.isLayoutMarginsRelativeArrangement = true
-        heroStack.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 22, leading: 20, bottom: 22, trailing: 20)
+        heroStack.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 20, leading: 18, bottom: 20, trailing: 18)
         heroStack.backgroundColor = .secondarySystemGroupedBackground
-        heroStack.layer.cornerRadius = 24; heroStack.layer.cornerCurve = .continuous
+        heroStack.layer.cornerRadius = 22; heroStack.layer.cornerCurve = .continuous
         let stack = UIStackView(arrangedSubviews: [heroStack])
         configureSettingsControls()
         if #available(iOS 17.0, *) {
@@ -585,7 +589,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         startButton.configuration?.cornerStyle = .large
         startButton.configuration?.image = UIImage(systemName: "play.fill")
         startButton.configuration?.imagePadding = 8
-        startButton.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 18, leading: 24, bottom: 18, trailing: 24)
+        startButton.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 20, bottom: 14, trailing: 20)
         heroStack.addArrangedSubview(startButton)
 
         let browserIcon = UIImageView(image: UIImage(systemName: "globe"))
@@ -784,15 +788,15 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         scroll.keyboardDismissMode = .interactive
         scroll.panGestureRecognizer.require(toFail: videoSurface.touchOwnershipGestureRecognizer)
         view.addSubview(scroll); scroll.addSubview(stack)
-        let preferredWidth = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -48)
+        let preferredWidth = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -32)
         preferredWidth.priority = UILayoutPriority(999)
         NSLayoutConstraint.activate([
             scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 24),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
             stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor),
-            preferredWidth, stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -48),
+            preferredWidth, stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -32),
             stack.widthAnchor.constraint(lessThanOrEqualToConstant: 720)
         ])
         receiver.onLog = { [weak self] in self?.log($0) }; bluetooth.onLog = { [weak self] in self?.log($0) }
@@ -847,6 +851,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         receiver.onZeehoState = { [weak self] message in
             guard let self, self.running, self.outputMode.zeehoProfile != nil else { return }
             self.updateZeehoStatus(message)
+        }
+        receiver.onZeehoEnded = { [weak self] reason in
+            guard let self, self.running, self.outputMode.zeehoProfile != nil else { return }
+            self.log("[投屏退出] " + reason)
+            self.stop()
+            self.updateZeehoStatus(reason)
         }
         receiver.onMotorcycleState = { [weak self] message in
             guard let self, self.running, self.outputMode.motorcycleProfile != nil else { return }
@@ -1154,6 +1164,30 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         UserDefaults.standard.set(keepAliveSwitch.isOn, forKey: "backgroundKeepAlive")
         if !keepAliveSwitch.isOn { keepAlive.stop() }
         else if running, UIApplication.shared.applicationState == .active { keepAlive.start() }
+    }
+    @objc private func handlebarChanged() {
+        UserDefaults.standard.set(handlebarSwitch.isOn, forKey: "handlebarKeys")
+        guard handlebarSwitch.isOn else {
+            handlebar.stop()
+            return
+        }
+        // 只在 CarPlay 会话运行且在前台时抢占 Now Playing；否则等会话开始时再开。
+        guard running, UIApplication.shared.applicationState == .active else {
+            log(CWL("车把按键已启用，将在 CarPlay 会话开始时开启捕获"))
+            return
+        }
+        if !handlebar.start() {
+            handlebarSwitch.setOn(false, animated: true)
+            UserDefaults.standard.set(false, forKey: "handlebarKeys")
+        }
+    }
+    /// 会话运行且用户开启时启动车把捕获；否则保持关闭。
+    private func syncHandlebarCapture() {
+        if running, handlebarSwitch.isOn, UIApplication.shared.applicationState == .active {
+            handlebar.start()
+        } else {
+            handlebar.stop()
+        }
     }
     @objc private func appearanceChanged() {
         UserDefaults.standard.set(appearanceControl.selectedSegmentIndex, forKey: "carPlayAppearance")
@@ -1782,6 +1816,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             guard saveSettings(config) else { return }
             if keepAliveSwitch.isOn { keepAlive.start() }
             view.endEditing(true); running = true; modeControl.isEnabled = false; setEditing(false)
+            syncHandlebarCapture()
             antBMS.recordingVehicleName = headUnitOutput.selectedTitle
             antBMS.setReceiving(true)
             receiverPicker.isEnabled = false; receiverBrowser.stop()
@@ -1819,6 +1854,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             if keepAliveSwitch.isOn { keepAlive.start() }
             view.endEditing(true)
             running = true; modeControl.isEnabled = false; setEditing(false)
+            syncHandlebarCapture()
             antBMS.recordingVehicleName = headUnitOutput.selectedTitle
             antBMS.setReceiving(true)
             startButton.setTitle(CWL("停止 CarPlay"), for: .normal)
@@ -1858,6 +1894,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         if keepAliveSwitch.isOn { keepAlive.start() }
         view.endEditing(true)
         running = true; modeControl.isEnabled = false; setEditing(false)
+        syncHandlebarCapture()
         antBMS.recordingVehicleName = headUnitOutput.selectedTitle
         antBMS.setReceiving(true)
         startButton.setTitle(CWL("停止接收"), for: .normal)
@@ -2029,6 +2066,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         sessionHasVehicleButton = false
         screenAdaptation?.cancel(); screenAdaptation = nil
         reportedScreen = nil; primaryViewer = nil; pendingRestartReason = nil
+        handlebar.stop()
         pictureInPicture.stop { [weak self] in
             guard let self, !self.running else { return }
             self.keepAlive.stop()
@@ -2133,7 +2171,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         let title = remote ? CWL("连接到 iPad") : local ? CWL("本机 CarPlay") : CWL("CarPlay 接收屏")
         let headingText = NSMutableAttributedString(string: title)
-        if local, let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+        if local {
+            let version = installedAppVersion
             headingText.append(NSAttributedString(string: "（\(version)）", attributes: [
                 .font: UIFont.monospacedDigitSystemFont(ofSize: 15, weight: .semibold),
                 .foregroundColor: UIColor.secondaryLabel
@@ -2192,6 +2231,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         carLifeAddressField.isEnabled = value
     }
     @objc private func willResignActive() {
+        InstrumentDecodePolicy.setApplicationActive(false)
         guard running else { return }
         // Normally already running; retry if foreground activation failed.
         if keepAliveSwitch.isOn { keepAlive.start() }
@@ -2208,6 +2248,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         pictureInPicture.awaitAutomaticStart()
     }
     @objc private func becameActive() {
+        InstrumentDecodePolicy.setApplicationActive(true)
         refreshNetworkAddresses()
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             self?.checkForUpdates(manual: false)
@@ -2219,6 +2260,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         pictureInPicture.contentDidChange()
         pictureInPicture.sourceMayBeReady()
         if running, keepAliveSwitch.isOn { keepAlive.start() }
+        // 回到前台：会话仍在且用户开着车把按键时，尝试抢回 Now Playing。
+        if running { syncHandlebarCapture(); handlebar.reclaimIfPossible() }
         if let reason = pendingRestartReason {
             pendingRestartReason = nil
             restartCarPlay(reason: reason, forPerformance: true)
@@ -2365,7 +2408,21 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
     @objc private func copyLog() { UIPasteboard.general.string = lines.joined(separator: "\n") }
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        log("[Stability] iOS memory warning · thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
+        receiver.trimProjectionMemory()
+        // Release local preview resources only; do not disconnect BMS or instrument.
+        if running, outputMode.zeehoProfile != nil, !pictureInPicture.canKeepSessionInBackground {
+            videoSurface.reset()
+            receiver.requestKeyFrame(reason: "内存压力：本机预览恢复")
+        }
+    }
     private func log(_ message: String) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.log(message) }
+            return
+        }
         let timestamp = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
         lines.append("\(timestamp)  \(message)"); if lines.count > 200 { lines.removeFirst(lines.count - 200) }
         if logView.window != nil {
@@ -2449,6 +2506,10 @@ extension ReceiverViewController {
         pictureInPictureTiming.addTarget(self, action: #selector(pictureInPictureTimingChanged), for: .valueChanged)
         keepAliveSwitch.isOn = defaults.object(forKey: "backgroundKeepAlive") as? Bool ?? true
         keepAliveSwitch.addTarget(self, action: #selector(keepAliveChanged), for: .valueChanged)
+        handlebarSwitch.isOn = defaults.object(forKey: "handlebarKeys") as? Bool ?? false
+        handlebarSwitch.addTarget(self, action: #selector(handlebarChanged), for: .valueChanged)
+        handlebar.onLog = { [weak self] in self?.log($0) }
+        handlebar.onControl = { [weak self] in self?.receiver.press($0) }
         let savedOutput = defaults.object(forKey: "headUnitOutputV2") as? Int
         let previousOutput = defaults.object(forKey: "headUnitOutput") as? Int
         let legacyOutput: HeadUnitOutput = defaults.bool(forKey: "carLifeEnabled") ? .carLife : .browser
@@ -2790,6 +2851,7 @@ extension ReceiverViewController {
         let root = rootSettingsPage()
         let navigation = UINavigationController(rootViewController: root)
         navigation.navigationBar.prefersLargeTitles = false
+        CWNativeAppearance.apply(to: navigation.navigationBar)
         root.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in
             self?.settingsNavigation?.view.endEditing(true)
             self?.settingsNavigation?.dismiss(animated: true) { self?.settingsDismissed() }
@@ -2842,16 +2904,9 @@ extension ReceiverViewController {
 
     private func aboutLinks() -> [SettingsRow] {
         [
-            .externalLink(CWL("GitHub 项目"), icon: ("chevron.left.forwardslash.chevron.right", .systemIndigo)) {
-                UIApplication.shared.open(Self.projectURL)
-            },
             .action(CWL("检查更新"), icon: ("arrow.clockwise.circle.fill", .systemBlue), detail: { [unowned self] in
                 self.checkingForUpdates ? CWL("检查中…") : nil
-            }) { [unowned self] in self.checkForUpdates() },
-            .action(CWL("版本记录"), icon: ("clock.arrow.circlepath", .systemPurple)) { [unowned self] in
-                self.showVersionHistory()
-            },
-            .page(CWL("赞赏与支持"), icon: ("hands.sparkles.fill", .systemOrange)) { ContributionsViewController() }
+            }) { [unowned self] in self.checkForUpdates() }
         ]
     }
 
@@ -2893,7 +2948,8 @@ extension ReceiverViewController {
     }
 
     private var installedAppVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        Bundle.main.object(forInfoDictionaryKey: "CWReleaseVersion") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
     private var canAutomaticallyCheckUpdates: Bool {
@@ -2926,7 +2982,7 @@ extension ReceiverViewController {
                 } else {
                     guard self.canAutomaticallyCheckUpdates else { return }
                     AppUpdatePolicy().succeeded()
-                    if AppUpdatePolicy().shouldOffer(release, installedBuild: Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0) {
+                    if AppUpdatePolicy().shouldOffer(release, installedVersion: self.installedAppVersion, installedBuild: Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") ?? 0) {
                         self.showVersionDetails(release, automatic: true)
                     }
                 }
@@ -3025,17 +3081,11 @@ extension ReceiverViewController {
                     .control(CWL("锁屏与后台继续运行"), icon: ("lock.fill", .systemPurple), keepAliveSwitch),
                     .control(CWL("画中画开启时机"), icon: ("pip.fill", .systemIndigo), pictureInPictureTiming)
                 ]),
+                SettingsSection(CWL("车把与方向盘按键"), footer: CWL("开启后，CarWithin 会接收蓝牙车把/方向盘的媒体键（播放暂停、上一曲、下一曲、长按快进快退），识别单击/双击/长按后控制 CarPlay 界面。为接收这些按键，CarWithin 需要在会话期间占用系统「正在播放」身份，这会暂停其他 App 的音乐；关闭本项或结束会话即释放。"), [
+                    .control(CWL("媒体键控制 CarPlay"), icon: ("steeringwheel", .systemOrange), handlebarSwitch)
+                ]),
                 SettingsSection(CWL("支持"), [
-                    .externalLink(CWL("关注作者"), icon: ("heart.fill", .systemRed), detail: CWL("抖音")) {
-                        UIApplication.shared.open(Self.authorURL)
-                    },
-                    .page(CWL("请我喝杯咖啡"), icon: ("cup.and.saucer.fill", .systemOrange)) {
-                        DeveloperSupportViewController()
-                    },
                     .page(CWL("诊断与实验"), icon: ("stethoscope", .systemTeal)) { [unowned self] in self.diagnosticsPage() },
-                    .externalLink(CWL("反馈与建议"), icon: ("bubble.left.and.bubble.right.fill", .systemBlue)) {
-                        UIApplication.shared.open(URL(string: "https://v.wjx.cn/vm/e5IX6eZ.aspx")!)
-                    },
                     .page(CWL("关于"), icon: ("info.circle.fill", .systemGray)) { [unowned self] in self.aboutPage() }
                 ])
             ]
@@ -3493,7 +3543,10 @@ extension ReceiverViewController {
                     rows.append(.control(CWL("仪表目标帧率"), icon: ("gauge.with.dots.needle.67percent", .systemGreen), zeehoAE4iFrameRateControl))
                     rows.append(.control(CWL("编码码率"), icon: ("speedometer", .systemOrange), zeehoAE4iBitrateControl))
                     rows.append(.control(CWL("编码档位"), icon: ("film", .systemIndigo), zeehoAE4iEncodeProfileControl))
-                    rows.append(.info(CWL("当前参数"), "\(selectedZeehoAE4iFrameRate.rawValue) FPS · \(selectedZeehoAE4iBitrate.title) · \(selectedZeehoAE4iEncodeProfile.title)"))
+                    let bitrate = TailingDisplayProfile.zeehoAE4i.outputBitrate(for: selectedZeehoAE4iFrameRate, override: selectedZeehoAE4iBitrate.bitsPerSecond)
+                    let bitrateText = String(format: "%.1f Mbit/s", Double(bitrate) / 1_000_000)
+                    rows.append(.info(CWL("当前参数"), "\(selectedZeehoAE4iFrameRate.rawValue) FPS · \(bitrateText) · \(selectedZeehoAE4iEncodeProfile.title)"))
+                    rows.append(.info("参数说明", "帧率是每秒目标发送帧数；码率是平均编码数据预算；Baseline 兼容优先，Main 压缩效率优先。自动码率随帧率变化，不检测网络。实际发送 FPS 见诊断日志。"))
                 }
                 if outputMode == .zeehoSEPlus {
                     rows.append(.control(CWL("仪表目标帧率"), icon: ("gauge.with.dots.needle.67percent", .systemGreen), zeehoSEPlusFrameRateControl))
@@ -3936,7 +3989,7 @@ extension ReceiverViewController {
         page(CWL("关于")) { [unowned self] in
             [
                 SettingsSection([.view(self.aboutIdentityCard())]),
-                SettingsSection(footer: "Copyright © 2026 xmz28", self.aboutLinks())
+                SettingsSection(footer: "Copyright © 2026 oooooohmygad", self.aboutLinks())
             ]
         }
     }
@@ -3945,7 +3998,7 @@ extension ReceiverViewController {
         let info = Bundle.main.infoDictionary ?? [:]
         let primaryIcon = (info["CFBundleIcons"] as? [String: Any])?["CFBundlePrimaryIcon"] as? [String: Any]
         let iconName = (primaryIcon?["CFBundleIconFiles"] as? [String])?.first
-        let image = iconName.flatMap { UIImage(named: $0) } ?? Self.carButtonIcon.flatMap { UIImage(data: $0) }
+        let image = UIImage(named: "BrandMark") ?? iconName.flatMap { UIImage(named: $0) } ?? Self.carButtonIcon.flatMap { UIImage(data: $0) }
         let icon = UIImageView(image: image)
         icon.contentMode = .scaleAspectFit
         icon.layer.cornerRadius = 17
@@ -3957,12 +4010,12 @@ extension ReceiverViewController {
             icon.heightAnchor.constraint(equalTo: icon.widthAnchor)
         ])
         let name = UILabel()
-        name.text = "CarWithin"
+        name.text = "MotoLink"
         name.font = .preferredFont(forTextStyle: .title2)
         name.adjustsFontForContentSizeCategory = true
         name.accessibilityTraits.insert(.header)
         let version = UILabel()
-        version.text = CWL("版本 {1}（{2}）", [String(describing: info["CFBundleShortVersionString"] as? String ?? "-"), String(describing: info["CFBundleVersion"] as? String ?? "-")])
+        version.text = CWL("版本 {1}（{2}）", [String(describing: info["CWReleaseVersion"] as? String ?? info["CFBundleShortVersionString"] as? String ?? "-"), String(describing: info["CFBundleVersion"] as? String ?? "-")])
         version.font = .preferredFont(forTextStyle: .subheadline)
         version.textColor = .secondaryLabel
         version.adjustsFontForContentSizeCategory = true

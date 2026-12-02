@@ -24,6 +24,7 @@ private final class BMSOverlaySurface: UIView {
 final class BMSOverlayPresenter {
     private let surface = BMSOverlaySurface()
     private var cachedText: String?
+    private var cachedAlarm = false
     private var cachedImage: CGImage?
     private var cachedConfiguration: ANTBMSCardConfiguration?
     var onImage: ((CGImage?, ANTBMSCardConfiguration) -> Void)?
@@ -48,13 +49,14 @@ final class BMSOverlayPresenter {
         }
         let text = reading.map { configuration.lines(for: $0).joined(separator: "\n") + "|\($0.stateCode)|\($0.available.contains("state"))" }
             ?? (configuration.lossDisplay == .legacy ? BMSCardRenderer.lossLines(status: status).joined(separator: "\n") : "电池 · 无实时数据")
-        let changed = text != cachedText || cachedConfiguration != configuration || surface.isHidden
-        if text != cachedText || cachedConfiguration?.fields != configuration.fields || cachedConfiguration?.style != configuration.style || cachedConfiguration?.background != configuration.background || cachedConfiguration?.lossDisplay != configuration.lossDisplay {
+        let alarm = reading?.hasAlarm == true
+        let changed = text != cachedText || cachedConfiguration != configuration || surface.isHidden || alarm != cachedAlarm
+        if text != cachedText || alarm != cachedAlarm || cachedConfiguration?.fields != configuration.fields || cachedConfiguration?.style != configuration.style || cachedConfiguration?.background != configuration.background || cachedConfiguration?.lossDisplay != configuration.lossDisplay {
             cachedImage = BMSCardRenderer.render(reading, configuration: configuration, status: status)
             surface.imageView.image = cachedImage.map { UIImage(cgImage: $0) }
             surface.imageView.accessibilityValue = reading.map { configuration.lines(for: $0).joined(separator: "，") } ?? "无实时数据"
         }
-        cachedText = text; cachedConfiguration = configuration
+        cachedText = text; cachedConfiguration = configuration; cachedAlarm = alarm
         surface.configuration = configuration; surface.isHidden = false
         surface.setNeedsLayout()
         if changed { onImage?(cachedImage, configuration) }

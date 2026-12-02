@@ -201,6 +201,7 @@ final class SettingsPageController: UITableViewController {
     private var cells: [IndexPath: UITableViewCell] = [:]
     private var reloadPending = false
     private var layoutPending = false
+    var compactSections = false
     var onAppear: (() -> Void)?
     var onLeave: (() -> Void)?
 
@@ -213,6 +214,11 @@ final class SettingsPageController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        tableView.backgroundColor = .systemGroupedBackground
+        tableView.separatorColor = .separator
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 52
+        if compactSections { tableView.sectionHeaderTopPadding = 12 }
         tableView.keyboardDismissMode = .interactive
         navigationItem.largeTitleDisplayMode = .never
         NotificationCenter.default.addObserver(self, selector: #selector(statusChanged(_:)), name: StatusLabel.didChange, object: nil)
@@ -256,6 +262,7 @@ final class SettingsPageController: UITableViewController {
     }
     func refreshDetails() {
         for indexPath in tableView.indexPathsForVisibleRows ?? [] {
+            guard sections.indices.contains(indexPath.section), sections[indexPath.section].rows.indices.contains(indexPath.row) else { continue }
             let row = sections[indexPath.section].rows[indexPath.row]
             guard let detail = row.subtitle ?? row.detail,
                   let cell = tableView.cellForRow(at: indexPath),
@@ -264,10 +271,19 @@ final class SettingsPageController: UITableViewController {
             cell.contentConfiguration = content
         }
     }
+    private var statusLayoutScheduled = false
     @objc private func statusChanged(_ note: Notification) {
         guard let label = note.object as? UIView, label.isDescendant(of: tableView) else { return }
         guard !containsEditingField(tableView) else { layoutPending = true; return }
-        UIView.performWithoutAnimation { tableView.performBatchUpdates(nil) }
+        guard !statusLayoutScheduled else { return }
+        statusLayoutScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.statusLayoutScheduled = false
+            guard self.isViewLoaded, self.view.window != nil else { return }
+            guard !self.containsEditingField(self.tableView) else { self.layoutPending = true; return }
+            UIView.performWithoutAnimation { self.tableView.beginUpdates(); self.tableView.endUpdates() }
+        }
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int { sections.count }

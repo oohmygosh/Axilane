@@ -137,6 +137,12 @@ enum TailingDisplayProfile: Equatable, Sendable {
         }
     }
 
+    /// Single source of truth for settings and the actual transcode path.
+    /// The automatic cap is a fixed policy, not network-adaptive rate control.
+    func outputBitrate(for frameRate: ZeehoFrameRate, override: Int?) -> Int {
+        override ?? min(24_000_000, Int((Double(frameRate.bitrate) * bitrateScale).rounded()))
+    }
+
     /// 2 倍屏上的文字边缘对量化很敏感，编码时优先画质而不是编码速度。
     var prioritizesEncodingQuality: Bool { self == .zeehoAE4i }
 

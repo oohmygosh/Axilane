@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#111315"/>
+  <!-- Two angular road strokes, forming an original CW monogram; not the ZEEHO wordmark. -->
+  <path d="M440 304H308L154 458V566L308 720H440L484 676L422 614H350L260 524V500L350 410H422L484 348Z" fill="#F3F5F5"/>
+  <path d="M454 460L534 540L604 470L674 540L870 344V486L674 682L604 612L534 682L454 602Z" fill="#F3F5F5"/>
+  <path d="M730 304H870V344L800 414L730 344Z" fill="#D9FA39"/>
+</svg>

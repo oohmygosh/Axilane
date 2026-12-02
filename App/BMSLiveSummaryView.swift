@@ -20,14 +20,14 @@ final class BMSLiveSummaryView: UIView {
                 let label = UILabel(); label.text = field.title
                 label.font = .preferredFont(forTextStyle: .caption1); label.textColor = .secondaryLabel
                 label.adjustsFontForContentSizeCategory = true; label.numberOfLines = 0
-                let value = UILabel(); value.text = "--"; value.font = .preferredFont(forTextStyle: .title3)
+                let value = UILabel(); value.text = "--"; value.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .monospacedDigitSystemFont(ofSize: 22, weight: .semibold))
                 value.adjustsFontForContentSizeCategory = true; value.numberOfLines = 0
                 value.adjustsFontSizeToFitWidth = true; value.minimumScaleFactor = 0.65
                 let tile = UIStackView(arrangedSubviews: [label, value])
                 tile.axis = .vertical; tile.spacing = 4
                 tile.isLayoutMarginsRelativeArrangement = true
-                tile.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
-                tile.backgroundColor = .tertiarySystemFill; tile.layer.cornerRadius = 12
+                tile.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
+                tile.backgroundColor = .tertiarySystemFill; tile.layer.cornerRadius = 16; tile.layer.cornerCurve = .continuous
                 tile.isAccessibilityElement = true; tile.accessibilityLabel = field.title
                 values[field] = value; tiles[field] = tile; row.addArrangedSubview(tile)
             }

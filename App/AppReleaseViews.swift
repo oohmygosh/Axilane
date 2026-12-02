@@ -28,7 +28,7 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
         self.session = session
         var request = URLRequest(url: asset.browser_download_url)
-        request.setValue("CarWithin-iOS", forHTTPHeaderField: "User-Agent")
+        request.setValue("MotoLink-iOS", forHTTPHeaderField: "User-Agent")
         let task = session.downloadTask(with: request)
         task.taskDescription = identifier
         self.task = task
@@ -131,10 +131,11 @@ struct ReleaseHistoryView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text(release.name ?? "CarWithin \(release.version)")
+                            Text(release.name ?? "MotoLink \(release.version)")
                                 .foregroundStyle(.primary)
                             Spacer()
-                            if ReleaseVersion(release.version) == ReleaseVersion(installed) {
+                            if ReleaseVersion(release.version) == ReleaseVersion(installed),
+                               release.releaseBuild == Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0") {
                                 Text(CWL("当前安装")).foregroundStyle(.secondary).font(.caption)
                             }
                             if release.tag_name == latestTag {
@@ -216,7 +217,7 @@ struct ReleaseDetailView: View {
         guard release.tag_name == latestTag, let update = release.update else {
             return CWL("版本详情")
         }
-        return update.build > installedBuild ? CWL("发现新版本") : CWL("已是最新发布版本")
+        return AppUpdatePolicy.isNewer(update, installedVersion: installed, installedBuild: installedBuild) ? CWL("发现新版本") : CWL("已是最新发布版本")
     }
 
     var body: some View {
@@ -225,7 +226,7 @@ struct ReleaseDetailView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(status, systemImage: automatic ? "arrow.down.circle" : "info.circle")
                         .font(.subheadline.weight(.medium)).foregroundStyle(.blue)
-                    Text("CarWithin \(release.version)").font(.title2.bold())
+                    Text("MotoLink \(release.version)").font(.title2.bold())
                     if let update = release.update {
                         Text(CWL("发布构建 {1}", [String(describing: update.build)])).font(.subheadline).foregroundStyle(.secondary)
                     }

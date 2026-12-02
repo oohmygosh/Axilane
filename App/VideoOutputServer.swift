@@ -139,7 +139,9 @@ final class VideoOutputServer {
         guard (1...4096).contains(frames), (1...2).contains(channels), let planes = buffer.floatChannelData else { return }
         var packet = Data([BrowserPacket.audio.rawValue])
         Self.appendTimestamp(stamp, to: &packet)
-        let sampleRate = UInt32(buffer.format.sampleRate)
+        let rate = buffer.format.sampleRate
+        guard rate.isFinite, rate >= 1, rate <= 384_000, (0...255).contains(stream) else { return }
+        let sampleRate = UInt32(rate)
         withUnsafeBytes(of: sampleRate.bigEndian) { packet.append(contentsOf: $0) }
         packet.append(UInt8(channels)); packet.append(UInt8(stream))
         var samples = [Int16]()

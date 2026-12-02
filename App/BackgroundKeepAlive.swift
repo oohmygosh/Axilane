@@ -24,6 +24,10 @@ final class BackgroundKeepAlive {
     private var observers: [NSObjectProtocol] = []
     private var watchdog: Timer?
     private var restarts = 0
+    /// 车把按键捕获正占用非 mixable 会话时让位：它的静音循环同样能让 App 保持后台
+    /// 存活，而本保活要求 `.mixWithOthers`，两者同时改类别会把车把的 Now Playing
+    /// 身份冲掉。让位期间不播自己的循环，等它释放后由看门狗自动恢复。
+    private var yieldedToHandlebar = false
     private(set) var isRunning = false
     var onLog: ((String) -> Void)?
 
@@ -95,6 +99,22 @@ final class BackgroundKeepAlive {
     }
 
     private func play(reason: String?) -> Bool {
+        // 车把捕获占用会话时让位：它自己的非 mixable 静音循环已满足后台存活条件，
+        // 且我们必须保持非 mixable，加 mixWithOthers 会破坏 Now Playing 抢占。
+        if HandlebarCaptureSession.holdsAudioSession {
+            if !yieldedToHandlebar {
+                yieldedToHandlebar = true
+                onLog?(CWL("后台保持让位给车把按键捕获"))
+            }
+            player?.stop()
+            player = nil
+            Self.setHolding(false)
+            return true
+        }
+        if yieldedToHandlebar {
+            yieldedToHandlebar = false
+            onLog?(CWL("后台保持恢复（车把按键捕获已释放）"))
+        }
         do {
             let session = AVAudioSession.sharedInstance()
             if reason == nil {
@@ -120,6 +140,8 @@ final class BackgroundKeepAlive {
                 }
                 return false
             }
+            // 从让位恢复后必须重新声明占用，否则 CarPlayAudio 会误判会话可关闭。
+            Self.setHolding(true)
             return true
         } catch {
             if reason == nil { onLog?(CWL("后台保持开启失败：{1}", [String(describing: error.localizedDescription)])) }

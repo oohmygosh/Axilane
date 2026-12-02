@@ -42,7 +42,7 @@ final class MultibrandBMSTests: XCTestCase {
             let first=try XCTUnwrap(p.nextRequest(now:0),family.title)
             XCTAssertTrue(BMSReadOnlyProtocol.permits(first,family:family))
             XCTAssertNil(p.nextRequest(now:0.1))
-            XCTAssertNotNil(p.nextRequest(now:4))
+            if family == .huangjin { XCTAssertNil(p.nextRequest(now:4)) } else { XCTAssertNotNil(p.nextRequest(now:4)) }
             XCTAssertFalse(BMSReadOnlyProtocol.permits(Data([0xdd,0x5a,3,0,0xff,0xfd,0x77]),family:family))
         }
         XCTAssertEqual(BMSReadOnlyProtocol(family:.jbd).nextRequest(now:0),bytes("DDA50300FFFD77"))
@@ -180,7 +180,7 @@ final class MultibrandBMSTests: XCTestCase {
         XCTAssertTrue(p.append(bad,now:1.1).isEmpty)
     }
     func testSupportedScopeAndExplicitFamilyOverrideStayStable() {
-        XCTAssertEqual(Set(BMSFamily.allCases.map(\.rawValue)), ["ant", "yanyang", "jikong", "lanbao", "jbd", "luxing", "dl", "xiaoha"])
+        XCTAssertEqual(Set(BMSFamily.allCases.map(\.rawValue)), ["ant", "yanyang", "jikong", "lanbao", "jbd", "luxing", "dl", "xiaoha", "huangjin"])
         XCTAssertEqual(BMSSelectionPolicy.family(saved: "jbd", inferred: .ant), .jbd)
         XCTAssertNil(BMSSelectionPolicy.family(saved: "removed", inferred: .ant))
         XCTAssertEqual(BMSSelectionPolicy.family(saved: nil, inferred: .luxing), .luxing)

@@ -119,7 +119,11 @@ final class CarPlayAudio {
                 let session = AVAudioSession.sharedInstance()
                 let needsDuplexCategory = microphone != nil || Self.hasSpeakerOverride
                 var options: AVAudioSession.CategoryOptions = needsDuplexCategory ? [.defaultToSpeaker] : []
-                if BackgroundKeepAlive.holdsAudioSession { options.insert(.mixWithOthers) }
+                // 后台保活只要 mixable 就够；车把捕获必须保持非 mixable 才能占住
+                // Now Playing，所以它持有时反而不加 mixWithOthers。
+                if BackgroundKeepAlive.holdsAudioSession, !HandlebarCaptureSession.holdsAudioSession {
+                    options.insert(.mixWithOthers)
+                }
                 let category: AVAudioSession.Category = needsDuplexCategory ? .playAndRecord : .playback
                 if session.category != category || session.mode != .default || session.categoryOptions != options {
                     try session.setCategory(category, mode: .default, options: options)
@@ -257,15 +261,18 @@ final class CarPlayAudio {
         guard playingStreams == 0 else { return }
         let session = AVAudioSession.sharedInstance()
         let keepAlive = BackgroundKeepAlive.holdsAudioSession
+        // 车把按键捕获也持有非 mixable 会话；关掉会一并停掉它的静音循环并丢失 Now Playing。
+        let handlebar = HandlebarCaptureSession.holdsAudioSession
         if hasSpeakerOverride {
             // A CarPlay audio format change tears down the old RTP stream. Keep the
             // output route through that replacement so iOS does not renegotiate again.
             guard releaseSpeakerOverride else { return }
             hasSpeakerOverride = false
             try? session.overrideOutputAudioPort(.none)
-            try? session.setCategory(.playback, mode: .default, options: keepAlive ? [.mixWithOthers] : [])
+            // 会话若仍被保活或车把捕获占用，必须保持 mixable，否则会抢走它们的声音。
+            try? session.setCategory(.playback, mode: .default, options: keepAlive && !handlebar ? [.mixWithOthers] : [])
         }
-        guard !keepAlive else { return }
+        guard !keepAlive, !handlebar else { return }
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
     #endif

@@ -57,7 +57,9 @@ enum FragmentedMP4 {
         mvhd.append(be32(0x00010000)); mvhd.append(be16(0x0100)); mvhd.append(Data(count: 10))
         mvhd.append(matrix()); mvhd.append(Data(count: 24)); mvhd.append(be32(2))
 
-        var tkhd = be32(0) + be32(0) + be32(1) + be32(0) + be32(0) + Data(count: 8)
+        var tkhd = Data()
+        for value: UInt32 in [0, 0, 1, 0, 0] { tkhd.append(be32(value)) }
+        tkhd.append(Data(count: 8))
         tkhd.append(be16(0)); tkhd.append(be16(0)); tkhd.append(be16(0)); tkhd.append(be16(0))
         tkhd.append(matrix()); tkhd.append(be32(UInt32(width) << 16)); tkhd.append(be32(UInt32(height) << 16))
 
@@ -76,8 +78,12 @@ enum FragmentedMP4 {
         visual.append(box(configBox, record))
         let stsd = fullBox("stsd", body: be32(1) + box(sampleEntry, visual))
         let emptyTable = be32(0)
-        let stbl = box("stbl", stsd + fullBox("stts", body: emptyTable) + fullBox("stsc", body: emptyTable)
-                       + fullBox("stsz", body: be32(0) + be32(0)) + fullBox("stco", body: emptyTable))
+        var sampleTable = stsd
+        sampleTable.append(fullBox("stts", body: emptyTable))
+        sampleTable.append(fullBox("stsc", body: emptyTable))
+        sampleTable.append(fullBox("stsz", body: be32(0) + be32(0)))
+        sampleTable.append(fullBox("stco", body: emptyTable))
+        let stbl = box("stbl", sampleTable)
         let minf = box("minf", fullBox("vmhd", flags: 1, body: vmhd) + dinf + stbl)
         let mdia = box("mdia", fullBox("mdhd", body: mdhd) + fullBox("hdlr", body: hdlr) + minf)
         let trak = box("trak", fullBox("tkhd", flags: 7, body: tkhd) + mdia)
@@ -87,8 +93,10 @@ enum FragmentedMP4 {
     }
 
     private static func matrix() -> Data {
-        be32(0x00010000) + be32(0) + be32(0) + be32(0) + be32(0x00010000) + be32(0)
-            + be32(0) + be32(0) + be32(0x40000000)
+        var result = Data()
+        let values: [UInt32] = [0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000]
+        for value in values { result.append(be32(value)) }
+        return result
     }
 
     private static func fullBox(_ type: String, version: UInt8 = 0, flags: UInt32 = 0, body: Data) -> Data {
@@ -174,10 +182,14 @@ final class CarPlayHLS {
             // CarPlay is variable-rate (especially on static screens). Counting every
             // sample as 1/maxFPS compresses real time and drains a live player's buffer.
             let elapsedUs = previousArrivalUs.flatMap { arrivalUs >= $0 ? arrivalUs - $0 : nil }
-            let duration = elapsedUs.map {
-                UInt32(max(1, min(Double(format.timescale) * 3,
-                    (Double($0) * Double(format.timescale) / 1_000_000).rounded())))
-            } ?? format.sampleDuration
+            let duration: UInt32
+            if let elapsedUs = elapsedUs {
+                let scale = Double(format.timescale)
+                let ticks = (Double(elapsedUs) * scale / 1_000_000).rounded()
+                duration = UInt32(max(1.0, min(scale * 3.0, ticks)))
+            } else {
+                duration = format.sampleDuration
+            }
             previousArrivalUs = arrivalUs
             let fragment = FragmentedMP4.fragment(sequence: sequence, decodeTime: decodeTime,
                 duration: duration, accessUnit: sample, keyframe: keyframe)

@@ -12,7 +12,7 @@ final class NativeReceiver {
     /// display skips to the next keyframe instead of dropping arbitrary (dependent) P-frames.
     private var localInFlight = 0
     private var localSkipping = false
-    private let maximumLocalInFlight = 12
+    private let maximumLocalInFlight = 6
     private var localVideoEnabled = true
 
     func setLocalVideoEnabled(_ enabled: Bool) {
@@ -59,6 +59,8 @@ final class NativeReceiver {
     private let zeeho = ZeehoOutput()
     private let zeeho62 = Zeeho62Legacy.ZeehoOutput()
     var onZeehoState: ((String) -> Void)?
+    var onZeehoEnded: ((String) -> Void)?
+    private let overlayUpdates = LatestWork<(CGImage?, ANTBMSCardConfiguration)>()
     private let ninebot = NinebotOutput()
     var onNinebotState: ((String) -> Void)?
     var onMotorcycleState: ((String) -> Void)?
@@ -93,8 +95,9 @@ final class NativeReceiver {
     /// BMS updates are serialized with output startup; CoreGraphics images are
     /// immutable and reused by the instrument encoder until the next update.
     func setBMSOverlay(_ image: CGImage?, configuration: ANTBMSCardConfiguration) {
-        queue.async { [weak self] in
+        overlayUpdates.submit((image, configuration), on: queue) { [weak self] update in
             guard let self else { return }
+            let (image, configuration) = update
             self.ninebot.setBMSOverlay(image, configuration: configuration)
             self.zeeho.setBMSOverlay(image, configuration: configuration)
             self.zeeho62.setBMSOverlay(image, configuration: configuration)
@@ -142,6 +145,7 @@ final class NativeReceiver {
                         videoMode: configuration.zeehoVideoMode,
                         sourceSize: InstrumentFrameSize(width: configuration.width, height: configuration.height), phone: phone,
                         onState: { [weak self] in self?.onZeehoState?($0) },
+                        onEnded: { [weak self] in self?.onZeehoEnded?($0) },
                         onLog: { [weak self] in self?.log($0) },
                         requestKeyframe: { [weak self] in self?.requestKeyFrame(reason: CWL("极核解码恢复")) })
                 }
@@ -330,6 +334,7 @@ final class NativeReceiver {
         log(message); stopOnQueue()
         DispatchQueue.main.async { [weak self] in self?.onFailure?() }
     }
+    func trimProjectionMemory() { queue.async { [weak self] in self?.zeeho.trimMemory() } }
     func stop() { queue.async { [weak self] in self?.stopOnQueue() } }
     private var activeMedia: CarPlayMediaSession? { sessions.values.first(where: { $0.media != nil })?.media }
     /// All fingers currently held by `source` (normalized 0…1); an empty list releases them.
@@ -349,7 +354,8 @@ final class NativeReceiver {
     }
     func press(_ control: CarPlayControl) {
         queue.async { [weak self] in
-            guard let self, let media = self.activeMedia else { self?.log(CWL("CarPlay 尚未连接，无法发送「{1}」", [String(describing: control.title)])); return }
+            guard let self, let media = self.sessions.values.first(where: { $0.media?.hasEventChannel == true })?.media else { self?.log(CWL("CarPlay 事件通道尚未连接，无法发送「{1}」", [String(describing: control.title)])); return }
+            self.log("[按键] HID 转发：\(control.title)")
             let knobUp = CarPlayInfo.knobReport()
             switch control {
             case .home: media.pressHID(CarPlayInfo.HID.knob, CarPlayInfo.knobReport(home: true), release: knobUp)
@@ -516,7 +522,7 @@ final class NativeReceiver {
                     #endif
                     let keyframe = Self.containsRandomAccess(data, codec: codec)
                     if keyframe { self.keyframeArrived() }
-                    self.videoOutput.append(data, codec: codec)
+                    if configuration.videoOutputPort != nil { self.videoOutput.append(data, codec: codec) }
                     if configuration.zeehoAddress != nil {
                         if configuration.zeehoProfile == .zeeho62 { self.zeeho62.append(data, codec: codec, keyframe: keyframe) }
                         else { self.zeeho.append(data, codec: codec, keyframe: keyframe) }
@@ -536,9 +542,12 @@ final class NativeReceiver {
                     if configuration.carLinkRelayAddress != nil { self.carLink.append(data, codec: codec) }
                     guard self.localVideoEnabled else { return }
                     if self.localSkipping {
-                        guard keyframe, self.localInFlight < self.maximumLocalInFlight / 2 else { return }
+                        guard keyframe, self.localInFlight < self.maximumLocalInFlight / 2 else {
+                            if keyframe { self.requestKeyFrameOnQueue(reason: "本机显示等待可用关键帧") }
+                            return
+                        }
                         self.localSkipping = false
-                    } else if self.localInFlight >= self.maximumLocalInFlight, !keyframe {
+                    } else if self.localInFlight >= self.maximumLocalInFlight {
                         self.localSkipping = true
                         self.requestKeyFrameOnQueue(reason: CWL("本机显示积压"))
                         return
