@@ -506,7 +506,7 @@ struct TailingTests {
         reservations.forEach { $0.close() }
         let identity = try TailingIdentity.generate()
         let connection = TailingConnection(localIP: "127.0.0.1", targetIP: "127.0.0.1", profile: .tailing43,
-            phone: TailingPhoneInfo(package: "test.motolink", versionCode: 2, model: "iPhone", systemVersion: "17", width: 1320, height: 2868, rotation: 0),
+            phone: TailingPhoneInfo(package: "test.axilane", versionCode: 2, model: "iPhone", systemVersion: "17", width: 1320, height: 2868, rotation: 0),
             ports: ports, identityProvider: { identity }, log: { _ in })
         defer { connection.close() }
         let done = DispatchGroup(); done.enter()
@@ -540,7 +540,7 @@ struct TailingTests {
         reservations.forEach { $0.close() }
         let identity = try TailingIdentity.generate()
         let connection = TailingConnection(localIP: "127.0.0.1", targetIP: "127.0.0.1", profile: .tailing43,
-            phone: TailingPhoneInfo(package: "test.motolink", versionCode: 2, model: "iPhone", systemVersion: "17", width: 1320, height: 2868, rotation: 0),
+            phone: TailingPhoneInfo(package: "test.axilane", versionCode: 2, model: "iPhone", systemVersion: "17", width: 1320, height: 2868, rotation: 0),
             ports: ports, identityProvider: { identity }, log: { _ in })
         defer { connection.close() }
         let done = DispatchGroup(); done.enter()

@@ -526,7 +526,7 @@ final class ANTBMSController: NSObject {
 
     private func shareReport(_ data: Data, name: String) {
         do {
-            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("MotoLinkReports", isDirectory: true)
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent("AxilaneReports", isDirectory: true)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let file = directory.appendingPathComponent(name)
             try data.write(to: file, options: .atomic)
@@ -663,7 +663,7 @@ final class ANTBMSController: NSObject {
                 })
             }
             controls.append(.page(CWL("预览并导出本次统计"), icon: ("square.and.arrow.up", .instrumentTeal)) { [unowned self] in
-                self.reportPreviewPage(title: CWL("BMS 统计预览"), name: "MotoLink-bms-statistics.json", data: {
+                self.reportPreviewPage(title: CWL("BMS 统计预览"), name: "Axilane-bms-statistics.json", data: {
                     let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
                     return try encoder.encode(self.bmsSession)
                 })
@@ -755,7 +755,7 @@ final class ANTBMSController: NSObject {
 
     private func bmsCSVRow(_ statistics: @escaping () -> ANTBMSSessionStatistics) -> SettingsRow {
         .page(CWL("预览并导出电压 CSV"), icon: ("tablecells", .systemGreen)) { [unowned self] in
-            self.reportPreviewPage(title: CWL("电压 CSV 预览"), name: "MotoLink-bms-voltage-\(UUID().uuidString).csv",
+            self.reportPreviewPage(title: CWL("电压 CSV 预览"), name: "Axilane-bms-voltage-\(UUID().uuidString).csv",
                 format: "CSV", footer: "仅导出曲线保留的最近 120 个区间，含最低、最高与最新电压，并非全程逐帧数据。旧版缺少的极值留空；时间单位为秒，电压单位为伏。") {
                     Data(statistics().voltageCSV.utf8)
                 }
@@ -775,7 +775,7 @@ final class ANTBMSController: NSObject {
             return [SettingsSection("电池记录 · \(date)", footer: active ? "正在记录，读数与曲线持续更新。" : current.completed ? "已结束并保存。" : "这是最近保存的片段，可能尚未正常结束。", [.note(summary), .view(trend)]),
              SettingsSection([
                 .page(CWL("预览并导出完整统计 JSON"), icon: ("square.and.arrow.up", .instrumentTeal)) { [unowned self] in
-                    self.reportPreviewPage(title: CWL("记录预览"), name: "MotoLink-bms-\(record.id.uuidString).json", data: {
+                    self.reportPreviewPage(title: CWL("记录预览"), name: "Axilane-bms-\(record.id.uuidString).json", data: {
                         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
                         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
                         return try encoder.encode(self.resolvedBMSRecord(record))

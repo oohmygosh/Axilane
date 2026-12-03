@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify MotoLink's live LAN transport (WebSocket packets, not browser rendering)."""
+"""Verify Axilane's live LAN transport (WebSocket packets, not browser rendering)."""
 
 import argparse
 import asyncio

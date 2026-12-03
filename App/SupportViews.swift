@@ -366,7 +366,7 @@ final class DeveloperSupportViewController: UITableViewController {
             content.text = CWL("感谢你对开发与维护的支持")
             content.textProperties.font = .preferredFont(forTextStyle: .headline)
             content.textProperties.numberOfLines = 0
-            content.secondaryText = CWL("赞赏款项支付给上游项目作者，不影响 MotoLink 的使用。")
+            content.secondaryText = CWL("赞赏款项支付给上游项目作者，不影响 Axilane 的使用。")
             content.secondaryTextProperties.numberOfLines = 0
             cell.contentConfiguration = content
             return cell
@@ -475,7 +475,7 @@ final class DeveloperSupportViewController: UITableViewController {
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
                 let prompt = UIAlertController(title: CWL("需要保存照片的权限"),
-                    message: CWL("请在系统设置中允许 MotoLink 添加照片，然后重试。"), preferredStyle: .alert)
+                    message: CWL("请在系统设置中允许 Axilane 添加照片，然后重试。"), preferredStyle: .alert)
                 prompt.addAction(UIAlertAction(title: CWL("取消"), style: .cancel))
                 prompt.addAction(UIAlertAction(title: CWL("打开设置"), style: .default) { _ in
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

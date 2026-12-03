@@ -28,7 +28,7 @@ struct AppRelease: Decodable, Identifiable, Sendable {
     let assets: [Asset]
     var update: IOSUpdateMetadata?
 
-    static let repository = URL(string: "https://github.com/oooooohmygad/MotoLink")!
+    static let repository = URL(string: "https://github.com/oooooohmygad/Axilane")!
     var version: String { tag_name.hasPrefix("v") ? String(tag_name.dropFirst()) : "" }
     var releaseBuild: Int? {
         // 版本号已自带修订位（如 1.0.0.1），tag 就是 v{version}；build 仅供包内比较。
@@ -62,7 +62,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     let notes: String
     var notesEn: String? = nil
 
-    func localizedNotes(english: Bool = MotoLinkLanguage.isEnglish) -> String {
+    func localizedNotes(english: Bool = AxilaneLanguage.isEnglish) -> String {
         guard english, let translated = notesEn?.trimmingCharacters(in: .whitespacesAndNewlines),
               !translated.isEmpty else { return notes }
         return translated
@@ -71,7 +71,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     func validate(for release: AppRelease) throws {
         var specifiedRelease = release
         specifiedRelease.update = self
-        guard schemaVersion == 1, product == "MotoLink", platform == "ios", build == release.releaseBuild,
+        guard schemaVersion == 1, product == "Axilane", platform == "ios", build == release.releaseBuild,
               ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
@@ -142,7 +142,7 @@ struct AppReleaseService {
               ReleaseVersion(metadata.version) != nil else { throw ReleaseError.invalid }
 
         let ipaURL = base.appendingPathComponent(metadata.ipaName)
-        let release = AppRelease(id: 0, tag_name: tag, name: "MotoLink \(metadata.version)", body: metadata.notes,
+        let release = AppRelease(id: 0, tag_name: tag, name: "Axilane \(metadata.version)", body: metadata.notes,
                                  published_at: nil, draft: false, prerelease: false,
                                  assets: [AppRelease.Asset(id: 0, name: metadata.ipaName, size: metadata.size,
                                                            browser_download_url: ipaURL, digest: "sha256:" + metadata.sha256)],
@@ -198,14 +198,14 @@ struct AppReleaseService {
     }
 
     private func publishedLatest() async throws -> AppRelease {
-        let (data, _) = try await read("https://api.github.com/repos/oooooohmygad/MotoLink/releases/latest")
+        let (data, _) = try await read("https://api.github.com/repos/oooooohmygad/Axilane/releases/latest")
         let release = try Self.decoder().decode(AppRelease.self, from: data)
         guard release.isStable else { throw ReleaseError.invalid }
         return release
     }
 
     func history(page: Int) async throws -> Page {
-        let (data, response) = try await read("https://api.github.com/repos/oooooohmygad/MotoLink/releases?per_page=30&page=\(page)")
+        let (data, response) = try await read("https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=\(page)")
         let releases = try Self.decoder().decode([AppRelease].self, from: data).filter(\.isStable)
         return Page(releases: releases, hasNext: response.value(forHTTPHeaderField: "Link")?.contains("rel=\"next\"") == true)
     }
@@ -219,7 +219,7 @@ struct AppReleaseService {
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("MotoLink-iOS", forHTTPHeaderField: "User-Agent")
+        request.setValue("Axilane-iOS", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         try Task.checkCancellation()
         guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
@@ -231,7 +231,7 @@ struct AppReleaseService {
 
     /// Extract the newest release tag from GitHub's public releases.atom feed.
     private static func firstReleaseTag(in feed: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/MotoLink/releases/tag/(v[0-9]+(?:\.[0-9]+){2}\.[1-9][0-9]*)""#),
+        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/Axilane/releases/tag/(v[0-9]+(?:\.[0-9]+){2}\.[1-9][0-9]*)""#),
               let match = regex.firstMatch(in: feed, range: NSRange(feed.startIndex..., in: feed)),
               let range = Range(match.range(at: 1), in: feed) else { return nil }
         return String(feed[range])
@@ -270,7 +270,7 @@ struct AppUpdatePolicy {
     static let interval: TimeInterval = 24 * 60 * 60
     let defaults: UserDefaults
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
-    private let prefix = "motolink.updates."
+    private let prefix = "axilane.updates."
 
     func shouldCheck(now: TimeInterval = Date().timeIntervalSince1970) -> Bool {
         let retry = defaults.double(forKey: prefix + "retry")

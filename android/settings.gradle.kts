@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MotoLink"
+rootProject.name = "Axilane"
 include(":app")

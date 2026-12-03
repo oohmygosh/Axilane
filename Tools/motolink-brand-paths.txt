@@ -1,5 +1,0 @@
-Branding
-App/Assets.xcassets/AppIcon.appiconset
-App/Assets.xcassets/BrandMark.imageset
-App/StartupAnimation.swift
-App/Assets.xcassets/LaunchBackground.colorset

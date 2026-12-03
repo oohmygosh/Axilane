@@ -152,11 +152,11 @@ enum LocalTLSIdentity {
             issuer = name(commonName as String)
         } else {
             let suffix = SHA256.hash(data: point).prefix(4).map { String(format: "%02X", $0) }.joined()
-            issuer = name("MotoLink HTTPS " + suffix)
+            issuer = name("Axilane HTTPS " + suffix)
         }
         let notBefore = Date().addingTimeInterval(-3600)
         let notAfter = Date().addingTimeInterval((isRoot ? 3650 : 397) * 86_400)
-        let tbs = tbsCertificate(publicKey: point, issuer: issuer, subject: isRoot ? issuer : name("MotoLink"),
+        let tbs = tbsCertificate(publicKey: point, issuer: issuer, subject: isRoot ? issuer : name("Axilane"),
                                  addresses: addresses, notBefore: notBefore, notAfter: notAfter, isRoot: isRoot)
         var error: Unmanaged<CFError>?
         guard let signature = SecKeyCreateSignature(issuerKey, .ecdsaSignatureMessageX962SHA256, tbs as CFData, &error) as Data? else {
@@ -249,12 +249,12 @@ extension LocalTLSIdentity {
         let certificate: [String: Any] = [
             "PayloadType": "com.apple.security.root", "PayloadVersion": 1,
             "PayloadUUID": UUID().uuidString, "PayloadIdentifier": identifier + ".root",
-            "PayloadDisplayName": CWL("MotoLink HTTPS 根证书"), "PayloadContent": root
+            "PayloadDisplayName": CWL("Axilane HTTPS 根证书"), "PayloadContent": root
         ]
         let configuration: [String: Any] = [
             "PayloadType": "Configuration", "PayloadVersion": 1,
             "PayloadUUID": UUID().uuidString, "PayloadIdentifier": identifier,
-            "PayloadDisplayName": "MotoLink HTTPS", "PayloadContent": [certificate]
+            "PayloadDisplayName": "Axilane HTTPS", "PayloadContent": [certificate]
         ]
         return try PropertyListSerialization.data(fromPropertyList: configuration, format: .xml, options: 0)
     }
@@ -262,15 +262,15 @@ extension LocalTLSIdentity {
     static func setupPage(root: Data, port: UInt16) -> Data {
         Data("""
         <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>MotoLink HTTPS</title><style>
+        <title>Axilane HTTPS</title><style>
         :root{color-scheme:light dark}body{max-width:40rem;margin:3rem auto;padding:0 1rem;font:16px/1.6 system-ui}
         code{overflow-wrap:anywhere}li{margin:.75rem 0}
         </style>
-        <h1>\(CWL("配置 MotoLink HTTPS"))</h1>
+        <h1>\(CWL("配置 Axilane HTTPS"))</h1>
         <ol>
-        <li>\(CWL("在 MotoLink 的日志中核对根证书 SHA-256"))<br><code>\(fingerprint(root))</code></li>
-        <li>iPhone / iPad：<a href="/motolink.mobileconfig">\(CWL("下载描述文件"))</a>\(CWL("，在「设置」安装。之后进入「通用 → 关于本机 → 证书信任设置」，为该证书启用完全信任。"))</li>
-        <li>Android：<a href="/motolink.crt" download>\(CWL("下载 CA 证书"))</a>\(CWL("，在系统「设置」搜索「安装证书」，选择「CA 证书」，安装下载的文件。不同机型的菜单名称可能不同。安装后用支持系统用户证书的浏览器打开 HTTPS 接收页。"))</li>
+        <li>\(CWL("在 Axilane 的日志中核对根证书 SHA-256"))<br><code>\(fingerprint(root))</code></li>
+        <li>iPhone / iPad：<a href="/axilane.mobileconfig">\(CWL("下载描述文件"))</a>\(CWL("，在「设置」安装。之后进入「通用 → 关于本机 → 证书信任设置」，为该证书启用完全信任。"))</li>
+        <li>Android：<a href="/axilane.crt" download>\(CWL("下载 CA 证书"))</a>\(CWL("，在系统「设置」搜索「安装证书」，选择「CA 证书」，安装下载的文件。不同机型的菜单名称可能不同。安装后用支持系统用户证书的浏览器打开 HTTPS 接收页。"))</li>
         </ol>
         <p><a id="play" href="/">\(CWL("打开 HTTPS 接收页"))</a> · <a href="/">\(CWL("使用 HTTP 接收页"))</a></p>
         <script>document.getElementById('play').href='https://'+location.hostname+':\(port)/';</script>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Expose OpenXPlay's oxp-clink stdio protocol to MotoLink on a trusted LAN."""
+"""Expose OpenXPlay's oxp-clink stdio protocol to Axilane on a trusted LAN."""
 import argparse
 import ipaddress
 from pathlib import Path
@@ -36,7 +36,7 @@ def main():
     ]
     args.state_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
     with socket.create_server((args.listen, 24890), family=socket.AF_INET, backlog=1) as listener:
-        print(f"Waiting for MotoLink from {args.phone} on {args.listen}:24890", flush=True)
+        print(f"Waiting for Axilane from {args.phone} on {args.listen}:24890", flush=True)
         while True:
             client, (address, _) = listener.accept()
             with client:

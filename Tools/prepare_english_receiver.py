@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the English MotoLink receiver using the reviewed upstream browser translations."""
+"""Generate the English Axilane receiver using the reviewed upstream browser translations."""
 import argparse
 import json
 import re
@@ -19,7 +19,7 @@ def render():
             continue
         # The translation table is an upstream snapshot. Map only display text,
         # not JavaScript storage keys, protocol names or the archived evidence.
-        zh, en = (re.split(r'\{\d+\}', row[lang].replace('CarWithin', 'MotoLink')) for lang in ('zh', 'en'))
+        zh, en = (re.split(r'\{\d+\}', row[lang].replace('CarWithin', 'Axilane')) for lang in ('zh', 'en'))
         if len(zh) != len(en):
             raise ValueError('Browser translation parameter count differs: ' + row['zh'])
         replacements.update((z, e) for z, e in zip(zh, en) if CJK.search(z))

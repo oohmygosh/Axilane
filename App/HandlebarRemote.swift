@@ -8,7 +8,7 @@
 //   - 本适配器在捕获开启期间循环播放一段 8 kHz 单声道静音 PCM（音量 0.01），
 //     抢占 Now Playing，从而收到 ★/▶/◀ 与长按快进/快退。
 //   - 后果：开启捕获会打断正在播放的音乐（Spotify 等暂停）。opencfmoto 的取舍是
-//     不自动抢回（等音乐 App 暂停后由上层决定 reclaim）；MotoLink 的「锁屏后台
+//     不自动抢回（等音乐 App 暂停后由上层决定 reclaim）；Axilane 的「锁屏后台
 //     保活」本身也在播静音，因此这里仅在用户明确开启「车把/方向盘按键」且会话运行
 //     时才启用，并在会话结束时释放。
 //
@@ -25,9 +25,9 @@ import MediaPlayer
 
 /// Now Playing 元数据（ASCII：仪表用自己的字体绘制，◀▶★ 会显示成方框）。
 struct HandlebarNowPlayingMetadata {
-    var title: String = "MotoLink"
+    var title: String = "Axilane"
     var artist: String = "< > move  * select"
-    var album: String = "MotoLink"
+    var album: String = "Axilane"
     var durationSeconds: Double = 3600
 }
 

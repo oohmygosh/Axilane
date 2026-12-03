@@ -271,7 +271,7 @@ class ProjectionService : Service() {
 
     internal fun record(message: String) {
         if (message.isBlank()) return
-        android.util.Log.i("MotoLink", message)
+        android.util.Log.i("Axilane", message)
         mutableState.update { it.copy(logs = (listOf(message) + it.logs).take(30)) }
     }
 
@@ -433,7 +433,7 @@ class ProjectionService : Service() {
             lastReport = now
             lastReceived = received
             lastRendered = rendered
-            android.util.Log.i("MotoLinkPreview", description + " · 解码输入丢帧 " + surfaceDecoder.dropped)
+            android.util.Log.i("AxilanePreview", description + " · 解码输入丢帧 " + surfaceDecoder.dropped)
             dispatch { mutableState.update { it.copy(source = description, width = actualWidth, height = actualHeight) } }
             if (surfaceDecoder.needsKeyFrame && now - lastRequested >= 3000) {
                 lastRequested = now

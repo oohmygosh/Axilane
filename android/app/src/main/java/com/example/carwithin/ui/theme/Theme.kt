@@ -38,7 +38,7 @@ private val Dark = darkColorScheme(
 )
 
 @Composable
-fun MotoLinkTheme(content: @Composable () -> Unit) {
+fun AxilaneTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) Dark else Light,
         typography = Typography,

@@ -2,17 +2,17 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [[ $# -le 1 ]] || { echo 'Usage: bash publish_local.sh [public IPA path]' >&2; exit 1; }
-repo=oooooohmygad/MotoLink
+repo=oooooohmygad/Axilane
 version=$(python3 Tools/check_release.py)
 build=$(python3 Tools/check_release.py --build-number)
-ipa="${1:-build/MotoLink-${version}-build${build}-unsigned.ipa}"
-[[ -f "$ipa" && "$(basename "$ipa")" == "MotoLink-${version}-build${build}-unsigned.ipa" ]] || { echo 'Public IPA missing or filename/version mismatch.' >&2; exit 1; }
+ipa="${1:-build/Axilane-${version}-build${build}-unsigned.ipa}"
+[[ -f "$ipa" && "$(basename "$ipa")" == "Axilane-${version}-build${build}-unsigned.ipa" ]] || { echo 'Public IPA missing or filename/version mismatch.' >&2; exit 1; }
 # The manifest tool works independently for local packages. This automated
 # public uploader must not accidentally transmit private credentials.
 python3 Tools/verify_public.py --ipa "$ipa"
 python3 Tools/verify_public.py --index
 python3 Tools/verify_public.py --history HEAD
-python3 Tools/verify_motolink.py
+python3 Tools/verify_axilane.py
 [[ -z $(git status --porcelain --untracked-files=normal) ]] || { echo 'Commit reviewed source changes first.' >&2; exit 1; }
 [[ $(git branch --show-current) == main ]] || { echo 'Publish from main only.' >&2; exit 1; }
 sha=$(git rev-parse HEAD)
@@ -35,4 +35,4 @@ assert m['version']==sys.argv[2] and m['build']==int(sys.argv[3]), 'IPA metadata
 CHECK
 tag="v${version}-build${build}"
 echo "Creating draft for $repo: $tag (source $sha). Review before publishing."
-gh release create "$tag" "$ipa" "$tmp/ios-update.json" --repo "$repo" --target "$sha" --draft --title "MotoLink $tag" --notes-file "$tmp/notes.md"
+gh release create "$tag" "$ipa" "$tmp/ios-update.json" --repo "$repo" --target "$sha" --draft --title "Axilane $tag" --notes-file "$tmp/notes.md"

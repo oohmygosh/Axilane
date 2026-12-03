@@ -28,8 +28,8 @@ def main():
         if len(names) != 1:
             parser.error("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
-    if info.get("CFBundleDisplayName") != "MotoLink":
-        parser.error("expected a MotoLink application")
+    if info.get("CFBundleDisplayName") != "Axilane":
+        parser.error("expected a Axilane application")
     try:
         version, _, build_text = release_values(info)
     except ValueError as error:
@@ -44,7 +44,7 @@ def main():
     with args.ipa.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    metadata = dict(schemaVersion=1, product="MotoLink", platform="ios", version=version,
+    metadata = dict(schemaVersion=1, product="Axilane", platform="ios", version=version,
                     build=int(build_text), minimumOSVersion=minimum, releaseTag=f"v{version}",
                     ipaName=args.ipa.name, size=args.ipa.stat().st_size,
                     sha256=digest.hexdigest(), notes=notes)

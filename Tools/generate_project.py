@@ -2,7 +2,7 @@
 """Generate a dependency-free Xcode project for the native iPad/Catalyst app."""
 import pathlib, hashlib, json, os, plistlib, subprocess
 root = pathlib.Path(__file__).resolve().parents[1]
-project = root / 'MotoLink.xcodeproj'; project.mkdir(exist_ok=True)
+project = root / 'Axilane.xcodeproj'; project.mkdir(exist_ok=True)
 # Keep local signing choices when regenerating an existing project. Explicit environment
 # overrides also allow fresh checkouts to be configured without editing generated files.
 local_settings = {}
@@ -12,7 +12,7 @@ if existing.exists():
                                check=True, capture_output=True)
     previous = plistlib.loads(converted.stdout)['objects']
     for item in previous.values():
-        if item.get('isa') == 'PBXNativeTarget' and item.get('name') == 'MotoLink':
+        if item.get('isa') == 'PBXNativeTarget' and item.get('name') == 'Axilane':
             configs = previous[item['buildConfigurationList']]['buildConfigurations']
             local_settings = {previous[key]['name']: previous[key]['buildSettings'] for key in configs}
             break
@@ -60,14 +60,14 @@ for path in sorted(root.glob('App/Support/*')):
     refs.append(ref)
     resource_builds.append(add('build:'+relative, f'isa = PBXBuildFile; fileRef = {ref};'))
 # Local identity material is never referenced by the generated public Xcode project.
-product = add('product', 'isa = PBXFileReference; explicitFileType = wrapper.application; path = MotoLink.app; sourceTree = BUILT_PRODUCTS_DIR;')
+product = add('product', 'isa = PBXFileReference; explicitFileType = wrapper.application; path = Axilane.app; sourceTree = BUILT_PRODUCTS_DIR;')
 products = add('products', f'isa = PBXGroup; name = Products; children = ({product},); sourceTree = "<group>";')
 add('group', f'isa = PBXGroup; children = ({",".join(refs + [products])},); sourceTree = "<group>";')
 add('sources', f'isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ({",".join(builds)},); runOnlyForDeploymentPostprocessing = 0;')
 add('resources', f'isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({",".join(resource_builds)},); runOnlyForDeploymentPostprocessing = 0;')
 add('frameworks', 'isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;')
 common = {
-'PRODUCT_NAME':'MotoLink', 'PRODUCT_BUNDLE_IDENTIFIER':'com.hanlinlin.carwithin.dev', 'SWIFT_VERSION':'5.0',
+'PRODUCT_NAME':'Axilane', 'PRODUCT_BUNDLE_IDENTIFIER':'com.hanlinlin.carwithin.dev', 'SWIFT_VERSION':'5.0',
 'IPHONEOS_DEPLOYMENT_TARGET':'16.0', 'MACOSX_DEPLOYMENT_TARGET':'13.3', 'TARGETED_DEVICE_FAMILY':'1,2',
 'SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator macosx', 'SUPPORTS_MACCATALYST':'YES',
 'SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD':'YES', 'DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER':'NO',
@@ -90,12 +90,12 @@ for scope in ['project','target']:
         if scope=='target': settings.update({'SWIFT_OPTIMIZATION_LEVEL':'-O','DEBUG_INFORMATION_FORMAT':'dwarf','SWIFT_ACTIVE_COMPILATION_CONDITIONS':'DEBUG' if name=='Debug' else ''})
         configs.append(add(scope+name, 'isa = XCBuildConfiguration; name = '+name+'; buildSettings = {'+' '.join(f'{k} = {q(v)};' for k,v in settings.items())+'};'))
     add(scope+'configs', f'isa = XCConfigurationList; buildConfigurations = ({",".join(configs)},); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;')
-add('target',f'isa = PBXNativeTarget; name = MotoLink; productName = MotoLink; productReference = {product}; productType = "com.apple.product-type.application"; buildConfigurationList = {uid("targetconfigs")}; buildPhases = ({uid("sources")},{uid("frameworks")},{uid("resources")},); buildRules = (); dependencies = ();')
+add('target',f'isa = PBXNativeTarget; name = Axilane; productName = Axilane; productReference = {product}; productType = "com.apple.product-type.application"; buildConfigurationList = {uid("targetconfigs")}; buildPhases = ({uid("sources")},{uid("frameworks")},{uid("resources")},); buildRules = (); dependencies = ();')
 add('project',f'isa = PBXProject; attributes = {{ LastUpgradeCheck = 1600; }}; buildConfigurationList = {uid("projectconfigs")}; compatibilityVersion = "Xcode 14.0"; developmentRegion = "zh-Hans"; knownRegions = ("zh-Hans", en, Base); mainGroup = {uid("group")}; productRefGroup = {products}; projectDirPath = ""; projectRoot = ""; targets = ({uid("target")},);')
 (project/'project.pbxproj').write_text('// !$*UTF8*$!\n{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {\n'+'\n'.join(objects)+f'\n}}; rootObject = {uid("project")}; }}\n')
 schemes=project/'xcshareddata/xcschemes';schemes.mkdir(parents=True,exist_ok=True)
-reference=f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("target")}" BuildableName="MotoLink.app" BlueprintName="MotoLink" ReferencedContainer="container:MotoLink.xcodeproj"/>'
-(schemes/'MotoLink.xcscheme').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
+reference=f'<BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{uid("target")}" BuildableName="Axilane.app" BlueprintName="Axilane" ReferencedContainer="container:Axilane.xcodeproj"/>'
+(schemes/'Axilane.xcscheme').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="1600" version="1.3">
 <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES"><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">{reference}</BuildActionEntry></BuildActionEntries></BuildAction>
 <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES"><BuildableProductRunnable runnableDebuggingMode="0">{reference}</BuildableProductRunnable></LaunchAction>

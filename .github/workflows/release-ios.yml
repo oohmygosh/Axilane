@@ -1,4 +1,4 @@
-name: Publish MotoLink iOS
+name: Publish Axilane iOS
 on:
   workflow_dispatch:
     inputs:
@@ -18,11 +18,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: motolink-ios-release
+  group: axilane-ios-release
   cancel-in-progress: false
 jobs:
   build:
-    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && inputs.mode == 'public'
+    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/main' && inputs.mode == 'public'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -35,15 +35,15 @@ jobs:
         run: |
           python3 Tools/verify_public.py --history HEAD
           python3 Tools/verify_public.py --index
-          python3 Tools/verify_motolink.py
+          python3 Tools/verify_axilane.py
           python3 Tools/check_release.py
           python3 Tools/verify_legacy62.py
       - name: Regression tests
         run: |
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
-          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
-          /tmp/motolink-update-smoke
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
       - name: Build unsigned public IPA
         run: bash build_ipa.sh --public
       - name: Prepare release assets
@@ -52,20 +52,20 @@ jobs:
           set -euo pipefail
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-unsigned.ipa"
+          ipa="build/Axilane-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           mkdir -p release-assets
           cp "$ipa" release-assets/
-          printf 'MotoLink %s Build %s\n\n首次独立版本。保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过，不含本地认证材料，尚未完成真机验证。\n' "$version" "$build" > "$RUNNER_TEMP/motolink-notes.txt"
-          python3 Tools/make_ios_update.py "$ipa" --notes "$RUNNER_TEMP/motolink-notes.txt" --output release-assets/ios-update.json
+          printf 'Axilane %s Build %s\n\n首次独立版本。保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。云端回归与编译通过，不含本地认证材料，尚未完成真机验证。\n' "$version" "$build" > "$RUNNER_TEMP/axilane-notes.txt"
+          python3 Tools/make_ios_update.py "$ipa" --notes "$RUNNER_TEMP/axilane-notes.txt" --output release-assets/ios-update.json
       - uses: actions/upload-artifact@v4
         with:
-          name: motolink-release-assets
+          name: axilane-release-assets
           path: release-assets/
           if-no-files-found: error
           retention-days: 7
   personal:
-    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'personal'
+    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'personal'
     runs-on: macos-15
     timeout-minutes: 30
     permissions:
@@ -85,7 +85,7 @@ jobs:
           [[ "$AGE_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]] || { echo 'Supply an age public recipient; never supply its private identity.'; exit 1; }
           python3 Tools/verify_public.py --index
           python3 Tools/verify_public.py --history HEAD
-          python3 Tools/verify_motolink.py
+          python3 Tools/verify_axilane.py
           python3 Tools/check_release.py
           python3 Tools/verify_legacy62.py
           command -v age >/dev/null || brew install age
@@ -94,33 +94,33 @@ jobs:
         run: |
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
-          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
-          /tmp/motolink-update-smoke
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
       - name: Build identity-free application
         run: bash build_ipa.sh --public
       - name: Assemble and encrypt personal package
         shell: bash
         env:
           AGE_RECIPIENT: ${{ inputs.recipient }}
-          MOTOLINK_CERTIFICATE: ${{ secrets.MOTOLINK_CERTIFICATE }}
-          MOTOLINK_LEAF: ${{ secrets.MOTOLINK_LEAF }}
-          MOTOLINK_PRIVATE_KEY: ${{ secrets.MOTOLINK_PRIVATE_KEY }}
+          AXILANE_CERTIFICATE: ${{ secrets.AXILANE_CERTIFICATE }}
+          AXILANE_LEAF: ${{ secrets.AXILANE_LEAF }}
+          AXILANE_PRIVATE_KEY: ${{ secrets.AXILANE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           umask 077
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-unsigned.ipa"
+          ipa="build/Axilane-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
-          tmp=$(mktemp -d "$RUNNER_TEMP/motolink-personal.XXXXXX")
+          tmp=$(mktemp -d "$RUNNER_TEMP/axilane-personal.XXXXXX")
           trap 'rm -rf "$tmp"' EXIT
           mkdir -p encrypted-assets
-          python3 - "$ipa" "$tmp/MotoLink-${version}-local-only.ipa" <<'PY'
+          python3 - "$ipa" "$tmp/Axilane-${version}-local-only.ipa" <<'PY'
           import base64, os, sys, zipfile
           pairs = {
-              "certificate.p7b": "MOTOLINK_CERTIFICATE",
-              "leaf.cer": "MOTOLINK_LEAF",
-              "private.x963": "MOTOLINK_PRIVATE_KEY",
+              "certificate.p7b": "AXILANE_CERTIFICATE",
+              "leaf.cer": "AXILANE_LEAF",
+              "private.x963": "AXILANE_PRIVATE_KEY",
           }
           try:
               data = {name: base64.b64decode("".join(os.environ[var].split()), validate=True) for name,var in pairs.items()}
@@ -132,25 +132,25 @@ jobs:
               for entry in src.infolist():
                   dst.writestr(entry, src.read(entry))
               for name, value in data.items():
-                  dst.writestr("Payload/MotoLink.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
+                  dst.writestr("Payload/Axilane.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
           with zipfile.ZipFile(sys.argv[2]) as z:
               if z.testzip() is not None:
                   raise SystemExit("Personal IPA failed integrity verification.")
           PY
-          unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          age -r "$AGE_RECIPIENT" -o "encrypted-assets/MotoLink-${version}-local-only.ipa.age" "$tmp/MotoLink-${version}-local-only.ipa"
-          printf 'MotoLink %s Build %s（age 加密 · 含 MFi 身份）\n\n本包用 age 加密，需用对应私钥解密后才能安装。包内含 certificate.p7b、leaf.cer 与 private.x963，请勿把解密后的 IPA 分发或上传到公开位置。\n' "$version" "$build" > "encrypted-assets/motolink-enc-notes.txt"
+          unset AXILANE_CERTIFICATE AXILANE_LEAF AXILANE_PRIVATE_KEY
+          age -r "$AGE_RECIPIENT" -o "encrypted-assets/Axilane-${version}-local-only.ipa.age" "$tmp/Axilane-${version}-local-only.ipa"
+          printf 'Axilane %s Build %s（age 加密 · 含 MFi 身份）\n\n本包用 age 加密，需用对应私钥解密后才能安装。包内含 certificate.p7b、leaf.cer 与 private.x963，请勿把解密后的 IPA 分发或上传到公开位置。\n' "$version" "$build" > "encrypted-assets/axilane-enc-notes.txt"
           python3 Tools/verify_public.py --index
       - uses: actions/upload-artifact@v4
         with:
-          name: motolink-personal-encrypted
+          name: axilane-personal-encrypted
           path: |
             encrypted-assets/*.ipa.age
-            encrypted-assets/motolink-enc-notes.txt
+            encrypted-assets/axilane-enc-notes.txt
           if-no-files-found: error
           retention-days: 1
   bundled:
-    if: github.repository == 'oooooohmygad/MotoLink' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'bundled'
+    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/main' && github.actor == 'oooooohmygad' && inputs.mode == 'bundled'
     runs-on: macos-15
     timeout-minutes: 30
     permissions:
@@ -165,37 +165,37 @@ jobs:
         run: |
           python3 Tools/verify_public.py --index
           python3 Tools/verify_public.py --history HEAD
-          python3 Tools/verify_motolink.py
+          python3 Tools/verify_axilane.py
           python3 Tools/check_release.py
           python3 Tools/verify_legacy62.py
       - name: Regression tests
         run: |
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
-          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
-          /tmp/motolink-update-smoke
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
       - name: Build identity-free application
         run: bash build_ipa.sh --public
       - name: Assemble bundled-identity IPA
         shell: bash
         env:
-          MOTOLINK_CERTIFICATE: ${{ secrets.MOTOLINK_CERTIFICATE }}
-          MOTOLINK_LEAF: ${{ secrets.MOTOLINK_LEAF }}
-          MOTOLINK_PRIVATE_KEY: ${{ secrets.MOTOLINK_PRIVATE_KEY }}
+          AXILANE_CERTIFICATE: ${{ secrets.AXILANE_CERTIFICATE }}
+          AXILANE_LEAF: ${{ secrets.AXILANE_LEAF }}
+          AXILANE_PRIVATE_KEY: ${{ secrets.AXILANE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           umask 077
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
-          ipa="build/MotoLink-${version}-unsigned.ipa"
+          ipa="build/Axilane-${version}-unsigned.ipa"
           python3 Tools/verify_public.py --ipa "$ipa"
           mkdir -p bundled-assets
-          python3 - "$ipa" "bundled-assets/MotoLink-${version}.ipa" <<'PY'
+          python3 - "$ipa" "bundled-assets/Axilane-${version}.ipa" <<'PY'
           import base64, os, sys, zipfile
           pairs = {
-              "certificate.p7b": "MOTOLINK_CERTIFICATE",
-              "leaf.cer": "MOTOLINK_LEAF",
-              "private.x963": "MOTOLINK_PRIVATE_KEY",
+              "certificate.p7b": "AXILANE_CERTIFICATE",
+              "leaf.cer": "AXILANE_LEAF",
+              "private.x963": "AXILANE_PRIVATE_KEY",
           }
           try:
               data = {name: base64.b64decode("".join(os.environ[var].split()), validate=True) for name, var in pairs.items()}
@@ -207,13 +207,13 @@ jobs:
               for entry in src.infolist():
                   dst.writestr(entry, src.read(entry))
               for name, value in data.items():
-                  dst.writestr("Payload/MotoLink.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
+                  dst.writestr("Payload/Axilane.app/" + name, value, compress_type=zipfile.ZIP_DEFLATED)
           with zipfile.ZipFile(sys.argv[2]) as z:
               if z.testzip() is not None:
                   raise SystemExit("Bundled-identity IPA failed integrity verification.")
           PY
-          unset MOTOLINK_CERTIFICATE MOTOLINK_LEAF MOTOLINK_PRIVATE_KEY
-          ipa="bundled-assets/MotoLink-${version}.ipa"
+          unset AXILANE_CERTIFICATE AXILANE_LEAF AXILANE_PRIVATE_KEY
+          ipa="bundled-assets/Axilane-${version}.ipa"
           # 应用内更新提示用的简短摘要
           printf '保留定制品牌资源、黄金锂电、BMS 独立队列、视频内存优化及极核适配。\n' > "bundled-assets/update-notes.txt"
           python3 Tools/make_ios_update.py "$ipa" --notes "bundled-assets/update-notes.txt" --output "bundled-assets/ios-update.json"
@@ -221,7 +221,7 @@ jobs:
           python3 Tools/make_release_notes.py --ipa "$ipa" --output "bundled-assets/release-notes.md" --asset-name "$(basename "$ipa")"
       - uses: actions/upload-artifact@v4
         with:
-          name: motolink-bundled-identity
+          name: axilane-bundled-identity
           path: bundled-assets/
           if-no-files-found: error
           retention-days: 1
@@ -238,7 +238,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: motolink-bundled-identity
+          name: axilane-bundled-identity
           path: bundled-assets
       - name: Publish bundled-identity IPA
         shell: bash
@@ -249,7 +249,7 @@ jobs:
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
           tag="v${version}"
-          ipa="bundled-assets/MotoLink-${version}.ipa"
+          ipa="bundled-assets/Axilane-${version}.ipa"
           manifest="bundled-assets/ios-update.json"
           notes="bundled-assets/release-notes.md"
           test -f "$ipa" || { echo 'Missing bundled IPA.'; exit 1; }
@@ -264,7 +264,7 @@ jobs:
             test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-mfi.json")" = "$GITHUB_SHA"
             gh release upload "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version" --notes-file "$notes"
+            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Axilane $version" --notes-file "$notes"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
@@ -281,7 +281,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: motolink-personal-encrypted
+          name: axilane-personal-encrypted
           path: encrypted-assets
       - name: Publish age-encrypted IPA
         shell: bash
@@ -292,8 +292,8 @@ jobs:
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
           tag="v${version}-enc"
-          ipa="encrypted-assets/MotoLink-${version}-local-only.ipa.age"
-          notes="encrypted-assets/motolink-enc-notes.txt"
+          ipa="encrypted-assets/Axilane-${version}-local-only.ipa.age"
+          notes="encrypted-assets/axilane-enc-notes.txt"
           test -f "$ipa" || { echo 'Missing encrypted IPA.'; exit 1; }
           test -f "$notes" || { echo 'Missing notes.'; exit 1; }
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA" || { echo 'main changed; rebuild the latest commit.'; exit 1; }
@@ -305,7 +305,7 @@ jobs:
             test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-enc.json")" = "$GITHUB_SHA"
             gh release upload "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build (age 加密 · 含 MFi)" --notes-file "$notes"
+            gh release create "$tag" "$ipa" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Axilane $version Build $build (age 加密 · 含 MFi)" --notes-file "$notes"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets
@@ -322,7 +322,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: motolink-release-assets
+          name: axilane-release-assets
           path: release-assets
       - name: Verify package and publish release
         shell: bash
@@ -333,19 +333,19 @@ jobs:
           version=$(python3 Tools/check_release.py)
           build=$(python3 Tools/check_release.py --build-number)
           tag="v${version}"
-          ipa="release-assets/MotoLink-${version}-unsigned.ipa"
+          ipa="release-assets/Axilane-${version}-unsigned.ipa"
           manifest=release-assets/ios-update.json
           python3 Tools/verify_public.py --ipa "$ipa"
-          python3 - "$ipa" "$manifest" "$version" "$build" "$tag" "$RUNNER_TEMP/motolink-notes.txt" <<'PY'
+          python3 - "$ipa" "$manifest" "$version" "$build" "$tag" "$RUNNER_TEMP/axilane-notes.txt" <<'PY'
           import hashlib,json,sys,zipfile,plistlib
           from pathlib import Path
           ipa,manifest,version,build,tag,notes=sys.argv[1:]
           p=Path(ipa)
           m=json.loads(Path(manifest).read_text())
           with zipfile.ZipFile(p) as z:
-              pl=plistlib.loads(z.read("Payload/MotoLink.app/Info.plist"))
+              pl=plistlib.loads(z.read("Payload/Axilane.app/Info.plist"))
           assert pl["CFBundleShortVersionString"]==version and pl["CFBundleVersion"]==build
-          assert m["product"]=="MotoLink" and m["platform"]=="ios"
+          assert m["product"]=="Axilane" and m["platform"]=="ios"
           assert m["version"]==version and m["build"]==int(build)
           assert m["ipaName"]==p.name and m["releaseTag"]==tag
           assert m["size"]==p.stat().st_size
@@ -362,7 +362,7 @@ jobs:
             test "$(jq -r .targetCommitish "$RUNNER_TEMP/existing-release.json")" = "$GITHUB_SHA"
             gh release upload "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MotoLink $version Build $build" --notes-file "$RUNNER_TEMP/motolink-notes.txt"
+            gh release create "$tag" "$ipa" "$manifest" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Axilane $version Build $build" --notes-file "$RUNNER_TEMP/axilane-notes.txt"
           fi
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,assets

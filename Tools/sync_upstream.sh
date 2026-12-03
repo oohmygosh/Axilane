@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-[[ "${GITHUB_REPOSITORY:-}" == oooooohmygad/MotoLink ]] || { echo 'Only MotoLink automation may run this script.'; exit 1; }
+[[ "${GITHUB_REPOSITORY:-}" == oooooohmygad/Axilane ]] || { echo 'Only Axilane automation may run this script.'; exit 1; }
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git fetch --no-tags https://github.com/xmz28/CarWithin.git refs/heads/main:refs/remotes/upstream/main
@@ -25,13 +25,13 @@ else
     printf 'Merge conflict for %s:\n%s\n' "$sha" "$conflicts" >> "$GITHUB_STEP_SUMMARY"
     title="Upstream merge conflict $short (base ${base:0:8})"
     if [[ -z $(gh issue list --state open --search "$title in:title" --json title --jq '.[].title' | grep -Fx "$title" || true) ]]; then
-      gh issue create --title "$title" --body "Upstream $sha has conflicts against MotoLink $base. No changes were pushed to main. Resolve on a review branch. Files: $(printf '\n%s' "$conflicts")"
+      gh issue create --title "$title" --body "Upstream $sha has conflicts against Axilane $base. No changes were pushed to main. Resolve on a review branch. Files: $(printf '\n%s' "$conflicts")"
     fi
     exit 1
   fi
   # Keep current brand assets verbatim, even if upstream edits them without conflicts.
   # The file list is read from the trusted main commit, not merged upstream code.
-  git show "$base:Tools/motolink-brand-paths.txt" | while IFS= read -r path; do
+  git show "$base:Tools/axilane-brand-paths.txt" | while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     git restore --source="$base" --staged --worktree -- "$path"
   done

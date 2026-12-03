@@ -42,7 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.carwithin.ui.theme.MotoLinkTheme
+import com.example.carwithin.ui.theme.AxilaneTheme
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bound = bindService(Intent(this, ProjectionService::class.java), connection, Context.BIND_AUTO_CREATE)
-        setContent { MotoLinkTheme { Interface() } }
+        setContent { AxilaneTheme { Interface() } }
     }
 
     override fun onResume() {
@@ -222,7 +222,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                         .statusBarsPadding().heightIn(min = 58.dp).padding(horizontal = 16.dp)) {
                         val title = when (page) {
-                            Page.HOME -> "MotoLink"
+                            Page.HOME -> "Axilane"
                             Page.SETTINGS -> "设置"
                             Page.OUTPUT -> "仪表投屏"
                             Page.ABOUT -> "关于"
@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
                             (slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { -direction * it / 7 } +
                                 fadeOut(tween(140)))
                     },
-                    label = "MotoLink page transition",
+                    label = "Axilane page transition",
                 ) { visiblePage ->
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -327,7 +327,7 @@ class MainActivity : ComponentActivity() {
                                             Image(painterResource(R.drawable.carwithin_ios_icon), null,
                                                 Modifier.size(60.dp).clip(RoundedCornerShape(16.dp)))
                                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text("MotoLink", style = MaterialTheme.typography.titleLarge,
+                                                Text("Axilane", style = MaterialTheme.typography.titleLarge,
                                                     fontWeight = FontWeight.Bold)
                                                 Text("Android ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）",
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

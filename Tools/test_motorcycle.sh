@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-work_dir="$(mktemp -d /private/tmp/motolink-motorcycle.XXXXXX)"
+work_dir="$(mktemp -d /private/tmp/axilane-motorcycle.XXXXXX)"
 trap 'rm -rf "$work_dir"' EXIT
 swiftc -swift-version 5 \
   "$project_root/Sources/TDSCarKitCore/Localization.swift" \

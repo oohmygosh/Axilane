@@ -3,7 +3,7 @@
 """Build a GitHub Release body from the newest CHANGELOG entry for the exact IPA.
 
 Body layout mirrors the upstream project's release notes:
-    # MotoLink <version>
+    # Axilane <version>
 
     <body paragraphs / bullets>
 
@@ -74,7 +74,7 @@ def main():
         args.summary_output.write_text(summary + "\n", encoding="utf-8")
 
     notes = "\n".join([
-        f"# MotoLink {version}",
+        f"# Axilane {version}",
         "",
         body,
         "",

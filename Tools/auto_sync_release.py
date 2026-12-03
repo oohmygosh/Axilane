@@ -2,12 +2,12 @@
 """Guarded automatic sync and release. Build without write permissions; publish on a separate runner."""
 import json, os, plistlib, re, subprocess, sys, tempfile
 from pathlib import Path
-REPO = 'oooooohmygad/MotoLink'
+REPO = 'oooooohmygad/Axilane'
 UPSTREAM = 'https://github.com/xmz28/CarWithin.git'
 INFO = 'App/Info.plist'
-MANIFEST = 'Tools/motolink-protected.json'
+MANIFEST = 'Tools/axilane-protected.json'
 KEEP = 'App/BundledIdentity/.gitkeep'
-REF = 'refs/heads/motolink-auto-candidate'
+REF = 'refs/heads/axilane-auto-candidate'
 os.chdir(Path(__file__).resolve().parents[1])
 def run(*args, check=True, **kw):
     return subprocess.run(args, check=check, **kw)
@@ -27,7 +27,7 @@ def release_tag(info):
 def preserved(p,protected):
     return (p in protected or p in {INFO,MANIFEST,'README.md','CHANGELOG.md','LICENSE','THIRD_PARTY_NOTICES.txt',KEEP}
         or p.lower().endswith('.md')
-        or p.startswith(('.github/','.githooks/','Branding/','App/Assets.xcassets/AppIcon.appiconset/','App/Assets.xcassets/BrandMark.imageset/','App/Support/','docs/support/','CarWithin.xcodeproj/','MotoLink.xcodeproj/','App/BundledIdentity/'))
+        or p.startswith(('.github/','.githooks/','Branding/','App/Assets.xcassets/AppIcon.appiconset/','App/Assets.xcassets/BrandMark.imageset/','App/Support/','docs/support/','CarWithin.xcodeproj/','Axilane.xcodeproj/','App/BundledIdentity/'))
         or p in {'App/SupportViews.swift','App/SupporterDirectory.swift','Tools/SupporterDirectorySmoke.swift','android/app/src/main/res/drawable/ic_support_coffee.xml'})
 def clean_brand(ref):
     p=paths(ref)
@@ -38,8 +38,8 @@ def clean_brand(ref):
     r=run('git','grep','-I','-i','-l','-E',pat,ref,'--','App','android','Sources',':!*.txt',':!*.md',check=False,capture_output=True)
     require(r.returncode==1,'Promotional/contact content detected or scan failed: '+r.stdout.decode(errors='replace')[:2000])
     require(KEEP in p,'Identity directory marker missing')
-    require(b'oooooohmygad/MotoLink' in blob(ref,'App/AppReleaseService.swift'),'Wrong iOS update source')
-    require(b'oooooohmygad/MotoLink' in blob(ref,'android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt'),'Wrong Android update source')
+    require(b'oooooohmygad/Axilane' in blob(ref,'App/AppReleaseService.swift'),'Wrong iOS update source')
+    require(b'oooooohmygad/Axilane' in blob(ref,'android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt'),'Wrong Android update source')
 def verify_preserved(base,candidate):
     protected=json.loads(blob(base,MANIFEST)); b,c=paths(base),paths(candidate)
     for p in sorted(b|c):
@@ -56,14 +56,14 @@ def output(**kw):
 def migration_needed(ref):
     return 'App/SupportViews.swift' in paths(ref)
 def migrate():
-    run('python3','Tools/motolink_cleanup.py','--apply')
+    run('python3','Tools/axilane_cleanup.py','--apply')
     run('git','add','-u')
     run('git','add','--','ThirdParty/BigInt-LICENSE.txt','android/THIRD_PARTY_NOTICES.txt')
     run('python3','Tools/verify_public.py','--index')
-    run('python3','Tools/verify_motolink.py')
+    run('python3','Tools/verify_axilane.py')
 def prepare():
     base=git('rev-parse','HEAD')
-    run('python3','Tools/verify_motolink.py')
+    run('python3','Tools/verify_axilane.py')
     run('python3','Tools/verify_public.py','--history',base)
     run('git','config','user.name','github-actions[bot]')
     run('git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
@@ -85,7 +85,7 @@ def prepare():
         candidate=cleanbase
         import urllib.request, urllib.error
         try:
-            req=urllib.request.Request('https://api.github.com/repos/'+REPO+'/releases/tags/'+release_tag(info),headers={'User-Agent':'MotoLink-Automation'})
+            req=urllib.request.Request('https://api.github.com/repos/'+REPO+'/releases/tags/'+release_tag(info),headers={'User-Agent':'Axilane-Automation'})
             with urllib.request.urlopen(req,timeout=30) as response:existing=json.load(response)
             if not existing.get('draft',False):
                 require(cleanbase==base,'Already published: increment version before publishing cleanup')
@@ -115,19 +115,19 @@ def prepare():
         rd=Path('README.md');rd.write_text(re.sub(r'\*\*\d+\.\d+\.\d+(?:\.\d+)? Build \d+\*\*',f'**{local}**',rd.read_text(),count=1))
         run('git','add','--',INFO,'CHANGELOG.md','README.md')
         run('python3','Tools/verify_public.py','--index')
-        run('git','commit','-m',f'Sync stable upstream {v}; preserve MotoLink customizations')
+        run('git','commit','-m',f'Sync stable upstream {v}; preserve Axilane customizations')
         candidate=git('rev-parse','HEAD')
     verify_preserved(cleanbase,candidate)
     run('python3','Tools/verify_public.py','--history',candidate)
     run('git','update-ref',REF,candidate)
-    run('git','bundle','create',str(Path(os.environ['RUNNER_TEMP'])/'motolink-candidate.bundle'),REF)
+    run('git','bundle','create',str(Path(os.environ['RUNNER_TEMP'])/'axilane-candidate.bundle'),REF)
     output(ready='true',base=base,cleanbase=cleanbase,candidate=candidate,upstream=upstream,version=info['CFBundleShortVersionString'],build=info['CFBundleVersion'])
 def publish():
     base,cleanbase,candidate,upstream=[os.environ[x] for x in ('BASE','CLEANBASE','CANDIDATE','UPSTREAM')]
     for x in (base,cleanbase,candidate,upstream):require(re.fullmatch('[0-9a-f]{40}',x),'Invalid commit')
     require(git('rev-parse','HEAD')==base,'Wrong trusted checkout')
-    temp=Path(os.environ['RUNNER_TEMP'])/'motolink-candidate'
-    bundles=list(temp.rglob('motolink-candidate.bundle'));require(len(bundles)==1,'Candidate bundle missing')
+    temp=Path(os.environ['RUNNER_TEMP'])/'axilane-candidate'
+    bundles=list(temp.rglob('axilane-candidate.bundle'));require(len(bundles)==1,'Candidate bundle missing')
     run('git','fetch',str(bundles[0]),REF+':refs/remotes/candidate/main')
     require(git('rev-parse','refs/remotes/candidate/main')==candidate,'Candidate mismatch')
     for x in (base,cleanbase,upstream):require(run('git','merge-base','--is-ancestor',x,candidate,check=False).returncode==0,'Invalid ancestry')
@@ -141,10 +141,10 @@ def publish():
     run('python3','Tools/verify_public.py','--tree',candidate)
     info=plistlib.loads(blob(candidate,INFO));v=info['CWReleaseVersion'];b=info['CFBundleVersion'];version(info['CFBundleShortVersionString'])
     require(v==os.environ['VERSION'] and b==os.environ['BUILD'] and re.fullmatch('[1-9][0-9]*',b),'Release metadata mismatch')
-    tag=release_tag(info);name=f'MotoLink-{v}-unsigned.ipa';ipas=list(temp.rglob(name));require(len(ipas)==1,'IPA missing or duplicated');ipa=ipas[0]
+    tag=release_tag(info);name=f'Axilane-{v}-unsigned.ipa';ipas=list(temp.rglob(name));require(len(ipas)==1,'IPA missing or duplicated');ipa=ipas[0]
     run('python3','Tools/verify_public.py','--ipa',str(ipa))
     with tempfile.TemporaryDirectory() as d:
-        notes=Path(d)/'notes.txt';notes.write_text(f'MotoLink {v}\n已同步正式上游基线 {info["MotoLinkUpstreamVersion"]}；保留定制功能。自动回归及构建通过，未进行真机验证。公开 IPA 不含本地认证材料。\n')
+        notes=Path(d)/'notes.txt';notes.write_text(f'Axilane {v}\n已同步正式上游基线 {info["MotoLinkUpstreamVersion"]}；保留定制功能。自动回归及构建通过，未进行真机验证。公开 IPA 不含本地认证材料。\n')
         manifest=Path(d)/'ios-update.json';run('python3','Tools/make_ios_update.py',str(ipa),'--notes',str(notes),'--output',str(manifest))
         m=json.loads(manifest.read_text());require(m['version']==v and m['build']==int(b) and m['releaseTag']==tag,'IPA metadata mismatch')
         require(git('ls-remote','origin','refs/heads/main').split()[0]==base,'main advanced; retry')
@@ -152,7 +152,7 @@ def publish():
         if r.returncode==0:
             meta=json.loads(r.stdout);require(meta['isDraft'] and meta['targetCommitish']==candidate,'Release exists or targets another commit')
         run('git','push','--atomic','origin',candidate+':refs/heads/main',upstream+':refs/heads/upstream-sync')
-        if r.returncode!=0:run('gh','release','create',tag,'--repo',REPO,'--target',candidate,'--draft','--title',f'MotoLink {v} Build {b}','--notes-file',str(notes))
+        if r.returncode!=0:run('gh','release','create',tag,'--repo',REPO,'--target',candidate,'--draft','--title',f'Axilane {v} Build {b}','--notes-file',str(notes))
         run('gh','release','upload',tag,str(ipa),str(manifest),'--repo',REPO,'--clobber')
         run('gh','release','edit',tag,'--repo',REPO,'--draft=false','--latest')
 if __name__=='__main__':

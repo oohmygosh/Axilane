@@ -229,7 +229,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         cfmotoCardStatus.text = message
     }
     private let ninebotCard = UIStackView()
-    private static let ninebotVehicleInstructions = CWL("让 iPhone 加入仪表 Wi-Fi。配对并选择车辆后，MotoLink 会在启动投屏时自动开启仪表导航。")
+    private static let ninebotVehicleInstructions = CWL("让 iPhone 加入仪表 Wi-Fi。配对并选择车辆后，Axilane 会在启动投屏时自动开启仪表导航。")
     private var ninebotInstructions: String {
         return outputMode == .ninebot
             ? CWL("连接仪表 Wi-Fi，先启动本机 CarPlay。没有画面时，再到九号出行开启投屏导航。")
@@ -460,7 +460,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var updateTimer: Timer?
     private weak var updateSheet: UIViewController?
     private var updateSheetAutomatic = false
-    private static let projectURL = URL(string: "https://github.com/oooooohmygad/MotoLink")!
+    private static let projectURL = URL(string: "https://github.com/oooooohmygad/Axilane")!
     private static let releasesURL = projectURL.appendingPathComponent("releases")
     private static let authorURL = URL(string: "https://v.douyin.com/x64M2NbYj0A/")!
     private var lines: [String] = []
@@ -510,7 +510,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     override func viewDidLoad() {
         super.viewDidLoad()
         InstrumentDecodePolicy.setApplicationActive(UIApplication.shared.applicationState == .active)
-        title = "MotoLink"
+        title = "Axilane"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = .instrumentCanvas
         navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "gearshape.fill"), style: .plain, target: self, action: #selector(toggleSettings))
@@ -526,8 +526,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         statusLabel.textColor = .instrumentTeal
         let savedName = UserDefaults.standard.string(forKey: "receiverName")
         // Earlier default names follow the rename; a name the user typed is kept.
-        let legacyDefaults: Set<String> = ["TDS Car Kit", "CarPlays", "MotoLink"]
-        nameField.text = savedName.map { legacyDefaults.contains($0) ? "MotoLink" : $0 } ?? "MotoLink"
+        let legacyDefaults: Set<String> = ["TDS Car Kit", "CarPlays", "Axilane"]
+        nameField.text = savedName.map { legacyDefaults.contains($0) ? "Axilane" : $0 } ?? "Axilane"
         ipField.text = ReceiverConfiguration.localIPv4Addresses().first
         let selectedPreset = WiFiPresetStore.selected()
         ssidField.text = selectedPreset?.ssid ?? UserDefaults.standard.string(forKey: "wifiSSID")
@@ -661,7 +661,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         stack.addArrangedSubview(carLifeCard)
 
         configureConnectionCard(zeehoCard, title: "极核仪表连接", symbol: "scooter", color: .instrumentTeal,
-            instructions: CWL("先在 MotoLink 点“启动本机 CarPlay”。若仪表没出画，保持 MotoLink 运行，再去极核 APP 打开仪表投屏导航。仪表出画后立刻切回或划掉极核 APP。"), status: zeehoCardStatus)
+            instructions: CWL("先在 Axilane 点“启动本机 CarPlay”。若仪表没出画，保持 Axilane 运行，再去极核 APP 打开仪表投屏导航。仪表出画后立刻切回或划掉极核 APP。"), status: zeehoCardStatus)
         let zeehoSettings = UIButton(type: .system)
         zeehoSettings.configuration = .tinted()
         zeehoSettings.configuration?.title = CWL("连接设置")
@@ -890,7 +890,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         receiver.onBrowserStruggling = { [weak self] peer, reason in self?.browserStruggling(peer: peer, reason: reason) }
         receiver.onCarUIRequested = { [weak self] in
             guard let self else { return }
-            self.log(CWL("在 CarPlay 中点按了 MotoLink 车辆按钮"))
+            self.log(CWL("在 CarPlay 中点按了 Axilane 车辆按钮"))
             self.hideFullscreen(); self.revealSettings()
         }
         receiver.onAirPlayReady = { [weak self] id in
@@ -1409,7 +1409,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         config.showTouches = showTouchesSwitch.isOn
         if carButtonSwitch.isOn {
             config.oemIconPNG = customVehicleIcon ?? Self.carButtonIcon
-            config.oemIconLabel = String((nameField.text ?? "").prefix(12)).isEmpty ? "MotoLink" : String((nameField.text ?? "").prefix(12))
+            config.oemIconLabel = String((nameField.text ?? "").prefix(12)).isEmpty ? "Axilane" : String((nameField.text ?? "").prefix(12))
         }
         let source = outputMode != .browser ? headUnitOutput.selectedTitle
             : followsCarScreen ? (screen.map { CWL("车机屏幕 {1}", [String(describing: $0.title)]) } ?? CWL("尚无车机屏幕，用固定分辨率")) : CWL("固定尺寸")
@@ -1837,7 +1837,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                 waitForLocalNetwork(waitingForVehicle: waitingForVehicle)
                 return
             }
-            var config = ReceiverConfiguration(name: nameField.text ?? "MotoLink", address: address,
+            var config = ReceiverConfiguration(name: nameField.text ?? "Axilane", address: address,
                 ssid: ssidField.text ?? "", password: password, wifiChannel: channel, audioEnabled: soundOutput != .phone || audioRequiredForInstrument,
                 videoOutputPort: outputPort, secureVideoOutputPort: httpsPort,
                 deviceID: ReceiverConfiguration.persistentDeviceID())
@@ -1882,7 +1882,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         guard let identity else { return }
         let addresses = ReceiverConfiguration.localIPv4Addresses()
         if !addresses.contains(ipField.text ?? "") { ipField.text = browserAddress ?? addresses.first }
-        var config = ReceiverConfiguration(name: nameField.text ?? "MotoLink", address: ipField.text ?? "",
+        var config = ReceiverConfiguration(name: nameField.text ?? "Axilane", address: ipField.text ?? "",
             ssid: ssidField.text ?? "", password: password, wifiChannel: channel, audioEnabled: soundOutput != .phone || audioRequiredForInstrument,
             videoOutputPort: outputPort, secureVideoOutputPort: httpsPort,
             deviceID: ReceiverConfiguration.persistentDeviceID())
@@ -2187,7 +2187,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             : local ? CWL("无需外接盒子，直接在这台 iPhone 上启动并显示 CarPlay。") : CWL("接收另一台 iPhone 的导航、音乐和触控画面。")
         connectionHelp.text = remote
             ? CWL("让 iPhone 和 iPad 连接同一个 Wi-Fi。")
-            : local ? CWL("先在系统设置连接 Wi-Fi，再在 MotoLink 选择对应预设。")
+            : local ? CWL("先在系统设置连接 Wi-Fi，再在 Axilane 选择对应预设。")
             : CWL("先启动此接收屏，再从另一台 iPhone 发起连接。")
         refreshNetworkSummary()
         refreshVideoOutputSummary()
@@ -2338,7 +2338,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         guard autoRestarts < 2 else { log(CWL("本次连接已自动重启 2 次，不再重启：{1}", [String(describing: reason)])); return }
         // Restarting off screen would drop the background keep-alive; wait until the app is back.
         guard UIApplication.shared.applicationState == .active else {
-            pendingRestartReason = reason; log(CWL("回到 MotoLink 后重启：{1}", [String(describing: reason)])); return
+            pendingRestartReason = reason; log(CWL("回到 Axilane 后重启：{1}", [String(describing: reason)])); return
         }
         restartCarPlay(reason: reason, forPerformance: true)
     }
@@ -2434,7 +2434,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             if !logView.text.isEmpty { logView.scrollRangeToVisible(NSRange(location: logView.text.utf16.count - 1, length: 1)) }
         }
         LocalDiagnosticLog.append("\(timestamp)  \(message)")
-        NSLog("[MotoLink] %@", message)
+        NSLog("[Axilane] %@", message)
     }
 }
 
@@ -2697,13 +2697,13 @@ extension ReceiverViewController {
             guard let self, let presenter, self.offersInstrumentQRImport, self.outputMode == output,
                   presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else { return }
             guard granted, DataScannerViewController.isAvailable else {
-                self.alert(CWL("相机不可用"), CWL("可在系统设置允许 MotoLink 使用相机，或粘贴二维码原文。"))
+                self.alert(CWL("相机不可用"), CWL("可在系统设置允许 Axilane 使用相机，或粘贴二维码原文。"))
                 return
             }
             let scanner = InstrumentQRScannerViewController(onRead: { [weak self] qr in
                 self?.applyInstrumentQR(qr, for: output)
             }, onUnavailable: { [weak self] in
-                self?.alert(CWL("相机不可用"), CWL("可在系统设置允许 MotoLink 使用相机，或粘贴二维码原文。"))
+                self?.alert(CWL("相机不可用"), CWL("可在系统设置允许 Axilane 使用相机，或粘贴二维码原文。"))
             })
             let navigation = UINavigationController(rootViewController: scanner)
             navigation.modalPresentationStyle = .fullScreen
@@ -2839,7 +2839,7 @@ extension ReceiverViewController {
     }
     @objc private func receiverNameChanged() {
         guard !running else { return }
-        UserDefaults.standard.set(nameField.text ?? "MotoLink", forKey: "receiverName")
+        UserDefaults.standard.set(nameField.text ?? "Axilane", forKey: "receiverName")
     }
 
     /// Shows settings and, when needed, takes the user to the relevant connection settings.
@@ -2870,7 +2870,7 @@ extension ReceiverViewController {
 
     fileprivate func settingsDismissed() {
         view.endEditing(true)
-        UserDefaults.standard.set(nameField.text ?? "MotoLink", forKey: "receiverName")
+        UserDefaults.standard.set(nameField.text ?? "Axilane", forKey: "receiverName")
         saveHeadUnitOutput()
         refreshNetworkSummary(); refreshVideoOutputSummary(); updateVideoAspect()
         updatePictureInPicturePolicy()
@@ -2919,9 +2919,9 @@ extension ReceiverViewController {
             [
                 SettingsSection(CWL("1. 先连 Wi-Fi"), [
                     .guide(CWL("让 iPhone 加入 Wi-Fi"), icon: ("wifi", .instrumentTeal),
-                           CWL("路由器、车机 Wi-Fi 或另一台手机的热点都可以。有网、没网都能投屏。运行 MotoLink 的 iPhone 需要实际加入 Wi-Fi，自己开热点不能代替这一步。")),
+                           CWL("路由器、车机 Wi-Fi 或另一台手机的热点都可以。有网、没网都能投屏。运行 Axilane 的 iPhone 需要实际加入 Wi-Fi，自己开热点不能代替这一步。")),
                     .guide(CWL("选择同名预设"), icon: ("list.bullet", .instrumentTeal),
-                           CWL("回到 MotoLink，在「Wi-Fi 预设」选择刚连的网络。第一次用，在「Wi-Fi 与网络」添加。"))
+                           CWL("回到 Axilane，在「Wi-Fi 预设」选择刚连的网络。第一次用，在「Wi-Fi 与网络」添加。"))
                 ]),
                 SettingsSection(CWL("2. 选一种输出"), [
                     .guide(CWL("浏览器"), icon: ("globe", .systemTeal),
@@ -3081,11 +3081,11 @@ extension ReceiverViewController {
                 SettingsSection("电池", [
                     .page("电池与 BMS", icon: ("battery.100", .systemGreen)) { [unowned self] in self.antBMS.settingsPage() }
                 ]),
-                SettingsSection(CWL("后台与画中画"), footer: CWL("锁屏前，请在 iPhone「设置 › 通用 › CarPlay › MotoLink」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。"), [
+                SettingsSection(CWL("后台与画中画"), footer: CWL("锁屏前，请在 iPhone「设置 › 通用 › CarPlay › Axilane」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。"), [
                     .control(CWL("锁屏与后台继续运行"), icon: ("lock.fill", .systemPurple), keepAliveSwitch),
                     .control(CWL("画中画开启时机"), icon: ("pip.fill", .systemIndigo), pictureInPictureTiming)
                 ]),
-                SettingsSection(CWL("车把与方向盘按键"), footer: CWL("开启后，MotoLink 会接收蓝牙车把/方向盘的媒体键（播放暂停、上一曲、下一曲、长按快进快退），识别单击/双击/长按后控制 CarPlay 界面。为接收这些按键，MotoLink 需要在会话期间占用系统「正在播放」身份，这会暂停其他 App 的音乐；关闭本项或结束会话即释放。"), [
+                SettingsSection(CWL("车把与方向盘按键"), footer: CWL("开启后，Axilane 会接收蓝牙车把/方向盘的媒体键（播放暂停、上一曲、下一曲、长按快进快退），识别单击/双击/长按后控制 CarPlay 界面。为接收这些按键，Axilane 需要在会话期间占用系统「正在播放」身份，这会暂停其他 App 的音乐；关闭本项或结束会话即释放。"), [
                     .control(CWL("媒体键控制 CarPlay"), icon: ("steeringwheel", .systemOrange), handlebarSwitch)
                 ]),
                 SettingsSection(CWL("支持"), [
@@ -3168,7 +3168,7 @@ extension ReceiverViewController {
             let plan = planDisplay(for: targetScreen)
             return [
                 SettingsSection(footer: (followsCarScreen
-                    ? CWL("启动时先用勾选的屏幕或最近一次设置。第一个网页接管后，窗口尺寸变化会在 MotoLink 回到前台时应用。更大的窗口按最高分辨率等比缩小。")
+                    ? CWL("启动时先用勾选的屏幕或最近一次设置。第一个网页接管后，窗口尺寸变化会在 Axilane 回到前台时应用。更大的窗口按最高分辨率等比缩小。")
                     : CWL("选择比例后按分辨率档位计算尺寸，短边至少 320 像素，实际值见下方。2K/4K 会增加发热和带宽。"))
                     + (!followsCarScreen && outputMode != .browser ? CWL("\n此输出受 1920×1080 限制，较长的竖屏比例以实际尺寸为准。") : "")
                     + CWL("\n下次启动：{1}×{2} · {3} FPS · {4}", [String(describing: plan.width), String(describing: plan.height), String(describing: plan.fps), String(describing: plan.codec.displayName)]), size),
@@ -3343,7 +3343,7 @@ extension ReceiverViewController {
             var sections: [SettingsSection] = []
             if modeControl.selectedSegmentIndex != 2 {
                 sections.append(SettingsSection(footer: CWL("车辆名称显示在 iPhone 的 CarPlay 车辆列表中。"), [
-                    .field(CWL("车辆名称"), nameField, placeholder: "MotoLink")
+                    .field(CWL("车辆名称"), nameField, placeholder: "Axilane")
                 ]))
             }
             var button: [SettingsRow] = [.control(CWL("显示车辆按钮"), icon: ("speedometer", .systemTeal), carButtonSwitch)]
@@ -3565,7 +3565,7 @@ extension ReceiverViewController {
                     rows.append(.field(CWL("仪表 IP 地址"), activeZeehoAddressField, placeholder: "192.168.0.1"))
                 }
                 rows.append(.note(zeehoStatus))
-                return [SettingsSection(name, footer: CWL("先在 MotoLink 点“启动本机 CarPlay”。若仪表没出画，保持 MotoLink 运行，再去极核 APP 打开仪表投屏导航。仪表出画后立刻切回或划掉极核 APP。声音由 iPhone 或蓝牙输出。"), rows)]
+                return [SettingsSection(name, footer: CWL("先在 Axilane 点“启动本机 CarPlay”。若仪表没出画，保持 Axilane 运行，再去极核 APP 打开仪表投屏导航。仪表出画后立刻切回或划掉极核 APP。声音由 iPhone 或蓝牙输出。"), rows)]
             case .cfmoto5, .cfmoto62:
                 return [SettingsSection(headUnitOutput.selectedTitle, footer: "iPhone 加入春风仪表 Wi-Fi 并开启仪表投屏，TCP 10920/10921/10922，探测 10930。留空 IP 时尝试同网段 .1，失败请填写实际仪表 IP。", [
                     .field(CWL("仪表 IP 地址"), cfmotoAddressField, placeholder: "留空尝试 .1"),
@@ -3575,7 +3575,7 @@ extension ReceiverViewController {
                 let fiveInch = outputMode == .ninebot
                 let startup = ninebotInstructions
                 let keepOfficialApp = fiveInch
-                    ? CWL("没有画面时，保持 MotoLink 运行，再到九号出行开启投屏导航。仪表出画后，可尝试从多任务界面划掉九号出行；若仪表随之退出投屏，则该型号需要保留官方会话。")
+                    ? CWL("没有画面时，保持 Axilane 运行，再到九号出行开启投屏导航。仪表出画后，可尝试从多任务界面划掉九号出行；若仪表随之退出投屏，则该型号需要保留官方会话。")
                     : CWL("九号出行必须保留在后台，不能从多任务界面划掉。切换 App 前请打开「锁屏与后台继续运行」。")
                 var instructions: [SettingsRow] = []
                 if offersNinebotVehicleAutoWake {
@@ -3592,7 +3592,7 @@ extension ReceiverViewController {
                 }
                 if fiveInch {
                     instructions.append(.guide(CWL("端口被占用"), icon: ("exclamationmark.triangle", .systemOrange),
-                        CWL("若提示 UDP 5012 被占用，先停止 MotoLink，退出九号出行投屏导航及其他投屏 App，再按上面的顺序重试。")))
+                        CWL("若提示 UDP 5012 被占用，先停止 Axilane，退出九号出行投屏导航及其他投屏 App，再按上面的顺序重试。")))
                 }
                 if outputMode == .ninebot43, let report = NinebotOutput.lastProjectionReport {
                     instructions.append(.guide(CWL("最近一次 4.3 寸投屏记录"), icon: ("doc.text", .systemGray), report))
@@ -4014,7 +4014,7 @@ extension ReceiverViewController {
             icon.heightAnchor.constraint(equalTo: icon.widthAnchor)
         ])
         let name = UILabel()
-        name.text = "MotoLink"
+        name.text = "Axilane"
         name.font = .preferredFont(forTextStyle: .title2)
         name.adjustsFontForContentSizeCategory = true
         name.accessibilityTraits.insert(.header)

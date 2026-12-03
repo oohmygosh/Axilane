@@ -7,7 +7,7 @@ import Foundation
 /// Uses only a peripheral explicitly selected by the user. No first-device auto pairing.
 final class ThinkerRideBLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     struct Device { let id: UUID; let name: String }
-    private let queue = DispatchQueue(label: "MotoLink.thinker.ble")
+    private let queue = DispatchQueue(label: "Axilane.thinker.ble")
     private var central: CBCentralManager!
     private var devices: [UUID: CBPeripheral] = [:]
     private var peripheral: CBPeripheral?
@@ -44,7 +44,7 @@ final class ThinkerRideBLE: NSObject, CBCentralManagerDelegate, CBPeripheralDele
     private func beginScan() {
         guard !stopped, scanRequested else { return }
         guard central.state == .poweredOn else {
-            if central.state != .unknown && central.state != .resetting { fail(CWL("请开启蓝牙并允许 MotoLink 使用蓝牙。")) }; return
+            if central.state != .unknown && central.state != .resetting { fail(CWL("请开启蓝牙并允许 Axilane 使用蓝牙。")) }; return
         }
         if let selected, let p = central.retrievePeripherals(withIdentifiers: [selected]).first {
             connectPeripheral(p); return

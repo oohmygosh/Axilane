@@ -10,10 +10,10 @@ mkdir -p build
 release_version="$(python3 Tools/check_release.py)"
 build_number="$(python3 Tools/check_release.py --build-number)"
 # Release identity already carries the revision (1.0.0.1); no separate build token.
-ipa_name="MotoLink-${release_version}-unsigned.ipa"
+ipa_name="Axilane-${release_version}-unsigned.ipa"
 if [[ "$mode" == --local-only ]]; then
     umask 077
-    ipa_name="MotoLink-${release_version}-local-only.ipa"
+    ipa_name="Axilane-${release_version}-local-only.ipa"
 fi
 include_identity=false
 if [[ "$mode" != --public ]]; then
@@ -35,8 +35,8 @@ if [[ "$mode" != --public ]]; then
 fi
 echo "Release: $release_version / Build $build_number ($mode)"
 python3 Tools/generate_project.py
-xcodebuild -project MotoLink.xcodeproj -scheme MotoLink -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$root/build/MotoLink-Public-Release" build > "$root/build/MotoLink-build.log" 2>&1 || {
-    log="$root/build/MotoLink-build.log"
+xcodebuild -project Axilane.xcodeproj -scheme Axilane -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$root/build/Axilane-Public-Release" build > "$root/build/Axilane-build.log" 2>&1 || {
+    log="$root/build/Axilane-build.log"
     echo "Build failed. Full log: $log" >&2
     echo '--- Compiler errors (with context) ---' >&2
     if ! grep -n -E -C 3 '(^|[[:space:]])(fatal )?error:|Undefined symbols|duplicate symbol|ld: |unable to type-check' "$log" >&2; then
@@ -46,18 +46,18 @@ xcodebuild -project MotoLink.xcodeproj -scheme MotoLink -configuration Release -
     tail -n 25 "$log" >&2
     exit 1
 }
-app="$root/build/MotoLink-Public-Release/Build/Products/Release-iphoneos/MotoLink.app"
+app="$root/build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app"
 python3 Tools/check_release.py --built-plist "$app/Info.plist" >/dev/null
 stage="$(mktemp -d "$root/build/ipa-stage.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/Payload"
-ditto "$app" "$stage/Payload/MotoLink.app"
+ditto "$app" "$stage/Payload/Axilane.app"
 if [[ "$include_identity" == true ]]; then
     # Stage locally authorized resources without tracking them in Git or Xcode.
     for name in certificate.p7b leaf.cer private.x963; do
         src="$root/App/BundledIdentity/$name"
         [[ -f "$src" && ! -L "$src" ]] || { echo 'Local identity files missing or invalid.' >&2; exit 1; }
-        cp "$src" "$stage/Payload/MotoLink.app/$name"
+        cp "$src" "$stage/Payload/Axilane.app/$name"
     done
 fi
 (cd "$stage" && zip -qry "$stage/$ipa_name" Payload)

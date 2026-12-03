@@ -4,7 +4,7 @@ import CoreGraphics
 
 /// All listener/session state is confined to queue. UI callbacks are always main-thread.
 final class NativeReceiver {
-    private let queue = DispatchQueue(label: "MotoLink.receiver")
+    private let queue = DispatchQueue(label: "Axilane.receiver")
     private var listener: NWListener?
     private var connections: [UUID: NWConnection] = [:]
     private var sessions: [UUID: SessionState] = [:]
@@ -610,7 +610,7 @@ final class NativeReceiver {
                 log(CWL("CarPlay 命令：{1}；字段：{2}", [String(describing: type), String(describing: command.keys.sorted().joined(separator: ", "))]))
                 if type == "requestUI" {
                     let url = (command["params"] as? [String: Any])?["url"] as? String
-                    // "videoplayback:" is the parked-video player, which MotoLink does not offer.
+                    // "videoplayback:" is the parked-video player, which Axilane does not offer.
                     if url == nil || url?.hasPrefix("videoplayback") == false {
                         DispatchQueue.main.async { [weak self] in self?.onCarUIRequested?() }
                     }

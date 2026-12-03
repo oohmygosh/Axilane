@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-work_dir="$(mktemp -d /private/tmp/motolink-ninebot43.XXXXXX)"
+work_dir="$(mktemp -d /private/tmp/axilane-ninebot43.XXXXXX)"
 trap 'rm -rf "$work_dir"' EXIT
 cd "$project_root"
 xcrun clang -c App/ikcp.c -o "$work_dir/ikcp.o"

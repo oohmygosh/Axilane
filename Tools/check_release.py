@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check release version, newest changelog entry, and optionally built Info.plist.
 
-Version scheme (MotoLink):
+Version scheme (Axilane):
   CWReleaseVersion      1.0.0.1   four-part, shown in app and used for releases
   CFBundleShortVersionString 1.0.0  three-part, required by iOS
   CFBundleVersion       1         positive integer, equals the trailing revision
@@ -49,7 +49,7 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     notes = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
-    # Only the MotoLink section is governed by this scheme; the archived CarWithin
+    # Only the Axilane section is governed by this scheme; the archived CarWithin
     # history below its own banner keeps the older three-part/Build headings.
     marker = notes.find('# CarWithin')
     scoped = notes[:marker] if marker != -1 else notes

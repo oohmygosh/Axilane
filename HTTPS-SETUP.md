@@ -20,7 +20,7 @@
 4. 将私钥、叶证书与完整中间证书链导出为 P12/PFX，然后在 App 中导入，输入文件密码。可在可信电脑使用例如：
 
    ```sh
-   openssl pkcs12 -export -inkey privkey.pem -in cert.pem -certfile chain.pem -out motolink.p12
+   openssl pkcs12 -export -inkey privkey.pem -in cert.pem -certfile chain.pem -out axilane.p12
    ```
 
 5. 导入时及每次启动 HTTPS 时校验域名、有效期和本机系统信任，TLS 服务发送完整证书链。证书和文件密码只存本机 Keychain，采用仅本设备、首次解锁后可用的保护。

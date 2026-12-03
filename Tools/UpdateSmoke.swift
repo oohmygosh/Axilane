@@ -19,15 +19,15 @@ final class UpdateStub: URLProtocol {
 @main
 struct UpdateSmoke {
     static func main() async throws {
-        let base = "https://github.com/oooooohmygad/MotoLink/releases/download/v1.0.1.13/"
-        let api = "https://api.github.com/repos/oooooohmygad/MotoLink/releases/latest"
+        let base = "https://github.com/oooooohmygad/Axilane/releases/download/v1.0.1.13/"
+        let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases/latest"
         let checksum = String(repeating: "a", count: 64)
-        var manifest: [String: Any] = ["schemaVersion": 1, "product": "MotoLink", "platform": "ios",
+        var manifest: [String: Any] = ["schemaVersion": 1, "product": "Axilane", "platform": "ios",
             "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "v1.0.1.13",
-            "ipaName": "MotoLink.ipa", "size": 100, "sha256": checksum, "notes": "Short summary"]
+            "ipaName": "Axilane.ipa", "size": 100, "sha256": checksum, "notes": "Short summary"]
         var release: [String: Any] = ["id": 1, "tag_name": "v1.0.1.13", "body": "Full release notes",
             "draft": false, "prerelease": false, "assets": [
-                ["id": 2, "name": "MotoLink.ipa", "size": 100, "browser_download_url": base + "MotoLink.ipa"],
+                ["id": 2, "name": "Axilane.ipa", "size": 100, "browser_download_url": base + "Axilane.ipa"],
                 ["id": 3, "name": "ios-update.json", "size": 800, "browser_download_url": base + "ios-update.json"]]]
         func publish() throws {
             UpdateStub.responses[api] = (200, try JSONSerialization.data(withJSONObject: release))
@@ -54,7 +54,7 @@ struct UpdateSmoke {
         try publish()
         UpdateStub.requests.removeAll()
         _ = try await service.latest()
-        let suite = "MotoLink.UpdateSmoke." + UUID().uuidString
+        let suite = "Axilane.UpdateSmoke." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let policy = AppUpdatePolicy(defaults: defaults)
@@ -62,8 +62,8 @@ struct UpdateSmoke {
         assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.13", installedBuild: 13))
         assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.14", installedBuild: 14))
         var lowerVersion = latest
-        lowerVersion.update = IOSUpdateMetadata(schemaVersion: 1, product: "MotoLink", platform: "ios", version: "0.1.0.14",
-            build: 14, minimumOSVersion: "16.4", releaseTag: "v0.1.0.14", ipaName: "MotoLink.ipa", size: 100, sha256: checksum, notes: "Test")
+        lowerVersion.update = IOSUpdateMetadata(schemaVersion: 1, product: "Axilane", platform: "ios", version: "0.1.0.14",
+            build: 14, minimumOSVersion: "16.4", releaseTag: "v0.1.0.14", ipaName: "Axilane.ipa", size: 100, sha256: checksum, notes: "Test")
         assert(!policy.shouldOffer(lowerVersion, installedVersion: "1.0.1.13", installedBuild: 13), "Reject older version even with larger revision")
         policy.ignore(latest)
         assert(!policy.shouldOffer(latest, installedVersion: "1.0.1.12", installedBuild: 12))
@@ -79,24 +79,24 @@ struct UpdateSmoke {
         try publish()
         do { _ = try await service.latest(); fatalError("Foreign product accepted") }
         catch ReleaseError.invalid {}
-        manifest["product"] = "MotoLink"
+        manifest["product"] = "Axilane"
         manifest["size"] = 101
         try publish()
         do { _ = try await service.latest(); fatalError("Mismatched IPA size accepted") }
         catch ReleaseError.invalid {}
-        release["assets"] = [["id": 2, "name": "MotoLink.ipa", "size": 100, "browser_download_url": base + "MotoLink.ipa"]]
+        release["assets"] = [["id": 2, "name": "Axilane.ipa", "size": 100, "browser_download_url": base + "Axilane.ipa"]]
         try publish()
         do { _ = try await service.latest(); fatalError("Missing manifest accepted") }
         catch ReleaseError.missingMetadata {}
-        let feedURL = "https://github.com/oooooohmygad/MotoLink/releases.atom"
-        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/MotoLink/releases/tag/v1.0.1.13"/></entry></feed>"#
+        let feedURL = "https://github.com/oooooohmygad/Axilane/releases.atom"
+        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/v1.0.1.13"/></entry></feed>"#
         UpdateStub.responses[feedURL] = (200, Data(feed.utf8))
         manifest["size"] = 100
         for status in [403, 429] {
             try publish()
             UpdateStub.responses[api] = (status, Data())
             let fallback = try await service.latest()
-            assert(fallback.ipa?.browser_download_url.absoluteString == base + "MotoLink.ipa" && fallback.ipa?.sha256 == checksum)
+            assert(fallback.ipa?.browser_download_url.absoluteString == base + "Axilane.ipa" && fallback.ipa?.sha256 == checksum)
             let fallbackTag = try await service.latestTag()
             assert(fallbackTag == "v1.0.1.13")
         }

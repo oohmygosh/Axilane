@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-stage="$(mktemp -d /private/tmp/motolink-shouqu.XXXXXX)"
+stage="$(mktemp -d /private/tmp/axilane-shouqu.XXXXXX)"
 trap 'rm -rf "$stage"' EXIT
 swiftc -swift-version 5 "$root"/Sources/TDSCarKitCore/{Binary,Localization}.swift \
  "$root"/App/Tailing{Socket,Protocol,Identity,DisplayProfile}.swift "$root/App/Zeeho62MediaSize.swift" \

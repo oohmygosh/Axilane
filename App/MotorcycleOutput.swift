@@ -8,7 +8,7 @@ final class MotorcycleOutput {
     private var session: Session?
 
     init(name: String = "cfmoto") {
-        queue = DispatchQueue(label: "MotoLink.\(name)", qos: .userInitiated)
+        queue = DispatchQueue(label: "Axilane.\(name)", qos: .userInitiated)
     }
 
     deinit { stop() }

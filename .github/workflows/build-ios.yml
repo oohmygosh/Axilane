@@ -1,4 +1,4 @@
-name: Verify MotoLink iOS
+name: Verify Axilane iOS
 on:
   push:
     branches: [main]
@@ -17,14 +17,14 @@ jobs:
       - name: Check protected source and release metadata
         run: |
           python3 Tools/verify_public.py --index
-          python3 Tools/verify_motolink.py
+          python3 Tools/verify_axilane.py
           python3 Tools/check_release.py
           python3 Tools/verify_legacy62.py
       - name: Regression tests
         run: |
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
-          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/motolink-update-smoke
-          /tmp/motolink-update-smoke
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift App/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
       - name: Build unsigned IPA
         run: bash build_ipa.sh --public

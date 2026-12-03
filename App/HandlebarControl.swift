@@ -7,12 +7,12 @@
 //   HandlebarPresets.swift        （按键映射）
 //   DashInput.swift               （抽象按键）
 // 目标：把 iOS 通过 MPRemoteCommandCenter 收到的播放/暂停/上一曲/下一曲/长按
-// 快进快退，识别为单击/双击/长按手势，再映射成 MotoLink 现有的 CarPlayControl，
+// 快进快退，识别为单击/双击/长按手势，再映射成 Axilane 现有的 CarPlayControl，
 // 走 NativeReceiver.press() → HID 报告的既有链路控制被投屏的 CarPlay。
 //
 // 与 opencfmoto 的区别：
 //   - 不依赖 OpenCfMotoKit 的 MonotonicClock / Log / ByteWriter，全部自包含。
-//   - 去掉 presence 探测与音量 ▲/▼ 路径（MotoLink 不抢音量键）。
+//   - 去掉 presence 探测与音量 ▲/▼ 路径（Axilane 不抢音量键）。
 //   - 动作直接映射到 CarPlayControl，而非它的 DashInput。
 //   - 默认「延迟单击」：只要某个键的双击动作 ≠ 单击动作，单击就等双击窗口
 //     （300 ms）结束再发，避免「▶▶=主页」先误发一次「下一项」。

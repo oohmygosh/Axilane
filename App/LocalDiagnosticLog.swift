@@ -2,7 +2,7 @@ import Foundation
 
 /// Bounded, on-device diagnostics. No network upload; exclude logs from backups.
 enum LocalDiagnosticLog {
-    private static let queue = DispatchQueue(label: "MotoLink.diagnostic-log", qos: .utility)
+    private static let queue = DispatchQueue(label: "Axilane.diagnostic-log", qos: .utility)
     private static let maximumBytes = 512 * 1024
     private static let pendingLock = NSLock()
     private static var pending = 0
@@ -45,7 +45,7 @@ enum LocalDiagnosticLog {
     static func export(_ completion: @escaping (URL?) -> Void) {
         queue.async {
             let content = ["previous.log", "current.log"].compactMap { try? Data(contentsOf: directory.appendingPathComponent($0)) }.reduce(Data(), +)
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("MotoLink-diagnostics.txt")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Axilane-diagnostics.txt")
             do { try content.write(to: url, options: .atomic); DispatchQueue.main.async { completion(url) } }
             catch { DispatchQueue.main.async { completion(nil) } }
         }

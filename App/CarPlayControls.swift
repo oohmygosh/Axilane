@@ -1,6 +1,6 @@
 import Foundation
 
-/// Buttons MotoLink can press on the iPhone's behalf. Raw values are the browser message names.
+/// Buttons Axilane can press on the iPhone's behalf. Raw values are the browser message names.
 enum CarPlayControl: String, CaseIterable {
     case home, back, select, knobPrevious, knobNext
     case previous, playPause, next

@@ -8,8 +8,8 @@ final class StartupAnimation {
     func show(in scene: UIWindowScene, completion: @escaping () -> Void) {
         guard overlay == nil else { return }
         self.completion = completion
-        let background = UIColor(named: "LaunchBackground") ?? UIColor(red: 21/255, green: 29/255, blue: 32/255, alpha: 1)
-        let ink = UIColor(red: 239/255, green: 244/255, blue: 241/255, alpha: 1)
+        let background = UIColor(named: "LaunchBackground") ?? UIColor(red: 11/255, green: 13/255, blue: 18/255, alpha: 1)
+        let ink = UIColor(red: 255/255, green: 255/255, blue: 255/255, alpha: 1)
         let controller = UIViewController()
         let surface = controller.view!
         surface.backgroundColor = background
@@ -31,7 +31,7 @@ final class StartupAnimation {
         ])
         let name = UILabel()
         name.translatesAutoresizingMaskIntoConstraints = false
-        name.text = "MotoLink"
+        name.text = "Axilane iOS"
         name.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: 21, weight: .semibold))
         name.adjustsFontForContentSizeCategory = true
         name.textColor = ink
@@ -69,20 +69,12 @@ final class StartupAnimation {
             return
         }
 
-        // Draw the two existing Split Trace polygons, in their existing colors.
-        // Coordinates match Branding/MotoLink.svg's 100 x 100 master exactly.
-        // The solid reveal uses the unchanged BrandMark image asset.
+        // Draw the two Axilane AX contours in electric blue and soft cyan.
+        // Coordinates match Branding/Axilane.svg's 100 x 100 master exactly.
+        // The solid reveal uses the Axilane BrandMark image asset.
         let traces: [(points: [CGPoint], color: UIColor)] = [
-            ([
-                .init(x: 16, y: 65), .init(x: 31, y: 35), .init(x: 40, y: 35),
-                .init(x: 43, y: 49), .init(x: 57, y: 35), .init(x: 66, y: 35),
-                .init(x: 51, y: 65), .init(x: 41, y: 65), .init(x: 48, y: 51),
-                .init(x: 37, y: 62), .init(x: 34, y: 49), .init(x: 26, y: 65)
-            ], ink),
-            ([
-                .init(x: 57, y: 65), .init(x: 69, y: 41), .init(x: 79, y: 41),
-                .init(x: 71, y: 56), .init(x: 84, y: 56), .init(x: 79.5, y: 65)
-            ], UIColor(red: 72/255, green: 220/255, blue: 198/255, alpha: 1))
+            ([.init(x: 12,y: 69), .init(x: 39,y: 31), .init(x: 48,y: 31), .init(x: 77,y: 69), .init(x: 65,y: 69), .init(x: 43,y: 41), .init(x: 24,y: 69)], UIColor(red: 59/255, green: 123/255, blue: 1, alpha: 1)),
+            ([.init(x: 44,y: 69), .init(x: 76,y: 31), .init(x: 89,y: 31), .init(x: 57,y: 69)], UIColor(red: 95/255, green: 230/255, blue: 1, alpha: 1))
         ]
         let scale = min(symbol.bounds.width, symbol.bounds.height) / 100
         func position(_ point: CGPoint) -> CGPoint {
