@@ -205,7 +205,7 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(page != Page.HOME) { back() }
         if (page == Page.FULLSCREEN && service != null) {
-            Box(Modifier.fillMaxSize().background(UiColor(0xFF101718))) {
+            Box(Modifier.fillMaxSize().background(UiColor(0xFF0B0D12))) {
                 AndroidView(
                     modifier = Modifier.align(Alignment.Center).fillMaxWidth()
                         .aspectRatio(state.width.toFloat() / state.height),
@@ -220,7 +220,7 @@ class MainActivity : ComponentActivity() {
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
                     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                        .statusBarsPadding().heightIn(min = 58.dp).padding(horizontal = 16.dp)) {
+                        .statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 16.dp)) {
                         val title = when (page) {
                             Page.HOME -> "Axilane"
                             Page.SETTINGS -> "设置"
@@ -266,7 +266,7 @@ class MainActivity : ComponentActivity() {
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                             .padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
                         when (visiblePage) {
                             Page.HOME -> {
@@ -324,7 +324,7 @@ class MainActivity : ComponentActivity() {
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                                         ) {
-                                            Image(painterResource(R.drawable.carwithin_ios_icon), null,
+                                            Image(painterResource(R.drawable.axilane_mark), "Axilane",
                                                 Modifier.size(60.dp).clip(RoundedCornerShape(16.dp)))
                                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                 Text("Axilane", style = MaterialTheme.typography.titleLarge,
@@ -335,7 +335,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f))
-                                        Text("在安卓手机上运行本机 CarLife，并把画面投送到兼容仪表。",
+                                        Text("连接本机 CarLife，将导航画面投送至兼容仪表。",
                                             style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
@@ -458,13 +458,13 @@ class MainActivity : ComponentActivity() {
                 }
                 Box(
                     Modifier.fillMaxWidth().aspectRatio(state.width.toFloat() / state.height)
-                        .clip(RoundedCornerShape(14.dp)).background(UiColor(0xFF151D20)),
+                        .clip(RoundedCornerShape(14.dp)).background(UiColor(0xFF0B0D12)),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (state.carLifeRunning && showLiveSurface) {
                         AndroidView(modifier = Modifier.fillMaxSize(), factory = { PreviewView(it, service) })
                     } else {
-                        Image(painterResource(R.drawable.carwithin_ios_icon), null,
+                        Image(painterResource(R.drawable.axilane_mark), null,
                             Modifier.size(62.dp).clip(RoundedCornerShape(14.dp)))
                     }
                 }
@@ -478,7 +478,7 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                 ) { Text(if (state.carLifeRunning) "停止 CarLife" else "启动本机 CarLife") }
             }
         }
@@ -543,7 +543,7 @@ class MainActivity : ComponentActivity() {
                 Setting(ImageVector.vectorResource(R.drawable.ic_test_grid), Orange, "动态测试图", enabled = state.connected) { service.startOutput(true) }
             }
         }
-        Text("让仪表进入投屏模式，再扫描并选择对应设备。", Modifier.padding(horizontal = 8.dp),
+        Text("请先开启仪表投屏模式，再扫描并选择设备。", Modifier.padding(horizontal = 8.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 
@@ -586,10 +586,10 @@ class MainActivity : ComponentActivity() {
 }
 
 
-private val Instrument = UiColor(0xFF00665F)
-private val Graphite = UiColor(0xFF445853)
-private val Orange = UiColor(0xFFAC5314)
-private val Red = UiColor(0xFFBE3854)
+private val Instrument = UiColor(0xFF2458C5)
+private val Graphite = UiColor(0xFF475569)
+private val Orange = UiColor(0xFF985019)
+private val Red = UiColor(0xFFB42335)
 
 @Composable
 private fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -617,9 +617,16 @@ private fun Setting(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val tileColor = if (enabled) accent else accent.copy(alpha = .48f)
+        val scheme = MaterialTheme.colorScheme
+        val iconColor = when (accent) {
+            Instrument -> scheme.primary
+            Graphite -> scheme.onSurfaceVariant
+            Red -> scheme.error
+            else -> scheme.tertiary
+        }
+        val tileColor = iconColor.copy(alpha = if (enabled) .12f else .06f)
         Box(Modifier.size(36.dp).background(tileColor, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = UiColor.White, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = iconColor.copy(alpha = if (enabled) 1f else .55f), modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyMedium,
