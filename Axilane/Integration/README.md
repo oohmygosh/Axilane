@@ -34,3 +34,9 @@ For changes to a brand-owned file, review its diff and update only the correspon
 The canonical shared brand data is `Axilane/Branding/design-tokens.json`. Run `python3 Axilane/Branding/generate_tokens.py` to regenerate native Swift/Kotlin bindings and Android vector artwork; use `--check` to detect drift. Review affected protection hashes explicitly before committing. Existing iOS image assets remain separate and must be regenerated/reviewed if the master mark changes.
 
 Android `ui/brand/PulseStartup.kt`, `PhoneDashboard.kt` and `PhoneSettings.kt` are product-owned. The Activity connects their callbacks to actual platform services. CarLife remains the Android source; iOS CarPlay receiver, BMS, browser streaming, expanded instrument protocols, media keys and PiP are not claimed to be implemented by this presentation change. Port those separately through tested native adapters; never expose a working-looking control without a working backend.
+
+## Architecture 2.0: mirror-only synchronization
+
+The active scheduled sync writes only Upstream/CarWithin and Upstream/revision.json. App, Sources, android and Axilane are product-owned trees. The old overlay engine is retained for historical/manual migration only and is not invoked by the scheduled workflow. Upstream feature adoption requires a reviewed product adaptation.
+
+CI verifies iOS and Android independently without allocating release versions. The manual platform release workflow allocates a version from platform tags, records a tag after a successful build even if publication is disabled, and optionally publishes a platform-specific release. The legacy iOS workflow delegates to it. Public iOS packages are identity-free. The previous personal encrypted and bundled publication modes are no longer available through this workflow; local private builds remain available. Android publication requires a stable signing keystore secret to avoid randomly changing signing identity between builds.
