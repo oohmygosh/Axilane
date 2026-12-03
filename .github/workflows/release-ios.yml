@@ -344,7 +344,7 @@ jobs:
           m=json.loads(Path(manifest).read_text())
           with zipfile.ZipFile(p) as z:
               pl=plistlib.loads(z.read("Payload/Axilane.app/Info.plist"))
-          assert pl["CFBundleShortVersionString"]==version and pl["CFBundleVersion"]==build
+          assert pl["CWReleaseVersion"]==version and pl["CFBundleVersion"]==build
           assert m["product"]=="Axilane" and m["platform"]=="ios"
           assert m["version"]==version and m["build"]==int(build)
           assert m["ipaName"]==p.name and m["releaseTag"]==tag
