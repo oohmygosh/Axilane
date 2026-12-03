@@ -469,7 +469,7 @@ class MainActivity : ComponentActivity() {
                     onClick = {
                         if (state.carLifeRunning) service.stopCarLife()
                         else {
-                            service.startCarLife(withInstrument = true, canReconnect = hasWifiPermission())
+                            service.startCarLife(withInstrument = false)
                             openCarPlus(this@MainActivity, service)
                         }
                     },
