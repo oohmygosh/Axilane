@@ -23,3 +23,6 @@ android/app/src/main/res/values/colors.xml
 android/app/src/main/res/values/themes.xml
 android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+android/app/src/main/java/com/example/carwithin/ui/brand/PulseStartup.kt
+android/app/src/main/java/com/example/carwithin/ui/brand/PhoneDashboard.kt
+android/app/src/main/java/com/example/carwithin/ui/brand/PhoneSettings.kt
