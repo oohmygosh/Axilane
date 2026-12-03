@@ -19,18 +19,20 @@ final class UpdateStub: URLProtocol {
 @main
 struct UpdateSmoke {
     static func main() async throws {
-        let base = "https://github.com/oooooohmygad/Axilane/releases/download/v1.0.1.13/"
-        let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases/latest"
+        let base = "https://github.com/oooooohmygad/Axilane/releases/download/ios-v1.0.1.13/"
+        let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=1"
         let checksum = String(repeating: "a", count: 64)
         var manifest: [String: Any] = ["schemaVersion": 1, "product": "Axilane", "platform": "ios",
-            "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "v1.0.1.13",
+            "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "ios-v1.0.1.13",
             "ipaName": "Axilane.ipa", "size": 100, "sha256": checksum, "notes": "Short summary"]
-        var release: [String: Any] = ["id": 1, "tag_name": "v1.0.1.13", "body": "Full release notes",
+        var release: [String: Any] = ["id": 1, "tag_name": "ios-v1.0.1.13", "body": "Full release notes",
             "draft": false, "prerelease": false, "assets": [
                 ["id": 2, "name": "Axilane.ipa", "size": 100, "browser_download_url": base + "Axilane.ipa"],
                 ["id": 3, "name": "ios-update.json", "size": 800, "browser_download_url": base + "ios-update.json"]]]
         func publish() throws {
-            UpdateStub.responses[api] = (200, try JSONSerialization.data(withJSONObject: release))
+            let android: [String: Any] = ["id": 9, "tag_name": "android-v9.0.0.1", "draft": false,
+                "prerelease": false, "assets": []]
+            UpdateStub.responses[api] = (200, try JSONSerialization.data(withJSONObject: [android, release]))
             UpdateStub.responses[base + "ios-update.json"] = (200, try JSONSerialization.data(withJSONObject: manifest))
         }
         try publish()
@@ -87,9 +89,9 @@ struct UpdateSmoke {
         release["assets"] = [["id": 2, "name": "Axilane.ipa", "size": 100, "browser_download_url": base + "Axilane.ipa"]]
         try publish()
         do { _ = try await service.latest(); fatalError("Missing manifest accepted") }
-        catch ReleaseError.missingMetadata {}
+        catch ReleaseError.missing {}
         let feedURL = "https://github.com/oooooohmygad/Axilane/releases.atom"
-        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/v1.0.1.13"/></entry></feed>"#
+        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/android-v9.0.0.1"/></entry><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/ios-v1.0.1.13"/></entry></feed>"#
         UpdateStub.responses[feedURL] = (200, Data(feed.utf8))
         manifest["size"] = 100
         for status in [403, 429] {
@@ -98,7 +100,7 @@ struct UpdateSmoke {
             let fallback = try await service.latest()
             assert(fallback.ipa?.browser_download_url.absoluteString == base + "Axilane.ipa" && fallback.ipa?.sha256 == checksum)
             let fallbackTag = try await service.latestTag()
-            assert(fallbackTag == "v1.0.1.13")
+            assert(fallbackTag == "ios-v1.0.1.13")
         }
         manifest["build"] = 14
         try publish()
