@@ -1,28 +1,43 @@
-<p align="center"><img src="Branding/Axilane/hero.svg" alt="Axilane Pulse product family" width="100%"></p>
+<p align="center"><img src="Branding/Axilane/hero.svg" alt="Axilane Pulse" width="100%"></p>
 
-# Axilane Pulse · 移动端
+<h1 align="center">Axilane Pulse</h1>
+<p align="center"><strong>手机 · 车机 · 一体互联</strong></p>
+<p align="center">CONNECTED MOBILITY PLATFORM</p>
+<p align="center"><a href="https://github.com/oooooohmygad/Axilane/releases/latest">版本下载</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="https://github.com/oooooohmygad/Axilane/actions">构建状态</a></p>
 
-**Axilane iOS / Axilane Android** · 手机、仪表与车机互联。
+## 让手机与出行设备自然连接
 
-连接手机与仪表，查看受支持 BMS 的电池数据，使用车把控制投屏。车型及功能支持范围以应用内选项为准。
+Axilane 是面向智能出行场景的开源互联项目，以移动端为入口，将手机、摩托车仪表与受支持的车载设备连接起来。通过设备发现、音视频投屏、车辆仪表适配与电池状态展示，让常用出行信息更便捷地呈现于适合的屏幕。
 
-[下载 iOS 版](https://github.com/oooooohmygad/Axilane/releases/latest) · [更新记录](CHANGELOG.md) · [品牌设计规范](Branding/Axilane/README.md)
+## 双平台移动体验 · Axilane iOS / Android
 
-## 产品家族
+![Axilane iOS 与 Android](Branding/Axilane/mobile.svg)
 
-![移动端产品概念](Branding/Axilane/mobile.svg)
+面向 iPhone、iPad 与 Android 设备，构建一致的品牌体验。各平台支持的连接方式、车型及功能以对应客户端实际版本为准。
 
-Axilane Connect 与 Axilane Auto 为品牌体系中的通信与车机产品定位；本仓库聚焦移动端，不代表独立车机产品已发布。
+## 智能互联 · Axilane Connect / Auto
 
-## 品牌视觉
+Axilane Connect 代表设备发现、连接与会话管理、音视频传输及控制的互联方向；Axilane Auto 则代表面向车机与仪表的产品体验愿景。
 
-![品牌标识与色彩](Branding/Axilane/identity.svg)
+### 核心功能
 
-## 启动动画设计
+| 功能 | 体验 |
+| --- | --- |
+| 手机与仪表互联 | 连接受支持的仪表及车载设备 |
+| 音视频投屏 | 将支持的内容呈现于兼容屏幕 |
+| BMS 电池信息 | 查看受支持电池管理系统的状态 |
+| 车把控制 | 在兼容设备上使用车把按键进行交互 |
+| 多车型适配 | 持续维护不同设备的连接及显示能力 |
 
-![启动动画概念](Branding/Axilane/startup.svg)
+## 品牌体验
 
-以上为品牌概念宣传图，并非实际运行截图。
+![Axilane 品牌视觉](Branding/Axilane/identity.svg)
+
+以深石墨、电光蓝、柔青与冰银为核心视觉语言，打造简洁、现代、统一的跨端品牌体验。
+
+![Axilane 启动动画设计](Branding/Axilane/startup.svg)
+
+> 宣传图为设计概念，非实机截图。Axilane Connect / Auto 为产品体系定位，不代表独立车机系统已发布。
 
 ## 安装与开发
 
