@@ -31,7 +31,7 @@ final class StartupAnimation {
         ])
         let name = UILabel()
         name.translatesAutoresizingMaskIntoConstraints = false
-        name.text = "Axilane iOS"
+        name.text = AxilaneBrand.name
         name.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: AxilaneBrand.captionSize, weight: .semibold))
         name.adjustsFontForContentSizeCategory = true
         name.textColor = ink
