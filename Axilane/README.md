@@ -1,0 +1,3 @@
+# Axilane independent modules
+
+Branding and iOS asset catalog, handlebar controls, video helpers and update service are separated from App. The Huangjin BMS decoder and its test reside in Axilane subdirectories within their existing SwiftPM targets. Shared receiver, BMS registry and vehicle protocol entry points remain in upstream-compatible paths and must be reviewed during upstream integration. GitHub Actions must remain in .github/workflows. Root LICENSE and third-party notices remain in place. Product visuals remain in Branding/Axilane to preserve published links. Do not resolve shared-source conflicts by blindly restoring either side. No claim of conflict-free merges.

@@ -27,7 +27,7 @@ def release_tag(info):
 def preserved(p,protected):
     return (p in protected or p in {INFO,MANIFEST,'README.md','CHANGELOG.md','LICENSE','THIRD_PARTY_NOTICES.txt',KEEP}
         or p.lower().endswith('.md')
-        or p.startswith(('.github/','.githooks/','Branding/','App/Assets.xcassets/AppIcon.appiconset/','App/Assets.xcassets/BrandMark.imageset/','App/Support/','docs/support/','CarWithin.xcodeproj/','Axilane.xcodeproj/','App/BundledIdentity/'))
+        or p.startswith(('.github/','.githooks/','Branding/','Axilane/Branding/Assets.xcassets/AppIcon.appiconset/','Axilane/Branding/Assets.xcassets/BrandMark.imageset/','App/Support/','docs/support/','CarWithin.xcodeproj/','Axilane.xcodeproj/','App/BundledIdentity/'))
         or p in {'App/SupportViews.swift','App/SupporterDirectory.swift','Tools/SupporterDirectorySmoke.swift','android/app/src/main/res/drawable/ic_support_coffee.xml'})
 def clean_brand(ref):
     p=paths(ref)
@@ -38,7 +38,7 @@ def clean_brand(ref):
     r=run('git','grep','-I','-i','-l','-E',pat,ref,'--','App','android','Sources',':!*.txt',':!*.md',check=False,capture_output=True)
     require(r.returncode==1,'Promotional/contact content detected or scan failed: '+r.stdout.decode(errors='replace')[:2000])
     require(KEEP in p,'Identity directory marker missing')
-    require(b'oooooohmygad/Axilane' in blob(ref,'App/AppReleaseService.swift'),'Wrong iOS update source')
+    require(b'oooooohmygad/Axilane' in blob(ref,'Axilane/Release/AppReleaseService.swift'),'Wrong iOS update source')
     require(b'oooooohmygad/Axilane' in blob(ref,'android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt'),'Wrong Android update source')
 def verify_preserved(base,candidate):
     protected=json.loads(blob(base,MANIFEST)); b,c=paths(base),paths(candidate)

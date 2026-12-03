@@ -1,8 +1,5 @@
 Branding
-App/Assets.xcassets/AppIcon.appiconset
-App/Assets.xcassets/BrandMark.imageset
-App/StartupAnimation.swift
-App/Assets.xcassets/LaunchBackground.colorset
+Axilane/Branding
 android/app/src/main/res/drawable/ic_launcher_foreground.xml
 android/app/src/main/res/drawable/ic_launcher_background.xml
 android/app/src/main/res/drawable-nodpi/carwithin_ios_icon.png
