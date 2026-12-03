@@ -3,7 +3,7 @@ import Darwin
 import Security
 
 struct ReceiverConfiguration {
-    var name = "Axilane"
+    var name = AxilaneBrand.name
     static let discoveryType = "_tds-carkit._tcp."
     var address: String
     var ssid: String
@@ -28,6 +28,7 @@ struct ReceiverConfiguration {
     var carLifeAddress: String?
     var zeehoAddress: String?
     var zeehoAutomaticAddress = false
+    var zeehoQianjiang = false
     var zeehoProfile: TailingDisplayProfile = .zeeho62
     var zeehoFrameRate: ZeehoFrameRate = .fps25
     var zeehoVideoMode: ZeehoVideoMode = .transcode
@@ -59,7 +60,7 @@ struct ReceiverConfiguration {
     var showTouches = false
     /// Square PNG (≤ 192 px) for the car button on the CarPlay home screen; nil hides it.
     var oemIconPNG: Data?
-    var oemIconLabel = "Axilane"
+    var oemIconLabel = AxilaneBrand.name
 
     /// Choices for "CarPlay 图标大小", as declared screen widths (OpenXPlay offers the same four).
     static let iconSizes: [(title: String, widthMM: Int)] = [(CWL("大"), 125), (CWL("默认"), 200), (CWL("较小"), 250), (CWL("最小"), 300)]
@@ -182,7 +183,7 @@ struct ReceiverConfiguration {
             }
         }
         if let profile = motorcycleProfile {
-            if profile.transport == .erya && (eryaVideoPort == 0 || eryaControlPort == 0 || eryaVideoPort == eryaControlPort) {
+            if profile.usesEryaPorts && (eryaVideoPort == 0 || eryaControlPort == 0 || eryaVideoPort == eryaControlPort) {
                 throw ConfigurationError(CWL("请输入 1–65535 范围内的不同画面和控制端口。"))
             }
             if let ip = motorcycleAddress, !ip.isEmpty {
