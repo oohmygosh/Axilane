@@ -8,8 +8,8 @@ final class StartupAnimation {
     func show(in scene: UIWindowScene, completion: @escaping () -> Void) {
         guard overlay == nil else { return }
         self.completion = completion
-        let background = UIColor(named: "LaunchBackground") ?? UIColor(red: 11/255, green: 13/255, blue: 18/255, alpha: 1)
-        let ink = UIColor(red: 255/255, green: 255/255, blue: 255/255, alpha: 1)
+        let background = UIColor(named: "LaunchBackground") ?? AxilaneBrand.graphite
+        let ink = AxilaneBrand.white
         let controller = UIViewController()
         let surface = controller.view!
         surface.backgroundColor = background
@@ -32,18 +32,18 @@ final class StartupAnimation {
         let name = UILabel()
         name.translatesAutoresizingMaskIntoConstraints = false
         name.text = "Axilane iOS"
-        name.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: 21, weight: .semibold))
+        name.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: AxilaneBrand.captionSize, weight: .semibold))
         name.adjustsFontForContentSizeCategory = true
         name.textColor = ink
         name.textAlignment = .center
         surface.addSubview(name)
         NSLayoutConstraint.activate([
-            symbol.widthAnchor.constraint(equalToConstant: 152),
+            symbol.widthAnchor.constraint(equalToConstant: AxilaneBrand.markSize),
             symbol.heightAnchor.constraint(equalTo: symbol.widthAnchor),
             symbol.centerXAnchor.constraint(equalTo: surface.centerXAnchor),
-            symbol.centerYAnchor.constraint(equalTo: surface.centerYAnchor, constant: -34),
+            symbol.centerYAnchor.constraint(equalTo: surface.centerYAnchor, constant: -AxilaneBrand.centerOffset),
             name.centerXAnchor.constraint(equalTo: symbol.centerXAnchor),
-            name.topAnchor.constraint(equalTo: symbol.bottomAnchor, constant: 16),
+            name.topAnchor.constraint(equalTo: symbol.bottomAnchor, constant: AxilaneBrand.captionGap),
             name.leadingAnchor.constraint(greaterThanOrEqualTo: surface.leadingAnchor, constant: 12),
             name.trailingAnchor.constraint(lessThanOrEqualTo: surface.trailingAnchor, constant: -12)
         ])
@@ -65,7 +65,7 @@ final class StartupAnimation {
         surface.layoutIfNeeded()
 
         if reduceMotion {
-            dismiss(window, after: 0.38, duration: 0.15)
+            dismiss(window, after: Double(AxilaneBrand.reducedHoldMs) / 1000, duration: Double(AxilaneBrand.reducedDismissMs) / 1000)
             return
         }
 
@@ -73,8 +73,8 @@ final class StartupAnimation {
         // Coordinates match Branding/Axilane.svg's 100 x 100 master exactly.
         // The solid reveal uses the Axilane BrandMark image asset.
         let traces: [(points: [CGPoint], color: UIColor)] = [
-            ([.init(x: 12,y: 69), .init(x: 39,y: 31), .init(x: 48,y: 31), .init(x: 77,y: 69), .init(x: 65,y: 69), .init(x: 43,y: 41), .init(x: 24,y: 69)], UIColor(red: 59/255, green: 123/255, blue: 1, alpha: 1)),
-            ([.init(x: 44,y: 69), .init(x: 76,y: 31), .init(x: 89,y: 31), .init(x: 57,y: 69)], UIColor(red: 95/255, green: 230/255, blue: 1, alpha: 1))
+            (AxilaneBrand.contours[0], AxilaneBrand.blue),
+            (AxilaneBrand.contours[1], AxilaneBrand.cyan)
         ]
         let scale = min(symbol.bounds.width, symbol.bounds.height) / 100
         func position(_ point: CGPoint) -> CGPoint {
@@ -104,31 +104,31 @@ final class StartupAnimation {
             let draw = CABasicAnimation(keyPath: "strokeEnd")
             draw.fromValue = 0.18
             draw.toValue = 1
-            draw.duration = 0.30
+            draw.duration = Double(AxilaneBrand.traceDrawMs) / 1000
             draw.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             draw.fillMode = .forwards
             let fade = CAKeyframeAnimation(keyPath: "opacity")
             fade.values = [0.35, 0.95, 0]
             fade.keyTimes = [0, 0.55, 1]
-            fade.duration = 0.46
+            fade.duration = Double(AxilaneBrand.traceFadeMs) / 1000
             fade.timingFunctions = [CAMediaTimingFunction(name: .easeOut),
                                     CAMediaTimingFunction(name: .easeIn)]
             let reveal = CAAnimationGroup()
             reveal.animations = [draw, fade]
-            reveal.duration = 0.46
+            reveal.duration = Double(AxilaneBrand.traceFadeMs) / 1000
             reveal.isRemovedOnCompletion = true
             contour.add(reveal, forKey: "launch.contour")
         }
 
-        UIView.animate(withDuration: 0.24, delay: 0.22,
+        UIView.animate(withDuration: Double(AxilaneBrand.revealMs) / 1000, delay: Double(AxilaneBrand.markDelayMs) / 1000,
                        options: [.curveEaseInOut, .allowUserInteraction]) {
             artwork.alpha = 1
         }
-        UIView.animate(withDuration: 0.24, delay: 0.38,
+        UIView.animate(withDuration: Double(AxilaneBrand.revealMs) / 1000, delay: Double(AxilaneBrand.captionDelayMs) / 1000,
                        options: [.curveEaseOut, .allowUserInteraction]) {
             name.alpha = 1
         }
-        dismiss(window, after: 0.88, duration: 0.22)
+        dismiss(window, after: Double(AxilaneBrand.holdMs) / 1000, duration: Double(AxilaneBrand.dismissMs) / 1000)
     }
 
     private func dismiss(_ window: UIWindow, after delay: TimeInterval, duration: TimeInterval) {
