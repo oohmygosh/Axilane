@@ -1,0 +1,1748 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "856a1a5b525b26794921da51444add167dba3bb7",
+  "changes": [
+    {
+      "path": ".githooks/pre-commit",
+      "base": null,
+      "custom": {
+        "sha": "d8a7a0fb06128e42681eef0f1d1865df4ee6b721",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": ".githooks/pre-push",
+      "base": null,
+      "custom": {
+        "sha": "31853322d76ca62f44ee4bb86939fcb388ac08a6",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": ".gitignore",
+      "base": {
+        "sha": "4e3a6fe498ce56220d7fc31a820ac0954ef40516",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f5c89edc43bd468fb07ab8c19dc64335b978b2e7",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ANTBMSClient.swift",
+      "base": {
+        "sha": "b790cff0ad06d5389aaae54566a834c45e15d730",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "4115042e9a35e66f537e98eeade166d3b546dd25",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ANTBMSController.swift",
+      "base": {
+        "sha": "32345487d4b16720ceea7b2b248fa8fc0e335fc8",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7b8c29fccf7b485dc35377d6c4da218e99d2f0f5",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/AppDelegate.swift",
+      "base": {
+        "sha": "e228e3121dcef0a5a35988d1063397fd8b4b83d7",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f93d2c3ad3512386a56879d1c7e34a8b612d5d7b",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/AppReleaseService.swift",
+      "base": {
+        "sha": "00c939a2318c15932b4e3fd6ecc4cfa9775cdb6b",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "App/AppReleaseViews.swift",
+      "base": {
+        "sha": "a691146682fa29899a716c76a959a0cf3cf7e3d3",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "App/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "base": {
+        "sha": "c0e151db1ee85b7cce95c110442ec73d50437814",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "App/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "base": {
+        "sha": "ce8e776e184e25d8474751910eba6bc130f4f047",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "App/Assets.xcassets/Contents.json",
+      "base": {
+        "sha": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "App/BMSCardPreviewView.swift",
+      "base": {
+        "sha": "15ebb5b31b35a442be9b214730105ef2a3c7c3d9",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1ab7dfd55926854306a3023f88c5de58f69f6389",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/BMSLiveSummaryView.swift",
+      "base": {
+        "sha": "5afabc70e40a1f4ca2e269ad7b658cd8c43b8f77",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "9d400387afeb3ba2e74ef8875622aa94f89827c0",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/BMSOverlay.swift",
+      "base": {
+        "sha": "e9dbdb40b0cf19cefda45f6bb9573bb23c241010",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "06afe37a6d859ca74acf9edf80255166939e9d3b",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/BackgroundKeepAlive.swift",
+      "base": {
+        "sha": "90153aa14ff3f7a8cbb4c9c9d16daa7343904e10",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "b0f58c3a1c697c2f9aff15b469b85c06a5c0b8b0",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/BrowserReceiverPage.swift",
+      "base": {
+        "sha": "23c84e36a1222b7f977e6840a2484e2aa15725b3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "c43608a0dc143d263ae4be801cae0c3ffecac5f7",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/BundledIdentity/.gitkeep",
+      "base": null,
+      "custom": {
+        "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarLifeOutput.swift",
+      "base": {
+        "sha": "097a56dcd9a3e283dd0a424a281b288bac4229da",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "79d4f8bbe84aa0a3fe036cc7528ca01ea814b9d1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarLinkRelay.swift",
+      "base": {
+        "sha": "f45039b883da39d742b821766495b4ec06b92795",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "98e183f8d3f70616d51f00848e9d8942413fab83",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarPlayAudio.swift",
+      "base": {
+        "sha": "48bf62dabdc482fd91823c50eaaa2de5f2f6d47e",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7e075cce936f18fb18cd08306b604e4f2f580341",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarPlayControls.swift",
+      "base": {
+        "sha": "e069eff11e2f48a39fcf323bbe4e9a5d20f9a0b9",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "25bd308753b2b57c7dfdb16c3e2f117d9c0813c9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarPlayInfo.swift",
+      "base": {
+        "sha": "132c54dbe668fcdcf5cc4f3870238b2085ad3ab4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7e8c86d526d28d0d44d0679fcd8efbf8b0a5e9e1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CarPlayPictureInPicture.swift",
+      "base": {
+        "sha": "c3b1443ff9babb8dccdeb184f802d1511cc0ea77",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1ad46b2502c4679b16de99efd70d40f97e9e05ee",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/CfmotoOutput.swift",
+      "base": {
+        "sha": "c8fcf8072809f4ff95a987855d11f69ba670917c",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ca58449d3877b84ece0ef3456ffa5ba1815405a9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/FragmentedMP4.swift",
+      "base": {
+        "sha": "5274b2b695ddc0e15fbe48f8553c00c9c11db26c",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f81a546aa0778602d1c3fde8ef4432a9bb5b9400",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/H264Surface.swift",
+      "base": {
+        "sha": "537021dc45b930713cf52eaf5b23c5951328878f",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "03fe42a8bd1a415fa8532815529fb97776b273ea",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Info.plist",
+      "base": {
+        "sha": "b4de34d0aef573a90fc0e96cff0f4e679149c535",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "974bebd1601c9c091dbabb94748863991f185c31",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/InstrumentVideoCanvas.swift",
+      "base": {
+        "sha": "aaaf16e24bd2cb6d8fba5bd3bd0b965fb630ff01",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "4cb866a01e4e530d49ac2f39f917718966a37f62",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/LocalDiagnosticLog.swift",
+      "base": {
+        "sha": "f514ccfe4d166323bfc6ec717933f71c7e567c3d",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "c703556a5db9df2437ba9d9079281b9179cdd9ac",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/LocalTLSIdentity.swift",
+      "base": {
+        "sha": "4acbfebebd5c18d13ef6af5084ff13cdd42f09c4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "72e6562790665bc9d0b38638f3eb8d03e76d32d1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Localization/Localizable.xcstrings",
+      "base": {
+        "sha": "c8335bc5125b21789794230d0f9f1afa5c3acc31",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6b8db86c5496820db272c837f4ac459264d806cc",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Localization/Receiver.en.html",
+      "base": {
+        "sha": "2e245f4313b1816f63f6770f2535567b0b215b72",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "bdbfe303a8eaf09cb7922d1e04a18cc9d3d3a953",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Localization/en.lproj/InfoPlist.strings",
+      "base": {
+        "sha": "e0842e1f322d8ba07a3bebf753c538018caa30dc",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a7fa9b1d806303558dd77562453cba633e3955d6",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Localization/zh-Hans.lproj/InfoPlist.strings",
+      "base": {
+        "sha": "930d213bdd68dea68f1ed19334b1db3e8d6e3710",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a7fa9b1d806303558dd77562453cba633e3955d6",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/MotorcycleOutput.swift",
+      "base": {
+        "sha": "78b9384c644d4dfd82e241472c290fe23fcde7bc",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "830a09949eb816c0d3d46cce721c3ce5faf98990",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/MotorcycleProfile.swift",
+      "base": {
+        "sha": "8629be44fe67b5498f38798257affac30ce8ce86",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a66a69f3a1891b09e9f765026c525794d7075ef3",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/NativeReceiver.swift",
+      "base": {
+        "sha": "84bdea4f28b21e26b4a6fe9649cd8ef529e4c1a5",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "81f0138e6d5d8fd0252b32e5fb10b41cff20831f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/NinebotOutput.swift",
+      "base": {
+        "sha": "619b2b81c9fb2c03e80f203932e4851fada21a7a",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "d81440022a90845cda5d2a101df5c8778bc1d035",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/NinebotVehicleConnection.swift",
+      "base": {
+        "sha": "9d3b3537a8bdd160d4b1ebc7a886f9975de3ff81",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "76d9627fd34690788d62fe25271bf1f2e5804e72",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/NinebotVehiclePairingView.swift",
+      "base": {
+        "sha": "0898d835e10937dcb77868d7533874ae4e83de39",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1080d9ee5439f7211aaae37102c042c5f45e25a1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/PxcConnection.swift",
+      "base": {
+        "sha": "3029940d897912f9114f136c275ae3ac9268bcb0",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1dfb9d485e54db17ba86170508fef0f355ac6fea",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ReceiverConfiguration.swift",
+      "base": {
+        "sha": "b1934c0c8e3b1751ff16362b7ad189c323434500",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ed6ad4a189c37d22f68348cea56630bc8dd04954",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ReceiverViewController.swift",
+      "base": {
+        "sha": "e20cdee6dfea40f0d8c982310ad260978b9b32bd",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "321eb88d196db5b08e8453a83dcc8e56e729e954",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/SettingsUI.swift",
+      "base": {
+        "sha": "aefd22472bfd508d38445493b4c4a28c7adb6daa",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1860dee7519ba8722f65dc87c38575334cd17de2",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ShouquConnection.swift",
+      "base": {
+        "sha": "d8b73af4364caeea282de8818442458a52e90925",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f98d3260fc19e5138522713c57216fc32020023b",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/Support/supporters.json",
+      "base": {
+        "sha": "c0b03c2e83e1e5d5c37550f5e528f81121fcda6b",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6bee12325e4b088d6d4102e542ed7ecd294c145e",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/SupportViews.swift",
+      "base": {
+        "sha": "626d00f9f948e3104b2bb71d5ce942e0d39481f3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "02d748e1030dcce9c7b59cdbd8063e2b3bdecf09",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/TailingConnection.swift",
+      "base": {
+        "sha": "2039fa72369f11e4d593a8c21ac472e0b1e36c0f",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a7b2b9b88eb36373b6fc03a62f3eba20b5f99de1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/TailingDisplayProfile.swift",
+      "base": {
+        "sha": "4e09fd299cc2f276d8f2f99783d6138fd3a273b9",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7d4d33b23a11367f3a237578abea642e9ab4ddf4",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/TailingH264Decoder.swift",
+      "base": {
+        "sha": "d13cd80dd5b6c8108d3938eedd1922dbf148e1bd",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "57439c8188837498b4591ea11c07276c16be0139",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/TailingOutput.swift",
+      "base": {
+        "sha": "d7551a9bae15ea1babd8f69af6035ab072fa9cd2",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "11735caff7625b11dde7d976732092b7a866cb8a",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ThinkerRideBLE.swift",
+      "base": {
+        "sha": "ba1404cdb26aa4666f9e6313cb81c035b1bd887f",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "4cb1ccadc77bf01f6bf95a8c4f0e274aaf3d4b0f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/VideoOutputServer.swift",
+      "base": {
+        "sha": "9696db79a7701645654039a3c82b317c435e22cf",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "051a4b7ccf1913557852e1cff5abb4c1b1deda2f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ZeehoOutput.swift",
+      "base": {
+        "sha": "0833031344c54a7acc6e83d40babf38856ee575b",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "815ce5dfa64c9eafa19fde51f78e27e75d526aab",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "App/ZxMotoOutput.swift",
+      "base": {
+        "sha": "4b998482acab398e75c9127b91846079870a0d3d",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a559abec31ae331717400ddf27511f4909544d94",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane.xcodeproj/project.pbxproj",
+      "base": null,
+      "custom": {
+        "sha": "2e972eba2328b6ddc10c20c24344f695e15119b5",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "base": null,
+      "custom": {
+        "sha": "18d981003d68d0546c4804ac2ff47dd97c6e7921",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane.xcodeproj/xcshareddata/xcschemes/Axilane.xcscheme",
+      "base": null,
+      "custom": {
+        "sha": "5d5118cc6fdb5eafdf7f44dc9aa019cceefa38e7",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "base": null,
+      "custom": {
+        "sha": "3ca2e38f79fc379b42d521c77d876e8a96370cd9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "base": null,
+      "custom": {
+        "sha": "7140563583a209df2e1515c4177e85428b7417f2",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/BrandMark.imageset/BrandMark.png",
+      "base": null,
+      "custom": {
+        "sha": "3ca2e38f79fc379b42d521c77d876e8a96370cd9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/BrandMark.imageset/Contents.json",
+      "base": null,
+      "custom": {
+        "sha": "1272623e6577c72450ea87fbc5b3745ce2571e58",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/Contents.json",
+      "base": null,
+      "custom": {
+        "sha": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/Assets.xcassets/LaunchBackground.colorset/Contents.json",
+      "base": null,
+      "custom": {
+        "sha": "a59007c098af37d0fee26268ba6d8a96d2bf0c22",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Branding/StartupAnimation.swift",
+      "base": null,
+      "custom": {
+        "sha": "f36fea096c5fe5f66e76693025d9cb3d16f1a98b",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Features/Handlebar/HandlebarControl.swift",
+      "base": null,
+      "custom": {
+        "sha": "3f798c72e8a981df610889c9c3b6d3bb135e63dd",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Features/Handlebar/HandlebarKeyCoordinator.swift",
+      "base": null,
+      "custom": {
+        "sha": "532eb2927c0ba3c20eecc95fc33b63c31c4725a6",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Features/Handlebar/HandlebarRemote.swift",
+      "base": null,
+      "custom": {
+        "sha": "bd8e8684b288a37bfdce76a1c978fb59d67852c2",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Features/Video/InstrumentDecodePolicy.swift",
+      "base": null,
+      "custom": {
+        "sha": "7d854b01e1dc719131be6a8cdef912f44f7c0906",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Features/Video/InstrumentPixelBufferPool.swift",
+      "base": null,
+      "custom": {
+        "sha": "c5a6583c7ea7fd0237fb64a0132719c5be4fcaa4",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/README.md",
+      "base": null,
+      "custom": {
+        "sha": "e6203199918efccc118db5f9e123d84db2f56e86",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Release/AppReleaseService.swift",
+      "base": null,
+      "custom": {
+        "sha": "07bc51db2f084fe2937464cb348345bf5a03d759",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Axilane/Release/AppReleaseViews.swift",
+      "base": null,
+      "custom": {
+        "sha": "9c4d3ef615426ff2da9a128073e2ac3e39bae9cb",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane.png",
+      "base": null,
+      "custom": {
+        "sha": "3ca2e38f79fc379b42d521c77d876e8a96370cd9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane.svg",
+      "base": null,
+      "custom": {
+        "sha": "3887167c8947e7bc79fa7793b443d02460a7e952",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/README.md",
+      "base": null,
+      "custom": {
+        "sha": "746054dfd45ce57f340191d348639dd6ce389877",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/axilane-auto-connect-showcase.png",
+      "base": null,
+      "custom": {
+        "sha": "d352d708904bd52701f3ac5d60e52a018b67817d",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/axilane-dual-phone-showcase.png",
+      "base": null,
+      "custom": {
+        "sha": "1cba6bb0a80543b3181ee0d1df831d4b5a1453f1",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/axilane-dual-ui-showcase.png",
+      "base": null,
+      "custom": {
+        "sha": "40d6e414aee28bdc253f3a42c88d8cb27748e53d",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/hero.svg",
+      "base": null,
+      "custom": {
+        "sha": "381afac9adfb77ff0fb615b43516d0baf01df7e9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/identity.svg",
+      "base": null,
+      "custom": {
+        "sha": "15dc811e7a54daa94cc5c038cfcd617e192b3793",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/mark.svg",
+      "base": null,
+      "custom": {
+        "sha": "c308192e636d38a4b10ba2a2ee4fef147974efcd",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/mobile.svg",
+      "base": null,
+      "custom": {
+        "sha": "c2c544f0b492475615106bd09de39c8dcbd6826c",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Branding/Axilane/startup.svg",
+      "base": null,
+      "custom": {
+        "sha": "b3fa5c8027ae4c24d27ea86f8c9d2f2b69fc5ac5",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "CHANGELOG.md",
+      "base": null,
+      "custom": {
+        "sha": "429341ec6d8e227feb65391dcc9af8a4c03c1687",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "DESIGN.md",
+      "base": null,
+      "custom": {
+        "sha": "1065c0430ab9ab7309d0119c1035cbecd5db4dab",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "HTTPS-SETUP.md",
+      "base": {
+        "sha": "3b1d9678bc2dd81da119dcba806a686f82b002c0",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "abb29fe9995742ebf743c1c15ba77c4746d7d0d9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "MIGRATION-REVIEW.md",
+      "base": null,
+      "custom": {
+        "sha": "1328e09c23a15641fca415a75a386958250c7c99",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "NATIVE-TEST-README.md",
+      "base": null,
+      "custom": {
+        "sha": "429b829560da43cc72f6b3854b8f7d6a4c822283",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "README.en.md",
+      "base": {
+        "sha": "a6027e8aff4ea2023cbb45bb08132f52a1c57cb8",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "98648fc97c52f8b0737c529508c06925bc3ad548",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "README.md",
+      "base": {
+        "sha": "ef50b091579e0693e5d1dd1fcc76ab9a325179b3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "915498034b26ffd98c7bff0db55ad1789b09499c",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "README.upstream.md",
+      "base": null,
+      "custom": {
+        "sha": "15dcff7ee43f1b26a2ec8e904d67e2eb06be6761",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "README.zh-CN.md",
+      "base": {
+        "sha": "ef50b091579e0693e5d1dd1fcc76ab9a325179b3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "15dcff7ee43f1b26a2ec8e904d67e2eb06be6761",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "SOURCE-BUILD.md",
+      "base": {
+        "sha": "d855696da69d32822b79503dca5de78c96ab60d4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "d5d69bf201373918e3a21bd0044dd0123347aea4",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Sources/TDSCarKitCore/Axilane/BMS/BMSHuangjin.swift",
+      "base": null,
+      "custom": {
+        "sha": "d175b8481a1b3644c5c15693aa15b4fb251a04a4",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Sources/TDSCarKitCore/BMSFamily.swift",
+      "base": {
+        "sha": "fe9d9f07987af0160814b988acd3d67005d39faa",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ae5733d169c399bed394033c721cb9d242e05932",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Sources/TDSCarKitCore/BMSFieldCapabilities.swift",
+      "base": {
+        "sha": "bcb88253a75594d277c0cb83732f247b42184b12",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "97be179535a9017911de29f19f2a147671671c0d",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Sources/TDSCarKitCore/BMSReadOnlyProtocol.swift",
+      "base": {
+        "sha": "cccf2e1f4310c09df7a99d262baa029f24592dfb",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "66db370294181a4143f81be48139993f2bba9086",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Sources/TDSCarKitCore/Localization.swift",
+      "base": {
+        "sha": "536cbb9d7db47c8194ca76cbb9195564220e6931",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "33a796a1823c9714cbd916b04043d885b0918544",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "TDSCarKit.xcodeproj/project.pbxproj",
+      "base": {
+        "sha": "e8b9ce553f79dfce5473eff8a44288c19676824d",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "TDSCarKit.xcodeproj/xcshareddata/xcschemes/TDSCarKit.xcscheme",
+      "base": {
+        "sha": "2181dd76810edaf069b4d040f7bba09946166c90",
+        "mode": "100644"
+      },
+      "custom": null
+    },
+    {
+      "path": "Tests/TDSCarKitCoreTests/Axilane/BMS/HuangjinTests.swift",
+      "base": null,
+      "custom": {
+        "sha": "c39b2127f2b64d678903e027cac56d980117a27a",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tests/TDSCarKitCoreTests/BMSDLTests.swift",
+      "base": {
+        "sha": "8a6ca0b1f95228c1e5570fd1f6d753f9db493291",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "cae9460f95b0bd7c2dc74a4dd05c652474f3398d",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tests/TDSCarKitCoreTests/MultibrandBMSTests.swift",
+      "base": {
+        "sha": "426e5c5256155514a2551d856e01e1ded8460890",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "784ad6df73967390b7ffb10cc5877b0751788be2",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/ConcurrencyAndHandlebarSmoke.swift",
+      "base": null,
+      "custom": {
+        "sha": "5fb562561e051720764100af8fdd166917b88739",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/LocalizationSmoke.swift",
+      "base": {
+        "sha": "1384ccf552f5e300a1e122649d5770c5a7ca455a",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ff73081c7beb7c4bd8b920e8ce48c7520e515334",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/TailingMediaSmoke.swift",
+      "base": {
+        "sha": "95b9eab5a8f4bdf3405636852c8f06be23f2bf81",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "c15e4dd622f20b0437b5794083b83eb4fd8900ec",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/TailingProtocolSmoke.swift",
+      "base": {
+        "sha": "60fa2d5e5f22085d97f60eb7052be83695216c68",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "3acbadf06c6e15cd9754b25fa91c5d257463a643",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/UpdateSmoke.swift",
+      "base": {
+        "sha": "ca6b1d55093304759654180da0b17e7ccd21777c",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "9931df32e23655e684d15200b61c030d680cfea6",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/auto_sync_release.py",
+      "base": null,
+      "custom": {
+        "sha": "f497c3b8d465ffcc9a6de743701b4823f1bbc2ba",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/axilane-brand-paths.txt",
+      "base": null,
+      "custom": {
+        "sha": "2358d962c39b30e2730aaf178de37048c425f47c",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/build_mac.sh",
+      "base": {
+        "sha": "231c41dc99a3a5e8f516f54cb0e82f7cbfc474ab",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "9e76967c743f17f62cb15c0bc93fd58df918c723",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/check_release.py",
+      "base": null,
+      "custom": {
+        "sha": "0ea31a782012ce393d95e3786b63ac9421c5d613",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/generate_project.py",
+      "base": {
+        "sha": "600803395a72b9a53b73e197f7c4654e0e171cf1",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "a836f170321ab27d9316f2b14ecc3a8848524720",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/make_ios_update.py",
+      "base": {
+        "sha": "dcbebe5bc7859d8bd56c005c856c8f9145dd4604",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "501206554013501bec949ee60337f30f63ef850d",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/make_release_notes.py",
+      "base": null,
+      "custom": {
+        "sha": "da9dde6c29a065f6433b2dff61dfa61af022f4e2",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/prepare_english_receiver.py",
+      "base": {
+        "sha": "708386ccc77de780d9ab633f3a1e62b75f108678",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "90c2f8e1b6ca827551f8c89ecefd5f6c103f9707",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/run_carlink_relay.py",
+      "base": {
+        "sha": "cac35f223d7bd67039483a872c90439531b02e31",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "df0fd55f6892349aec0bd367b5b901275c983195",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/test.sh",
+      "base": {
+        "sha": "ed1354c477ba042afb4378c7bc14a28d8c8846d6",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ed1354c477ba042afb4378c7bc14a28d8c8846d6",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_airplay_hls.sh",
+      "base": {
+        "sha": "d247086d8c977c643066b740fb8a817f2509cde7",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6ac1f90658a81a130ae90cd9fc4fb83704d54744",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_audio.sh",
+      "base": {
+        "sha": "ba2d50376459a0f63a1b9222fb3fed194d4095aa",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ba2d50376459a0f63a1b9222fb3fed194d4095aa",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_bms.sh",
+      "base": {
+        "sha": "c8e01035980eb5ff7ecc70cf09f4b363ac356f06",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "63a41ab5a1283a73d1acdbf61ff83839bbfbb35b",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_bms_display.sh",
+      "base": {
+        "sha": "e90f4ffe660d5c16e6983ca9d30ae6c15711b3f1",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "c56608f7ce44fd6f4f5fd3a79aefbb5f1d05d22d",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_browser_stream.py",
+      "base": {
+        "sha": "19923abdd231bbb26bf0a3c2b6c0b15008e973cb",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "de93bb1627fbbc7c0024a00a5b96591018d08247",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/test_carlife_discovery.sh",
+      "base": {
+        "sha": "b9860b5e2418b11123f6cd3a2d9f82b883014fa3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "e2b396018675ced35063f659f34ae8f27524d2fb",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_concurrency_handlebar.sh",
+      "base": null,
+      "custom": {
+        "sha": "1008475ab0bfa0952b59c3c538a6bb91747f8662",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_listener.sh",
+      "base": {
+        "sha": "c23bfec62bb5b90e6b5a8b73bd37d18cfcc8f640",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "c23bfec62bb5b90e6b5a8b73bd37d18cfcc8f640",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_motorcycle.sh",
+      "base": {
+        "sha": "2cc57ff716aba534b6e9064c233ba8fedfc6c3c4",
+        "mode": "100755"
+      },
+      "custom": {
+        "sha": "f001b965125c21c5bc86ae4e3d0dfa6ab5177ace",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_ninebot43.sh",
+      "base": {
+        "sha": "e35f21bbc67c2fa6885e5f842a51c2febb96ac5b",
+        "mode": "100755"
+      },
+      "custom": {
+        "sha": "4a7f3b6eb25217e8efe42d7139993fe69dca440b",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_ninebot_canvas.sh",
+      "base": {
+        "sha": "f14c4ddcf2dd18ab1833be62b9598ce5c44b95da",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "ad827a85ba6d9f7dbd0495f2ecb313fc01064c13",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_shouqu.sh",
+      "base": {
+        "sha": "436c79a8b954a8f8ad7393da393da109181c7e97",
+        "mode": "100755"
+      },
+      "custom": {
+        "sha": "37c345475ee213f51bd1b60a7561033f5e5555aa",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_tailing.sh",
+      "base": {
+        "sha": "c3e8b3a8b16b52690646c41abc0985099cf4648e",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "03160c6243946b7d9128d87ca48629674bb27bc1",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_tailing_discovery.sh",
+      "base": {
+        "sha": "751bea297737587a7ea59f3dccfde1fe277b2a2e",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "751bea297737587a7ea59f3dccfde1fe277b2a2e",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_wifi_credentials.sh",
+      "base": {
+        "sha": "8a0db339fec6f898e1642a555934d7613f91a77f",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "3d845cd1cc16d96dc47d71ce11f98d41022ede4c",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_zeeho62_handshake.sh",
+      "base": {
+        "sha": "10ea50fd2a8ea94b53e46d05b92ed5fff87b38d5",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "289adeccc0fd8f3bbd58ce0b90a737912d8d4b51",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_zeeho_bms.sh",
+      "base": {
+        "sha": "750943ab4f70381cd8596d851019ec3a78fce55b",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6c416ac634c9c92b9673c4720264d982911b8c78",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_zeeho_control.sh",
+      "base": {
+        "sha": "aa40c2db669418caf85707c1b55870b21eab07f3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "aa40c2db669418caf85707c1b55870b21eab07f3",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/test_zeeho_seplus.sh",
+      "base": {
+        "sha": "9584b7cd1190329c6d3873ae7aecef5fa18c9843",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "9584b7cd1190329c6d3873ae7aecef5fa18c9843",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "Tools/verify_axilane.py",
+      "base": null,
+      "custom": {
+        "sha": "e9aa1d41b9ca2c15b24d672a9b4f8065045065b5",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "Tools/verify_public.py",
+      "base": null,
+      "custom": {
+        "sha": "3cb9a5c3c7008161d3f1cd0070f10e808d1f6175",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "UPDATE-PROTOCOL.md",
+      "base": {
+        "sha": "4334b756961ab299176f073bbfd32d4e50d992ef",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "768af48a289c03605ef070f9eb96f23707ecad83",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "UPDATE-PROTOCOL.upstream.md",
+      "base": null,
+      "custom": {
+        "sha": "4334b756961ab299176f073bbfd32d4e50d992ef",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/README.en.md",
+      "base": {
+        "sha": "89660a80c78e71579de69cd7c47e4d9e31795fb8",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f8b9b3424d1da965bcca62381c7721f03cf728b6",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/README.md",
+      "base": {
+        "sha": "f951adf71b3916be64607c830b7ee72f9165cb3b",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "1de14e7ab927b6dd59490358b6e9d152dffb9ddb",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/THIRD_PARTY_NOTICES.md",
+      "base": {
+        "sha": "72977b6ce081470e54294c7d06a3514a0be4dbf4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7cf2e284a127685a2d84c3a289714e1e43535f82",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "base": {
+        "sha": "2027f29e18b934b1d5dbb98e0aec6575ccdf39ea",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "9767d30cc3f0b7d682e1470ecf7c394b603daecc",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/java/com/example/carwithin/MainActivity.kt",
+      "base": {
+        "sha": "dd1dd14552d9981e5f9c507fa1c942b5ee8104b0",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "79f967cd24b3aebe05b4c748a05fdd4624ed9142",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/java/com/example/carwithin/ProjectionService.kt",
+      "base": {
+        "sha": "df91b7be3b3ab33bfde21af7482dafb405b57f58",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "eefe76b23f31f6bfca37a95d3589fbd4caeb2794",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/java/com/example/carwithin/TestPattern.java",
+      "base": {
+        "sha": "c926ed49d1d3edfa6e87d3f5134df612c6621a96",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "4b5f3a58bfcd3eaf2f653382e9337c8a4ee67f20",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/java/com/example/carwithin/ui/theme/Theme.kt",
+      "base": {
+        "sha": "bc2cfb62335b7691d2054c0beba41291ef7dc001",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "f1a3758cf35552fa5e523faee6024d3be3e90377",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/java/com/example/carwithin/ui/theme/Type.kt",
+      "base": {
+        "sha": "b352b8b889e52cad0426a0eba1c56b9ac9625f82",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "8266a5d8fdaedb07e12b7fb4b3f52ebd9dfcc1be",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/drawable-nodpi/carwithin_ios_icon.png",
+      "base": {
+        "sha": "c0e151db1ee85b7cce95c110442ec73d50437814",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "3ca2e38f79fc379b42d521c77d876e8a96370cd9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "base": {
+        "sha": "07d5da9cbf141911847041df5d7b87f0dd5ef9d4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "45b07d5112d679c4938310f34e5f1848c15138ce",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "base": {
+        "sha": "2b068d11462a4b96669193de13a711a3a36220a0",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "86c6c46f2fac719423e7042ad82c308c18c9f815",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "base": {
+        "sha": "3bfc6438f511924b1d1a95085413d89aab05ff9e",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6b78462d615bfe7003b31d0534dcad416b75ad25",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "base": {
+        "sha": "3bfc6438f511924b1d1a95085413d89aab05ff9e",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "6b78462d615bfe7003b31d0534dcad416b75ad25",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.webp",
+      "base": {
+        "sha": "c209e78ecd372343283f4157dcfd918ec5165bb3",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "2a17cae4a50c5d95277d622de9eaad33785feb0a",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+      "base": {
+        "sha": "b2dfe3d1ba5cf3ee31b3ecc1ced89044a1f3b7a9",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "697509506e194706c29c5006d273515b93f0ccc9",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.webp",
+      "base": {
+        "sha": "4f0f1d64e58ba64d180ce43ee13bf9a17835fbca",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "07e0d548d97d30bc89c5d7dec746e1961a3a5a84",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+      "base": {
+        "sha": "62b611da081676d42f6c3f78a2c91e7bcedddedb",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "7da8f7435b19dd4d1d4d8d992f65c701cbfdd932",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+      "base": {
+        "sha": "948a3070fe34c611c42c0d3ad3013a0dce358be0",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "2ef71a9494df7eea58f840a892bbddca72e0b0ee",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "base": {
+        "sha": "1b9a6956b3acdc11f40ce2bb3f6efbd845cc243f",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "70f12962bbafdd10fb025b6d311a9fb699948efe",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+      "base": {
+        "sha": "28d4b77f9f036a47549d47db79c16788749dca10",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "5224133bf754040eb19e92946ab055d1f2d7a2fe",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "base": {
+        "sha": "9287f5083623b375139afb391af71cc533a7dd37",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "dfa3f435eb973af67fc0a9a0277072e640c7cd6f",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "base": {
+        "sha": "aa7d6427e6fa1074b79ccd52ef67ac15c5637e85",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "4cf2761461cbf318595cd8333c03913c0e1045d3",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "base": {
+        "sha": "9126ae37cbc3587421d6889eadd1d91fbf1994d4",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "e5052eed956b4c65a6b21e4a3a2720db75c970c3",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/values/strings.xml",
+      "base": {
+        "sha": "128309489edb830c0e0fd258a936e8cea33ab55d",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "787220a7c65c7b8f82a06fe75f59a2f2837bbbee",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/app/src/main/res/values/themes.xml",
+      "base": {
+        "sha": "b08385492011b6f61b3ffb777635871ecd63a4b1",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "cd68f03f7890dc94867813a2be8f66d6deeb1263",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "android/settings.gradle.kts",
+      "base": {
+        "sha": "5a9dabd0c297ce4e602f905c5fc866315c2b9020",
+        "mode": "100644"
+      },
+      "custom": {
+        "sha": "2036d20ad61a3054c5c72b14d5e6c875a40357a4",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "build_ipa.sh",
+      "base": null,
+      "custom": {
+        "sha": "82a6b540e1067495b17b0642a18b2b5a6ef03929",
+        "mode": "100755"
+      }
+    },
+    {
+      "path": "docs/#U51ef#U8d8a#U4eea#U8868#U5b9e#U9a8c#U6d4b#U8bd5.md",
+      "base": null,
+      "custom": {
+        "sha": "cd2fa7d922aa4425f6738df2fb522d0cd25a9dcf",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "docs/#U6469#U6258#U8f66#U534f#U8bae#U9002#U914d#U8c03#U7814-20261126.md",
+      "base": null,
+      "custom": {
+        "sha": "6e04c9019162df0bbea2977b41ba0f5b07d5efbb",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "docs/#U8f66#U578b#U9002#U914d#U6574#U5408.md",
+      "base": null,
+      "custom": {
+        "sha": "fda2e4aa961b03dfa8065dbe9ab646732ba35125",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "docs/#U9996#U9a71#U4eea#U8868#U9002#U914d-20261127.md",
+      "base": null,
+      "custom": {
+        "sha": "2f62594d278c0ea93cf217bed74d6ec135e274dc",
+        "mode": "100644"
+      }
+    },
+    {
+      "path": "publish_local.sh",
+      "base": null,
+      "custom": {
+        "sha": "1ce3768ba77931b0d63557374820eef9a3aac25c",
+        "mode": "100755"
+      }
+    }
+  ]
+}

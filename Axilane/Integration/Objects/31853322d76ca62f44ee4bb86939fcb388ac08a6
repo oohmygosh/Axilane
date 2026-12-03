@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [[ "$local_sha" =~ ^0+$ ]] && continue
+    commit=$(git rev-parse "$local_sha^{commit}")
+    python3 Tools/verify_public.py --tree "$commit"
+    python3 Tools/verify_public.py --history "$commit"
+done

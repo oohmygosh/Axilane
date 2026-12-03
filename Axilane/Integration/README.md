@@ -1,0 +1,24 @@
+# Axilane overlay integration
+
+## Source of truth
+
+- `Upstream/CarWithin/`: complete, unmodified upstream tree. Never edit it for product changes.
+- `Axilane/Branding/`, `Axilane/Features/`, `Axilane/Release/`, and other Axilane-specific directories: independent product modules.
+- `Axilane/Integration/overlay.json` and `Objects/`: content-addressed before/after blobs of **every** tracked product delta relative to the last active upstream commit; includes additions, edits, deletions and executable modes.
+- `Axilane/Integration/Changes.patch`: generated review/export diff, not the authoritative replay source.
+- `customization-inventory.json`: original migration inventory; `backup/axilane-custom-20261203` preserves the original complete product.
+- Root App, Sources, Android and project files are the materialized compatibility build tree. Existing local workflows remain usable. Edit Axilane-specific modules directly; existing root customizations are captured on each sync. Shared implementation still needs further method-level extraction; the overlay preserves the complete changes in the meantime.
+
+## Automated integration
+
+The sync workflow mirrors upstream and captures every current custom delta on main before attempting a candidate. The mirror is always separate from the active product baseline. The candidate starts from the exact new upstream root and reapplies custom differences, with explicit ownership of brand resources, product documents, legacy project removal and independent product configuration. Disjoint line edits, disjoint token edits and disjoint structured values are combined automatically. A genuine overlapping edit, binary conflict or incompatible add/delete is reported instead of silently discarding a side. No normal Git merge or manual merge PR is required.
+
+The iOS candidate job runs with read-only repository permissions and no release credentials, regenerates Xcode references, checks protected sources, runs regression tests and builds an identity-free IPA. The Android job builds and tests the identical commit. A separate write-only promotion step checks ancestry, mirror identity, trusted workflow files, private-path guards and the current main head before a normal fast-forward push. No IPA is published by the sync workflow.
+
+## Safety and maintenance
+
+A new upstream API can still break a custom caller. No automatic system can promise both arbitrary future API compatibility and preservation of all behavior. The workflow leaves the active root unchanged if integration or tests fail; the complete updated upstream snapshot and custom overlay remain available. Check the integration report artifact. Resolve actual semantic overlaps by extracting an adapter or revising the independent customization, not by discarding upstream or Axilane logic.
+
+The original AGPL and third-party licenses are retained; new upstream notices are also retained in the full mirror. The original protected hashes are verified before capture; only successfully integrated shared files may receive updated hashes, followed by regression/build validation. No credentials are stored in the overlay or release artifacts. Local private identity directories must remain untracked.
+
+The Axilane independent release version and update URL stay unchanged on synchronization; the recorded upstream version advances only after a successful materialization. Publishing remains separate and requires the existing release flow.
