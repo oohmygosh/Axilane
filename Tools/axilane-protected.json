@@ -43,7 +43,7 @@
   "Tools/axilane-brand-paths.txt": "4b19926887ddc7ad266f91e04e33d10adf82a43b2f91941a614013c2e2c440e2",
   "Tools/check_release.py": "8e980ce7e1968424a1fc7e8d43712507b3ec375e5fd5f5abd77c0e357910b206",
   "Tools/generate_project.py": "f83bb04e32da5c987cfda92b618c786aae5e2c7b644fe52f2107a7015123b76f",
-  "Tools/make_ios_update.py": "ffab4d0e79edf222a8d885cc63cb196855d6b47844e4e513458d8015b979697d",
+  "Tools/make_ios_update.py": "6ca225b7feb55e90b1f888bedc1459d50ddd5267102dc26aec32f7be71d30cb9",
   "Tools/sync_upstream.sh": "1af0949843370b8c333b78056e2a739e666bc468ac7e438b516fff32834aab3b",
   "Tools/test_concurrency_handlebar.sh": "a48b8946aea148945f680926018327a63e8b08d5b949f8b89e4b93b8339c6b47",
   "Tools/verify_axilane.py": "c833be4032be8b8e813cf841810f0e54596ba98782c701e4eace3426bcfbf386",
@@ -62,5 +62,8 @@
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp": "58b127486280326bb7a8fc838dbac669b198945b412d98e823ec81923a1ab12d",
   "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp": "e9ade39c19cdf8280a8e791969e64de5bdcf6fd17b2277c4a08b0c2d4d88ac06",
   "build_ipa.sh": "f906ace47e58f663464c80417e2f434c1898dd4bf24a696ffe3c85e8b6a2f59e",
-  "publish_local.sh": "1e6b8d911178869a192a3aab611326cc426769f66d62d9124f8089951025455e"
+  "publish_local.sh": "1e6b8d911178869a192a3aab611326cc426769f66d62d9124f8089951025455e",
+  "Branding/Axilane/axilane-dual-phone-showcase.png": "ad201bf4a3032cbb7b1e82db41e4b7927adc75aee59cc8426cd01a737057a65a",
+  "Branding/Axilane/axilane-dual-ui-showcase.png": "045da339faa385f40088f71eb57ffed5006215e77c439f57fb42c4ba703ba685",
+  "Branding/Axilane/axilane-auto-connect-showcase.png": "1f324e0390c779382ec118e143957d624a8bb666028713ab630a31b670acc259"
 }
