@@ -79,7 +79,7 @@ internal fun PulseStartup(content: @Composable () -> Unit) {
                             drawPath(partial, colors[i].copy(alpha = trace.value), style = Stroke(width = 1.dp.toPx()))
                         }
                     }
-                    Text("Axilane Android", color = PulseWhite,
+                    Text("Axilane", color = PulseWhite,
                         fontSize = PulseDesign.captionSize.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.align(Alignment.BottomCenter)
                             .wrapContentWidth(unbounded = true)
