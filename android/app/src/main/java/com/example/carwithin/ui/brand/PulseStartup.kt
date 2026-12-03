@@ -9,12 +9,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +40,7 @@ internal fun PulseStartup(content: @Composable () -> Unit) {
     val mark = remember { Animatable(if (reduced) 1f else 0f) }
     val caption = remember { Animatable(if (reduced) 1f else 0f) }
     val trace = remember { Animatable(0f) }
+    val progress = remember { Animatable(.18f) }
     val surface = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
         if (reduced) {
@@ -47,7 +48,8 @@ internal fun PulseStartup(content: @Composable () -> Unit) {
             surface.animateTo(0f, tween(PulseDesign.reducedDismissMs))
         } else {
             coroutineScope {
-                launch { trace.snapTo(1f); trace.animateTo(0f, tween(PulseDesign.traceFadeMs)) }
+                launch { trace.snapTo(.95f); trace.animateTo(0f, tween(PulseDesign.traceFadeMs)) }
+                launch { progress.animateTo(1f, tween(PulseDesign.traceDrawMs)) }
                 launch { delay(PulseDesign.markDelayMs.toLong()); mark.animateTo(1f, tween(PulseDesign.revealMs)) }
                 launch { delay(PulseDesign.captionDelayMs.toLong()); caption.animateTo(1f, tween(PulseDesign.revealMs)) }
                 launch { delay(PulseDesign.holdMs.toLong()); surface.animateTo(0f, tween(PulseDesign.dismissMs)) }
@@ -71,7 +73,10 @@ internal fun PulseStartup(content: @Composable () -> Unit) {
                                 else path.lineTo(x * size.width / 100f, y * size.height / 100f)
                             }
                             path.close()
-                            drawPath(path, colors[i].copy(alpha = trace.value), style = Stroke(width = 1.dp.toPx()))
+                            val measure = PathMeasure().apply { setPath(path, false) }
+                            val partial = Path()
+                            measure.getSegment(0f, measure.length * progress.value, partial, true)
+                            drawPath(partial, colors[i].copy(alpha = trace.value), style = Stroke(width = 1.dp.toPx()))
                         }
                     }
                     Text("Axilane Android", color = PulseWhite,
