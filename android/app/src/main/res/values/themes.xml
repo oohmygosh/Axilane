@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Axilane" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Axilane" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F4F8</item>
+        <item name="android:colorAccent">#2458C5</item>
+    </style>
 </resources>
