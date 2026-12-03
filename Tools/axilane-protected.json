@@ -71,10 +71,12 @@
   "Tools/verify_public.py": "955ff2fb4e81e161542e50a411b59af15dff108b9faf82410198e46b60cf2cd9",
   "android/app/build.gradle.kts": "dab805e5fbcbb868cf939ffe543951c0c6dc54b1f29574e631ca80448cd6e4ca",
   "android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt": "017990b2c51b1c32ae367e409262a45c41700f419fe5a3309057d26fd967872a",
+  "android/app/src/main/java/com/example/carwithin/feature/output/Ae4iProfile.java": "2eef2a2484c27f42b4b4a2e095a92d5d725bc0fafe368d1c783347c2144363b0",
   "android/app/src/main/java/com/example/carwithin/ui/brand/AxilaneComponents.kt": "8f0161957cb484f7b58f12b2a151dc0d6e91196d113f883ad383115102f2b094",
-  "android/app/src/main/java/com/example/carwithin/ui/brand/PhoneDashboard.kt": "20a7c8c9ee2f013c1d6ddbaf40198124455c197a4dc499f2073f933a31718b06",
+  "android/app/src/main/java/com/example/carwithin/ui/brand/OutputPicker.kt": "db6cae50622c91350a10e203465d4c89c9b5b78da0d10cb90d9ce7d63c6d6a43",
+  "android/app/src/main/java/com/example/carwithin/ui/brand/PhoneDashboard.kt": "b5ed49c4b4dd0b7bdbb3b645766d4260faa587547e068dcc632eb1f8c7c3dcd7",
   "android/app/src/main/java/com/example/carwithin/ui/brand/PhoneSettings.kt": "724bd46b19dfce90d3fb6a48c56f40c8502a28c9679eb77202fa560950eaf694",
-  "android/app/src/main/java/com/example/carwithin/ui/brand/PulseStartup.kt": "6c1ac2fb86b67e44f9a1240f42cc0d3fc9a522e005bf0f64a8b9dd08f570c266",
+  "android/app/src/main/java/com/example/carwithin/ui/brand/PulseStartup.kt": "f78b98d5ba2edb501d0732e6073c5fafaff919c48ad053b37599c25e6a6ef312",
   "android/app/src/main/java/com/example/carwithin/ui/theme/Color.kt": "8de5fa81d8b2f48b5a6ce5b39fb954322d825ee95ff01667b406e22ed4235164",
   "android/app/src/main/java/com/example/carwithin/ui/theme/Theme.kt": "95529a36cf4634c500823d3fe915f7e89863f7ebc05970a87d53166a7169cf7a",
   "android/app/src/main/java/com/example/carwithin/ui/theme/Type.kt": "bfc58ef947eab31e9f694aa4485cc4c39f41df308e6829e8c177c1408e1572a7",
@@ -100,6 +102,6 @@
   "android/app/src/main/res/values/colors.xml": "e98b11b03bed905020c23125af6db893e1c35c373d7c048404680d9483eb905b",
   "android/app/src/main/res/values/strings.xml": "8cc0df1fe4c919160f15f130c2f90f0155510030642e5e6078f3f8c920d2f65e",
   "android/app/src/main/res/values/themes.xml": "64310886109af1b4dc0a38786c38f6550de8dd4a061072a0ca4c14a6be52c225",
-  "build_ipa.sh": "4ca554561efd3c4413f8c8e30cae896398ae53ad97d551c5a4fe7d28174875d8",
-  "publish_local.sh": "1e6b8d911178869a192a3aab611326cc426769f66d62d9124f8089951025455e"
+  "build_ipa.sh": "8d1ae0e3b430bca899b8c39ea88f123a5a6fecd7f965949c5d4ce75dfabea5b9",
+  "publish_local.sh": "08f627fe1243da8e90e9e72e8a719b896b70f7ba7dd5d454437e76b8a6fd2980"
 }
