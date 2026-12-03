@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.carwithin.ui.theme.AxilaneTheme
 import com.example.carwithin.ui.brand.PulseStartup
+import com.example.carwithin.ui.brand.PhoneDashboard
 import com.example.carwithin.ui.brand.Group
 import com.example.carwithin.ui.brand.Rule
 import com.example.carwithin.ui.brand.Setting
@@ -455,7 +456,9 @@ class MainActivity : ComponentActivity() {
     private fun Home(
         service: ProjectionService, state: ProjectionState, showOutput: () -> Unit, fullScreen: () -> Unit, showLiveSurface: Boolean,
     ) {
-        Group {
+        PhoneDashboard(state, showOutput, {
+            if (state.outputRunning) service.pauseOutput() else service.startOutput(false)
+        }) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
@@ -489,18 +492,6 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) { Text(if (state.carLifeRunning) "停止 CarLife" else "启动本机 CarLife") }
-            }
-        }
-        Group("输出") {
-            Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title) { showOutput() }
-            if (state.carLifeRunning || state.connected || state.outputRunning) {
-                Rule()
-                val status = when {
-                    state.outputRunning -> "仪表投屏中"
-                    state.carLifeRunning -> state.output
-                    else -> "仪表已连接"
-                }
-                Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Instrument, status) { showOutput() }
             }
         }
     }
