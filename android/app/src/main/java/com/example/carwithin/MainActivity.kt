@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.carwithin.ui.theme.AxilaneTheme
+import com.example.carwithin.ui.brand.PulseStartup
 import com.example.carwithin.ui.brand.Group
 import com.example.carwithin.ui.brand.Rule
 import com.example.carwithin.ui.brand.Setting
@@ -128,7 +129,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bound = bindService(Intent(this, ProjectionService::class.java), connection, Context.BIND_AUTO_CREATE)
-        setContent { AxilaneTheme { Interface() } }
+        setContent { AxilaneTheme { PulseStartup { Interface() } } }
     }
 
     override fun onResume() {
