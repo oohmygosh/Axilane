@@ -1,0 +1,13 @@
+Branding
+Axilane/Branding
+android/app/src/main/res/drawable/ic_launcher_foreground.xml
+android/app/src/main/res/drawable/ic_launcher_background.xml
+android/app/src/main/res/drawable-nodpi/carwithin_ios_icon.png
+android/app/src/main/res/mipmap-mdpi
+android/app/src/main/res/mipmap-hdpi
+android/app/src/main/res/mipmap-xhdpi
+android/app/src/main/res/mipmap-xxhdpi
+android/app/src/main/res/mipmap-xxxhdpi
+App/Localization/en.lproj/InfoPlist.strings
+App/Localization/zh-Hans.lproj/InfoPlist.strings
+android/app/src/main/res/values/strings.xml

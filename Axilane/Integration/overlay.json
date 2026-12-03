@@ -222,6 +222,17 @@
     {
       "base": {
         "mode": "100644",
+        "sha": "b694bbdbde5e0cdd5e35e0b8ad2e4b57707ab803"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "da366712d524273844457838be73829c49145d95"
+      },
+      "path": "App/CarPlayMediaSession.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
         "sha": "c3b1443ff9babb8dccdeb184f802d1511cc0ea77"
       },
       "custom": {
@@ -237,9 +248,31 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "ca58449d3877b84ece0ef3456ffa5ba1815405a9"
+        "sha": "adefb0e5b1ee0bcb7dbd84f924235b76704cc5ce"
       },
       "path": "App/CfmotoOutput.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "14d0234f19b05b2c517a85ad326a4b29326130ac"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "1eb088c8da5d7ad4b2770069b6542b606d8e1c43"
+      },
+      "path": "App/EryaConnection.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "51600bb8644a1dfe8603e2fef2da85274715b6eb"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "eb6630f7b4ba07bb9f8e6c618ab344d071f19c36"
+      },
+      "path": "App/EryaProtocol.swift"
     },
     {
       "base": {
@@ -270,7 +303,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "974bebd1601c9c091dbabb94748863991f185c31"
+        "sha": "f078731dc2032d97ee98ea7062f7a666b1b5a274"
       },
       "path": "App/Info.plist"
     },
@@ -284,6 +317,54 @@
         "sha": "4cb866a01e4e530d49ac2f39f917718966a37f62"
       },
       "path": "App/InstrumentVideoCanvas.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "9ea5fa92aca1832a0c5842215e5bcd49268c9368"
+      },
+      "path": "App/Kove24Connection.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "ce9c4ed066992c4ff057f9fccc21b960989693e2"
+      },
+      "path": "App/Kove24Output.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "908d41986d4976b9b11e4ee9350adcc1a62d329d"
+      },
+      "path": "App/Kove24Protocol.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "583166f9416f730e8b90e0c78ad84de372a839a2"
+      },
+      "path": "App/Kove450RRConnection.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "1f58ed278937061f074ccc5eaed4de24063e29cb"
+      },
+      "path": "App/Kove450RRProtocol.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "504f112a6104618976b07bf18b66bdd1ccff07f3"
+      },
+      "path": "App/KoveVideoSourceLease.swift"
     },
     {
       "base": {
@@ -336,7 +417,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "a7fa9b1d806303558dd77562453cba633e3955d6"
+        "sha": "ae559af2fc3ee3fb96272b11369dadffb4535a1d"
       },
       "path": "App/Localization/en.lproj/InfoPlist.strings"
     },
@@ -347,9 +428,20 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "a7fa9b1d806303558dd77562453cba633e3955d6"
+        "sha": "ae559af2fc3ee3fb96272b11369dadffb4535a1d"
       },
       "path": "App/Localization/zh-Hans.lproj/InfoPlist.strings"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "d84c71dc956922692a63b4949bdf9f7aa84dd1a1"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "c6b4dda3d4110b031e56247e92d5cdf717df24e3"
+      },
+      "path": "App/MediaSockets.swift"
     },
     {
       "base": {
@@ -358,7 +450,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "830a09949eb816c0d3d46cce721c3ce5faf98990"
+        "sha": "f353f953898181cf3502fb4c94d3a12c77dd9e1e"
       },
       "path": "App/MotorcycleOutput.swift"
     },
@@ -369,7 +461,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "a66a69f3a1891b09e9f765026c525794d7075ef3"
+        "sha": "9e03f7c32043fa2ba43889286d3e27fe8654cfc4"
       },
       "path": "App/MotorcycleProfile.swift"
     },
@@ -424,7 +516,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "1dfb9d485e54db17ba86170508fef0f355ac6fea"
+        "sha": "b2e88c7454807f1a5ad3054e11d981941c8b380c"
       },
       "path": "App/PxcConnection.swift"
     },
@@ -435,7 +527,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "ed6ad4a189c37d22f68348cea56630bc8dd04954"
+        "sha": "f7e1b64cb00e8240c75addd3962174f3f5111684"
       },
       "path": "App/ReceiverConfiguration.swift"
     },
@@ -446,7 +538,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "321eb88d196db5b08e8453a83dcc8e56e729e954"
+        "sha": "13148921d61ca94cf2339e0f4ce47a79ccccb106"
       },
       "path": "App/ReceiverViewController.swift"
     },
@@ -468,9 +560,20 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "f98d3260fc19e5138522713c57216fc32020023b"
+        "sha": "8cc1517b30e0b215769b6908a2347153a0c9faad"
       },
       "path": "App/ShouquConnection.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "0174a2f388e9351555e23aaa5004b1ab2c421a1b"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "c05f443468873f489153b7b209e23eaa4b9e4a26"
+      },
+      "path": "App/ShouquProtocol.swift"
     },
     {
       "base": {
@@ -497,6 +600,17 @@
     {
       "base": {
         "mode": "100644",
+        "sha": "41feee5d8c40b21fe4ee59df1f18a5f9813f870c"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "6f819954893e67dde966f405e9c2736c4ac9b9b7"
+      },
+      "path": "App/SupporterDirectory.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
         "sha": "2039fa72369f11e4d593a8c21ac472e0b1e36c0f"
       },
       "custom": {
@@ -512,7 +626,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "7d4d33b23a11367f3a237578abea642e9ab4ddf4"
+        "sha": "84a6f7382373aaf34666ba2bbe2276784da2cbb4"
       },
       "path": "App/TailingDisplayProfile.swift"
     },
@@ -537,6 +651,17 @@
         "sha": "11735caff7625b11dde7d976732092b7a866cb8a"
       },
       "path": "App/TailingOutput.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "66d17f053fcd85b9e1845a018fa25097cc8c5f8b"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "6d3a3a45ed04ed4d0862a853044e6e2e71fc5707"
+      },
+      "path": "App/TailingProtocol.swift"
     },
     {
       "base": {
@@ -586,7 +711,7 @@
       "base": null,
       "custom": {
         "mode": "100644",
-        "sha": "2e972eba2328b6ddc10c20c24344f695e15119b5"
+        "sha": "b90252c15c5242fcc22f077126e260c6db15525c"
       },
       "path": "Axilane.xcodeproj/project.pbxproj"
     },
@@ -658,6 +783,14 @@
       "base": null,
       "custom": {
         "mode": "100644",
+        "sha": "aaa8d72665c3ca306b43e5aceefc18c3260acc49"
+      },
+      "path": "Axilane/Branding/AxilaneBrand.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
         "sha": "f36fea096c5fe5f66e76693025d9cb3d16f1a98b"
       },
       "path": "Axilane/Branding/StartupAnimation.swift"
@@ -701,6 +834,14 @@
         "sha": "c5a6583c7ea7fd0237fb64a0132719c5be4fcaa4"
       },
       "path": "Axilane/Features/Video/InstrumentPixelBufferPool.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "c19b86b3f4160e46a89690fb4175fa4968bb26a5"
+      },
+      "path": "Axilane/Features/Video/ZeehoBitratePolicy.swift"
     },
     {
       "base": null,
@@ -845,6 +986,14 @@
       "base": null,
       "custom": {
         "mode": "100644",
+        "sha": "df978ad5aefcd0821e24c516f6b34f941f57b199"
+      },
+      "path": "LICENSES/KoveMirror-MIT.txt"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
         "sha": "1328e09c23a15641fca415a75a386958250c7c99"
       },
       "path": "MIGRATION-REVIEW.md"
@@ -964,6 +1113,17 @@
     {
       "base": {
         "mode": "100644",
+        "sha": "da673c3bd101fba54eb7f00175448353ecf7be38"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "2f5693f6053e19db6a3c697818865d2277c3fc78"
+      },
+      "path": "Sources/TDSCarKitCore/ScreenStream.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
         "sha": "e8b9ce553f79dfce5473eff8a44288c19676824d"
       },
       "custom": null,
@@ -976,6 +1136,17 @@
       },
       "custom": null,
       "path": "TDSCarKit.xcodeproj/xcshareddata/xcschemes/TDSCarKit.xcscheme"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "f95be0e8694e2f2b6319796858009e7f1dccf0bf"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "887beaa913a791f3655c13c188b4217cd87485ce"
+      },
+      "path": "THIRD_PARTY_NOTICES.txt"
     },
     {
       "base": null,
@@ -1008,12 +1179,66 @@
       "path": "Tests/TDSCarKitCoreTests/MultibrandBMSTests.swift"
     },
     {
+      "base": {
+        "mode": "100644",
+        "sha": "d83b1a0855d6f52478cc417159d68401f3200876"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "2720c42f0a32f636fb9276653c08a283925e75f1"
+      },
+      "path": "Tests/TDSCarKitCoreTests/ScreenStreamTests.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "c8fba5efa4e8d7d5e4d91e3131875c4ec1c918a6"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "ecb5f49f4d60acf7b376a3498a47bca6fc4a5487"
+      },
+      "path": "Tools/CfmotoNegotiationSmoke.swift"
+    },
+    {
       "base": null,
       "custom": {
         "mode": "100644",
         "sha": "5fb562561e051720764100af8fdd166917b88739"
       },
       "path": "Tools/ConcurrencyAndHandlebarSmoke.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "2fae0cc65aedb266c7027b321c63710124c40253"
+      },
+      "path": "Tools/Kove450RRMediaSmoke.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "bd3807101ba2131efb80fd2c71d7eca3c361c90e"
+      },
+      "path": "Tools/Kove450RRSmoke.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "96c68c08e3de0fefca5f61be63bc6649e3f4de0a"
+      },
+      "path": "Tools/Kove450RRSourceSmoke.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "f39f40e6077c5f3079f47ec9662170cde109dd99"
+      },
+      "path": "Tools/Kove450RRTestVideo.swift"
     },
     {
       "base": {
@@ -1025,6 +1250,39 @@
         "sha": "ff73081c7beb7c4bd8b920e8ce48c7520e515334"
       },
       "path": "Tools/LocalizationSmoke.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "c3cfe71227c678c4ade95768aae4217b78a72450"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "8522e5615fcce548d6835168028fd5de703dfef1"
+      },
+      "path": "Tools/MotorcycleProtocolSmoke.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "28ed921b15469fa2c9d9502d4bb70e17095d00c7"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "9a661cb8224b7697eff7b1e28aa23e7fef2356d8"
+      },
+      "path": "Tools/Ninebot43Smoke.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "5d51dbcc2dfd400ad55e155d91627569352d45eb"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "4999f3d71bb8d2ffd721a84ac65453cf8736450e"
+      },
+      "path": "Tools/ShouquProtocolSmoke.swift"
     },
     {
       "base": {
@@ -1060,6 +1318,47 @@
       "path": "Tools/UpdateSmoke.swift"
     },
     {
+      "base": {
+        "mode": "100644",
+        "sha": "a0dbe217e0cdeb10175668ca315bdc20950732a7"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "e9c1e94c961fc413ae8ed811d5af7e80566c9ea5"
+      },
+      "path": "Tools/ZeehoBMSOutputSmoke.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "29952410a9dd52d5fdb676a8ba5ba4286309c367"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "6eb266f87da5860c7a7591660b12b238a047c6a6"
+      },
+      "path": "Tools/ZeehoControlSmoke.swift"
+    },
+    {
+      "base": {
+        "mode": "100644",
+        "sha": "e5b900c99ea57f0c833f535bf2789bee0f06b710"
+      },
+      "custom": {
+        "mode": "100644",
+        "sha": "1691fd4ace3e9ca2ba225ecebfea77164d16ad33"
+      },
+      "path": "Tools/ZeehoSEPlusSizeSmoke.swift"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "ecaad3b1f797a48260266e2a3b2588f5ece57e32"
+      },
+      "path": "Tools/analyze_kove450rr.py"
+    },
+    {
       "base": null,
       "custom": {
         "mode": "100644",
@@ -1071,7 +1370,7 @@
       "base": null,
       "custom": {
         "mode": "100644",
-        "sha": "2358d962c39b30e2730aaf178de37048c425f47c"
+        "sha": "d21b4005eea09ff0e2414a2ae3da8707a1e05c7d"
       },
       "path": "Tools/axilane-brand-paths.txt"
     },
@@ -1101,9 +1400,17 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "a836f170321ab27d9316f2b14ecc3a8848524720"
+        "sha": "d327fed0977e8ee20cade10c6c8c5535435b7a55"
       },
       "path": "Tools/generate_project.py"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "761980285678ee3839e4d4d2a2ffe055d95349a2"
+      },
+      "path": "Tools/kove450rr_settings_fixture.py"
     },
     {
       "base": {
@@ -1169,13 +1476,21 @@
       "path": "Tools/test_airplay_hls.sh"
     },
     {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "2e8e57eb2179b8c6410d83f6c5bdbb10a5081715"
+      },
+      "path": "Tools/test_analyze_kove450rr.py"
+    },
+    {
       "base": {
         "mode": "100644",
         "sha": "ba2d50376459a0f63a1b9222fb3fed194d4095aa"
       },
       "custom": {
-        "mode": "100755",
-        "sha": "ba2d50376459a0f63a1b9222fb3fed194d4095aa"
+        "mode": "100644",
+        "sha": "7836d7a1853f11ab374d7fdfc6b9c7daa9fa5bdb"
       },
       "path": "Tools/test_audio.sh"
     },
@@ -1230,6 +1545,30 @@
         "sha": "1008475ab0bfa0952b59c3c538a6bb91747f8662"
       },
       "path": "Tools/test_concurrency_handlebar.sh"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "560803f39480634ea288fd059ff858f7ede7f270"
+      },
+      "path": "Tools/test_kove450rr.sh"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "cdb82cfceaa15d25f1053cafec1a02794d320f08"
+      },
+      "path": "Tools/test_kove450rr_media.sh"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100755",
+        "sha": "eaf29acbe38a68e4e2702c6cb2b46220f96f7d02"
+      },
+      "path": "Tools/test_kove450rr_source.sh"
     },
     {
       "base": {
@@ -1347,8 +1686,8 @@
         "sha": "aa40c2db669418caf85707c1b55870b21eab07f3"
       },
       "custom": {
-        "mode": "100755",
-        "sha": "aa40c2db669418caf85707c1b55870b21eab07f3"
+        "mode": "100644",
+        "sha": "1fff1ad92ca3e25ebbea1b0b3dd5291810c81e76"
       },
       "path": "Tools/test_zeeho_control.sh"
     },
@@ -1367,7 +1706,7 @@
       "base": null,
       "custom": {
         "mode": "100644",
-        "sha": "e9aa1d41b9ca2c15b24d672a9b4f8065045065b5"
+        "sha": "a99a22f5ccfcf1a1aba46bba7912f383c498ca48"
       },
       "path": "Tools/verify_axilane.py"
     },
@@ -1680,7 +2019,7 @@
       },
       "custom": {
         "mode": "100644",
-        "sha": "787220a7c65c7b8f82a06fe75f59a2f2837bbbee"
+        "sha": "7176eed7ad742efc5c57370ed223b65d40c14323"
       },
       "path": "android/app/src/main/res/values/strings.xml"
     },
@@ -1745,6 +2084,30 @@
         "sha": "2f62594d278c0ea93cf217bed74d6ec135e274dc"
       },
       "path": "docs/#U9996#U9a71#U4eea#U8868#U9002#U914d-20261127.md"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "3200a60d937b008a93bf9384af897d74bb18c66c"
+      },
+      "path": "docs/凯越450RR曼岛II-协议分析与实现.md"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "1a1f132832e6d0fca0d583420b3f0ec6dcba0fc6"
+      },
+      "path": "docs/凯越450RR曼岛II-测试与交付.md"
+    },
+    {
+      "base": null,
+      "custom": {
+        "mode": "100644",
+        "sha": "0d88542eb96ad751fa45fe2c14dd6f462367de8d"
+      },
+      "path": "docs/车型扩展试验-20261202.md"
     },
     {
       "base": null,
