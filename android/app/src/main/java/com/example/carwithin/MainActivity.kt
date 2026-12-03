@@ -43,6 +43,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.carwithin.ui.theme.AxilaneTheme
+import com.example.carwithin.ui.brand.Group
+import com.example.carwithin.ui.brand.Rule
+import com.example.carwithin.ui.brand.Setting
+import com.example.carwithin.ui.brand.Instrument
+import com.example.carwithin.ui.brand.Graphite
+import com.example.carwithin.ui.brand.Orange
+import com.example.carwithin.ui.brand.Red
+import com.example.carwithin.ui.theme.PulseGraphite
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -205,7 +213,7 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(page != Page.HOME) { back() }
         if (page == Page.FULLSCREEN && service != null) {
-            Box(Modifier.fillMaxSize().background(UiColor(0xFF0B0D12))) {
+            Box(Modifier.fillMaxSize().background(PulseGraphite)) {
                 AndroidView(
                     modifier = Modifier.align(Alignment.Center).fillMaxWidth()
                         .aspectRatio(state.width.toFloat() / state.height),
@@ -458,7 +466,7 @@ class MainActivity : ComponentActivity() {
                 }
                 Box(
                     Modifier.fillMaxWidth().aspectRatio(state.width.toFloat() / state.height)
-                        .clip(RoundedCornerShape(14.dp)).background(UiColor(0xFF0B0D12)),
+                        .clip(RoundedCornerShape(14.dp)).background(PulseGraphite),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (state.carLifeRunning && showLiveSurface) {
@@ -585,65 +593,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-private val Instrument = UiColor(0xFF2458C5)
-private val Graphite = UiColor(0xFF475569)
-private val Orange = UiColor(0xFF985019)
-private val Red = UiColor(0xFFB42335)
-
-@Composable
-private fun Group(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (title != null) Text(title, Modifier.padding(horizontal = 12.dp),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.fillMaxWidth(), content = content)
-        }
-    }
-}
-
-@Composable
-private fun Rule() = HorizontalDivider(Modifier.padding(start = 66.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f))
-
-@Composable
-private fun Setting(
-    icon: ImageVector, accent: UiColor, label: String, detail: String? = null,
-    enabled: Boolean = true, external: Boolean = false, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null,
-) {
-    val action = if (onClick == null) Modifier else Modifier.clickable(enabled = enabled, onClick = onClick)
-    Row(
-        Modifier.fillMaxWidth().then(action).heightIn(min = 62.dp)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val scheme = MaterialTheme.colorScheme
-        val iconColor = when (accent) {
-            Instrument -> scheme.primary
-            Graphite -> scheme.onSurfaceVariant
-            Red -> scheme.error
-            else -> scheme.tertiary
-        }
-        val tileColor = iconColor.copy(alpha = if (enabled) .12f else .06f)
-        Box(Modifier.size(36.dp).background(tileColor, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = iconColor.copy(alpha = if (enabled) 1f else .55f), modifier = Modifier.size(22.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-        if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (trailing != null) trailing()
-        else if (onClick != null && enabled) Icon(
-            if (external) ImageVector.vectorResource(R.drawable.ic_external_link)
-            else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-            contentDescription = null,
-            tint = if (external) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
 
 private class PreviewView(context: Context, private val service: ProjectionService) :
     SurfaceView(context), SurfaceHolder.Callback {
