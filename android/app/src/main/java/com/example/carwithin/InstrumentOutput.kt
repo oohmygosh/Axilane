@@ -1,6 +1,7 @@
 package com.example.carwithin
 
 import android.content.Context
+import com.example.carwithin.feature.output.Ae4iProfile
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -12,12 +13,13 @@ internal enum class InstrumentModel(val title: String, val profile: StreamProfil
     NINEBOT_SEVEN("九号 7 寸（实验）", StreamProfile.sevenInch()),
     TAILING("台铃 4.3 寸", StreamProfile.tailing43()),
     ZEEHO("极核 6.2 寸", StreamProfile.zeeho62()),
+    ZEEHO_AE4I("极核 AE4i Pro+ 6.2 寸（实验）", Ae4iProfile.create()),
     NINEBOT_JPEG("九号 4.3 寸（实验）", StreamProfile.jpeg43());
 
     fun matches(name: String?) = when (this) {
         NINEBOT_SEVEN -> name?.matches(Regex("DIRECT-[A-Za-z0-9]{8}")) == true
         TAILING -> DeviceCatalog.tailingCandidate(name)
-        ZEEHO -> DeviceCatalog.zeehoCandidate(name)
+        ZEEHO, ZEEHO_AE4I -> DeviceCatalog.zeehoCandidate(name)
         else -> DeviceCatalog.ninebotCandidate(name)
     }
 }

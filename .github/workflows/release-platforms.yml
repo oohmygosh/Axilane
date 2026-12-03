@@ -1,0 +1,126 @@
+name: Build and release Axilane platforms
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [ios, android, both]
+        default: both
+        required: true
+      publish:
+        type: boolean
+        default: false
+        description: Publish independent platform tags and releases
+  workflow_call:
+    inputs:
+      platform:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+    secrets:
+      ANDROID_DEBUG_KEYSTORE_B64:
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: axilane-platform-release
+  cancel-in-progress: false
+jobs:
+  ios:
+    if: github.ref == 'refs/heads/main' && (inputs.platform == 'ios' || inputs.platform == 'both')
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate and build iOS
+        run: |
+          python3 Tools/verify_axilane.py
+          python3 Axilane/Branding/generate_tokens.py --check
+          python3 Axilane/Release/test_next_version.py
+          version=$(python3 Axilane/Release/next_version.py ios)
+          python3 Axilane/Release/prepare_ios_version.py "$version"
+          bash build_ipa.sh --public
+          mkdir -p release-assets
+          cp "build/Axilane-${version}-unsigned.ipa" release-assets/
+          printf 'Axilane iOS %s\n' "$version" > release-assets/notes.txt
+          python3 Tools/make_ios_update.py "release-assets/Axilane-${version}-unsigned.ipa" --notes release-assets/notes.txt --output release-assets/ios-update.json --platform-tag
+          echo "ios-v$version" > release-assets/tag.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-release
+          path: release-assets/
+  android:
+    if: github.ref == 'refs/heads/main' && (inputs.platform == 'android' || inputs.platform == 'both')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-37.0 build-tools;37.0.0
+      - name: Restore stable Android signing identity when publishing
+        if: inputs.publish
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo 'Set ANDROID_DEBUG_KEYSTORE_B64 to the existing stable Android debug keystore before publishing.'; exit 1; }
+          umask 077
+          mkdir -p "$HOME/.android"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+      - name: Validate and build Android
+        run: |
+          python3 Tools/verify_axilane.py
+          python3 Axilane/Branding/generate_tokens.py --check
+          version=$(python3 Axilane/Release/next_version.py android)
+          bash Tools/build_android.sh "$version"
+          mkdir -p release-assets
+          cp "build/Axilane-Android-$version.apk" release-assets/
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "release-assets/Axilane-Android-$version.apk"
+          python3 Axilane/Release/android_manifest.py "$version" "release-assets/Axilane-Android-$version.apk" > release-assets/android-update.json
+          printf 'Axilane Android %s (debug-signed APK; installation signature must match)\n' "$version" > release-assets/notes.txt
+          echo "android-v$version" > release-assets/tag.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: release-assets/
+  finalize:
+    needs: [ios, android]
+    if: always() && github.ref == 'refs/heads/main' && (needs.ios.result == 'success' || needs.android.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+      - name: Record successful builds and optionally publish releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for dir in assets/*-release; do
+            tag=$(cat "$dir/tag.txt")
+            [[ "$tag" =~ ^(ios|android)-v[0-9]+\.[0-9]+\.[0-9]+\.[1-9][0-9]*$ ]]
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release already exists: $tag"; exit 1
+            fi
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+            if [[ "$PUBLISH" == true ]]; then
+              shopt -s nullglob
+              gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
+            fi
+          done

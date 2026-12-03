@@ -28,3 +28,15 @@ The Axilane independent release version and update URL stay unchanged on synchro
 Axilane owns the exact Android presentation paths in `Tools/axilane-brand-paths.txt`, including Compose theme tokens, typography, `ui/brand/AxilaneComponents.kt`, native window themes and launcher resources. These files are retained on upstream integration and checked against the reviewed SHA-256 manifest. Do not mark the entire Android tree or MainActivity as product-owned: the activity remains a shared integration adapter and its state, permissions, navigation and service callbacks continue through three-way merge. A conflicting upstream API or UI adapter change must block integration rather than overwrite either side. The upstream mirror preserves all upstream presentation changes for review.
 
 For changes to a brand-owned file, review its diff and update only the corresponding protected hash; the brand path list itself is protected. Build and unit-test Android before promotion. The root Android tree is the materialized build tree, not the upstream mirror.
+
+## Cross-platform presentation
+
+The canonical shared brand data is `Axilane/Branding/design-tokens.json`. Run `python3 Axilane/Branding/generate_tokens.py` to regenerate native Swift/Kotlin bindings and Android vector artwork; use `--check` to detect drift. Review affected protection hashes explicitly before committing. Existing iOS image assets remain separate and must be regenerated/reviewed if the master mark changes.
+
+Android `ui/brand/PulseStartup.kt`, `PhoneDashboard.kt` and `PhoneSettings.kt` are product-owned. The Activity connects their callbacks to actual platform services. CarLife remains the Android source; iOS CarPlay receiver, BMS, browser streaming, expanded instrument protocols, media keys and PiP are not claimed to be implemented by this presentation change. Port those separately through tested native adapters; never expose a working-looking control without a working backend.
+
+## Architecture 2.0: mirror-only synchronization
+
+The active scheduled sync writes only Upstream/CarWithin and Upstream/revision.json. App, Sources, android and Axilane are product-owned trees. The old overlay engine is retained for historical/manual migration only and is not invoked by the scheduled workflow. Upstream feature adoption requires a reviewed product adaptation.
+
+CI verifies iOS and Android independently without allocating release versions. The manual platform release workflow allocates a version from platform tags, records a tag after a successful build even if publication is disabled, and optionally publishes a platform-specific release. The legacy iOS workflow delegates to it. Public iOS packages are identity-free. The previous personal encrypted and bundled publication modes are no longer available through this workflow; local private builds remain available. Android publication requires a stable signing keystore secret to avoid randomly changing signing identity between builds.

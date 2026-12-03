@@ -1,5 +1,7 @@
 package com.example.carwithin;
 
+import com.example.carwithin.feature.output.Ae4iProfile;
+
 public record StreamProfile(int width, int height, int fps, int bitrate, int rotation, Scale scale, Codec codec, int jpegQuality, Transport transport) {
     /** Temporary product gate. Set true to restore Ninebot 4.3 UI, preset and saved profiles. Protocol sources stay intact. */
     public static final boolean NINEBOT_JPEG43_ENABLED = true;
@@ -29,7 +31,7 @@ public record StreamProfile(int width, int height, int fps, int bitrate, int rot
     public static StreamProfile jpeg43(){return new StreamProfile(480,272,10,1500000,0,Scale.FIT,Codec.JPEG,80);}
     public static StreamProfile tailing43(){return new StreamProfile(480,272,20,1500000,0,Scale.FIT,Codec.JPEG,80,Transport.TAILING_TCP);}
     public static StreamProfile zeeho62(){return new StreamProfile(1024,480,25,2500000,0,Scale.FIT,Codec.H264,80,Transport.ZEEHO_TCP);}
-    public String label(){return transport==Transport.ZEEHO_TCP?"极核 6.2 寸 H.264 / TCP":transport==Transport.TAILING_TCP?"台铃 4.3 寸 JPEG / TCP":codec==Codec.JPEG?"九号 4.3 寸 JPEG（测试）":transport==Transport.KCP?"九号 7 寸 H.264 / KCP（实验）":"九号 H.264";}
+    public String label(){return transport==Transport.ZEEHO_TCP?(Ae4iProfile.isAe4i(this)?"极核 AE4i Pro+ H.264 / TCP（实验）":"极核 6.2 寸 H.264 / TCP"):transport==Transport.TAILING_TCP?"台铃 4.3 寸 JPEG / TCP":codec==Codec.JPEG?"九号 4.3 寸 JPEG（测试）":transport==Transport.KCP?"九号 7 寸 H.264 / KCP（实验）":"九号 H.264";}
     public String encode(){return width+","+height+","+fps+","+bitrate+","+rotation+","+scale.ordinal()+","+codec.ordinal()+","+jpegQuality+","+transport.ordinal();}
     public static StreamProfile decode(String text) {
         String[] v=text.split(",");
@@ -46,11 +48,11 @@ public record StreamProfile(int width, int height, int fps, int bitrate, int rot
         return 40;
     }
     public StreamProfile {
-        if(transport==Transport.ZEEHO_TCP && (codec!=Codec.H264 || width!=1024 || height!=480))
-            throw new IllegalArgumentException("极核 TCP 模式需要 1024×480 H.264");
+        if(transport==Transport.ZEEHO_TCP && (codec!=Codec.H264 || (!(width==1024 && height==480) && !Ae4iProfile.isNativeSize(width,height))))
+            throw new IllegalArgumentException("极核 TCP 模式需要匹配的 H.264 仪表尺寸");
         if(transport==Transport.TAILING_TCP && codec!=Codec.JPEG)throw new IllegalArgumentException("台铃TCP模式仅支持JPEG");
-        if(width<64||height<64||width>1920||height>1920||(long)width*height>2073600||width%2!=0||height%2!=0)
-            throw new IllegalArgumentException("宽高须为64–1920之间的偶数，总像素不超过1920×1080");
+        if(width<64||height<64||(width>1920 && !(transport==Transport.ZEEHO_TCP && Ae4iProfile.isNativeSize(width,height)))||height>1920||(long)width*height>2073600||width%2!=0||height%2!=0)
+            throw new IllegalArgumentException("宽高须为支持的偶数尺寸，总像素不超过1920×1080");
         if(fps<5||fps>30||bitrate<250000||bitrate>8000000||rotation%90!=0||rotation<0||rotation>270||scale==null||codec==null||transport==null||jpegQuality<30||jpegQuality>95)
             throw new IllegalArgumentException("帧率5–30，码率250–8000kbps，旋转0/90/180/270度");
     }

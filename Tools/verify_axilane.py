@@ -12,7 +12,10 @@ for name, expected in manifest.items():
         failed.append(name)
 for name in (root/'Tools/axilane-brand-paths.txt').read_text().splitlines():
     p=root/name
-    actual=[p] if p.is_file() else [x for x in p.rglob('*') if x.is_file()]
+    if not p.exists():
+        failed.append(name)
+        continue
+    actual=[p] if p.is_file() else [x for x in p.rglob('*') if x.is_file() and '__pycache__' not in x.parts and x.suffix != '.pyc']
     failed.extend(str(x.relative_to(root)) for x in actual if str(x.relative_to(root)) not in manifest)
 info=plistlib.loads((root/'App/Info.plist').read_bytes())
 if info.get('CFBundleDisplayName')!='Axilane' or info.get('CFBundleName')!='Axilane' or 'oooooohmygad/Axilane' not in (root/'Axilane/Release/AppReleaseService.swift').read_text():

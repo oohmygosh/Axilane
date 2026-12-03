@@ -13,8 +13,8 @@ android {
         applicationId = "com.xmz28.carwithin"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0.1"
+        versionCode = providers.gradleProperty("axilaneBuild").orElse("1").get().toInt()
+        versionName = providers.gradleProperty("axilaneVersion").orElse("1.0.0.1").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

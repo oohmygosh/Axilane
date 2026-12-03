@@ -1,6 +1,7 @@
 package com.example.carwithin;
 
 import android.os.Build;
+import com.example.carwithin.feature.output.Ae4iProfile;
 import android.util.Base64;
 import org.json.JSONObject;
 import java.io.*;
@@ -185,7 +186,7 @@ final class TailingConnection implements AutoCloseable {
                     if(payload.length<32)throw new IOException("台铃媒体配置过短");
                     int dimensions=ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN).getInt();
                     int expected=zeeho()?(488<<16|1024):(272<<16|480);
-                    if(dimensions!=expected)throw new IOException("仪表媒体参数与配置不符："+(dimensions&65535)+"×"+(dimensions>>>16));
+                    if(Ae4iProfile.isAe4i(profile) ? !Ae4iProfile.acceptsReport(dimensions) : dimensions!=expected)throw new IOException("仪表媒体参数与配置不符："+(dimensions&65535)+"×"+(dimensions>>>16));
                     if(!identified.await(5,TimeUnit.SECONDS))throw new IOException("媒体配置早于有效仪表身份");
                     byte[] echoed=Base64.decode(Arrays.copyOfRange(payload,32,payload.length),Base64.DEFAULT);
                     if(!Arrays.equals(echoed,signedIdentity))throw new IOException("台铃媒体身份回显不匹配");

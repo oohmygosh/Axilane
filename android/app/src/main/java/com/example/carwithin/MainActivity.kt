@@ -43,6 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.carwithin.ui.theme.AxilaneTheme
+import com.example.carwithin.ui.brand.PulseStartup
+import com.example.carwithin.ui.brand.PhoneDashboard
+import com.example.carwithin.ui.brand.OutputPicker
+import com.example.carwithin.ui.brand.PhoneConnectionSettings
 import com.example.carwithin.ui.brand.Group
 import com.example.carwithin.ui.brand.Rule
 import com.example.carwithin.ui.brand.Setting
@@ -128,7 +132,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         bound = bindService(Intent(this, ProjectionService::class.java), connection, Context.BIND_AUTO_CREATE)
-        setContent { AxilaneTheme { Interface() } }
+        setContent { AxilaneTheme { PulseStartup { Interface() } } }
     }
 
     override fun onResume() {
@@ -232,7 +236,7 @@ class MainActivity : ComponentActivity() {
                         val title = when (page) {
                             Page.HOME -> "Axilane"
                             Page.SETTINGS -> "设置"
-                            Page.OUTPUT -> "仪表投屏"
+                            Page.OUTPUT -> "连接设置"
                             Page.ABOUT -> "关于"
                             Page.HISTORY -> "版本记录"
                             Page.DIAGNOSTICS -> "诊断与实验"
@@ -283,27 +287,10 @@ class MainActivity : ComponentActivity() {
                             }
                             Page.OUTPUT -> if (service != null) Output(service, state)
                             Page.SETTINGS -> {
-                                Group("连接与画面") {
-                                    Setting(Icons.Outlined.Share, Instrument, "当前输出", state.model.title) { showOutput(Page.SETTINGS) }
-                                    Rule()
-                                    var expanded by remember { mutableStateOf(false) }
-                                    Box {
-                                        Setting(ImageVector.vectorResource(R.drawable.ic_frame_speed), Graphite, "画面帧率", "${state.fps} FPS",
-                                            enabled = idle) { expanded = true }
-                                        DropdownMenu(expanded, { expanded = false }) {
-                                            listOf(20, 25, 30).forEach { fps ->
-                                                DropdownMenuItem(text = { Text("$fps FPS") }, onClick = {
-                                                    service?.selectFps(fps)
-                                                    expanded = false
-                                                })
-                                            }
-                                        }
-                                    }
-                                    Text("用于本机 CarLife 与九号 5 寸。其他仪表使用各自的投屏预设。",
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
+                                PhoneConnectionSettings(state, idle,
+                                    onOutput = { showOutput(Page.SETTINGS) },
+                                    onFps = { service?.selectFps(it) },
+                                    onWifi = { startActivity(Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)) })
                                 Group("更新") {
                                     Setting(Icons.Outlined.Refresh, Instrument, "自动检查更新", trailing = {
                                         Switch(automatic, onCheckedChange = {
@@ -454,7 +441,9 @@ class MainActivity : ComponentActivity() {
     private fun Home(
         service: ProjectionService, state: ProjectionState, showOutput: () -> Unit, fullScreen: () -> Unit, showLiveSurface: Boolean,
     ) {
-        Group {
+        PhoneDashboard(state, showOutput, {
+            if (state.outputRunning) service.pauseOutput() else service.startOutput(false)
+        }) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
@@ -481,7 +470,7 @@ class MainActivity : ComponentActivity() {
                     onClick = {
                         if (state.carLifeRunning) service.stopCarLife()
                         else {
-                            service.startCarLife(withInstrument = true, canReconnect = hasWifiPermission())
+                            service.startCarLife(withInstrument = false)
                             openCarPlus(this@MainActivity, service)
                         }
                     },
@@ -490,36 +479,12 @@ class MainActivity : ComponentActivity() {
                 ) { Text(if (state.carLifeRunning) "停止 CarLife" else "启动本机 CarLife") }
             }
         }
-        Group("输出") {
-            Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title) { showOutput() }
-            if (state.carLifeRunning || state.connected || state.outputRunning) {
-                Rule()
-                val status = when {
-                    state.outputRunning -> "仪表投屏中"
-                    state.carLifeRunning -> state.output
-                    else -> "仪表已连接"
-                }
-                Setting(ImageVector.vectorResource(R.drawable.ic_output_screen), Instrument, status) { showOutput() }
-            }
-        }
     }
 
     @Composable
     private fun Output(service: ProjectionService, state: ProjectionState) {
-        var showModels by remember { mutableStateOf(false) }
         Group("输出设置") {
-            Box {
-                Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title,
-                    enabled = !state.connected && !state.connecting) { showModels = true }
-                DropdownMenu(showModels, { showModels = false }) {
-                    InstrumentModel.entries.forEach { model ->
-                        DropdownMenuItem(text = { Text(model.title) }, onClick = {
-                            service.selectModel(model)
-                            showModels = false
-                        })
-                    }
-                }
-            }
+            OutputPicker(state.model, !state.connected && !state.connecting, service::selectModel)
             Rule()
             Setting(Icons.Outlined.CheckCircle, Instrument, state.connection)
             if (!state.connected && !state.connecting) {

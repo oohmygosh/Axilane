@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--notes", type=Path, required=True, help="UTF-8 update summary")
     parser.add_argument("--notes-en", type=Path, help="Optional UTF-8 English update summary")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--platform-tag", action="store_true")
     args = parser.parse_args()
     if args.ipa.resolve() == args.output.resolve():
         parser.error("output must not overwrite the IPA")
@@ -45,7 +46,7 @@ def main():
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     metadata = dict(schemaVersion=1, product="Axilane", platform="ios", version=version,
-                    build=int(build_text), minimumOSVersion=minimum, releaseTag=f"v{version}",
+                    build=int(build_text), minimumOSVersion=minimum, releaseTag=f"{'ios-' if args.platform_tag else ''}v{version}",
                     ipaName=args.ipa.name, size=args.ipa.stat().st_size,
                     sha256=digest.hexdigest(), notes=notes)
     if args.notes_en is not None:
