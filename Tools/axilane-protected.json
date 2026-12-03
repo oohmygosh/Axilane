@@ -57,7 +57,7 @@
   "Sources/TDSCarKitCore/Axilane/BMS/BMSHuangjin.swift": "63d0a76163536c57cb8b7c27a5f63c2e86a74f729e8af8a00b4c2eeab4d38ba7",
   "Sources/TDSCarKitCore/BMSFamily.swift": "76e499d6220dda24dfee4ab55d872b1c68a23bc4ae28607d7dc41c740e422bcc",
   "Sources/TDSCarKitCore/BMSReadOnlyProtocol.swift": "c3de904ac7be27d38589ded255a6bc610bd8b82323346b72b529d36b96f9d989",
-  "Tools/axilane-brand-paths.txt": "f54e54f624fbf46a47ea024779d8b73ddb71e56a0e30f0adc48ad9917646f842",
+  "Tools/axilane-brand-paths.txt": "6db47496e5f491fd429a8beb01c0cba77a409cfe95eb183d55b7a856f562e149",
   "Tools/check_release.py": "8e980ce7e1968424a1fc7e8d43712507b3ec375e5fd5f5abd77c0e357910b206",
   "Tools/ConcurrencyAndHandlebarSmoke.swift": "90106399fdbcc0613ab9104a78c7847a099d18818521a059d6758fa8b3a0cc15",
   "Tools/generate_project.py": "ed6d0f2267e5ab3a5aba844a9299a5bbb0bafd45e6d00dafafc77cb0b06c759a",
@@ -65,9 +65,12 @@
   "Tools/sync_upstream.sh": "5196d0194bfe4bdd0a73c49f93debb25e4cab42ec95cee4d1ec86350008e8f59",
   "Tools/test_concurrency_handlebar.sh": "36de68f6254ba5c0172073c07c9d280dfe08629903a8692994026e41f4c8eb5a",
   "Tools/UpdateSmoke.swift": "37196065c21d5e8083c5a272a3cf5e714e5bb4aeffee91f9e415ac46a0ee0638",
-  "Tools/verify_axilane.py": "877833c1498732dd885ea4666346961374cbb61cf1c912715bbb5d89aff28e07",
+  "Tools/verify_axilane.py": "a7ed2b7f24caeaec701451404340b29dbb9fd1975a26faab9af0d7ad58578791",
   "Tools/verify_public.py": "955ff2fb4e81e161542e50a411b59af15dff108b9faf82410198e46b60cf2cd9",
   "Axilane/Integration/overlay.py": "e788993a5a42ca0498ffda566e0666db31ceead2aa41471c31a54a312a558037",
   "Axilane/Integration/test_overlay.py": "1a6ec6c70f675cad513f67900a3f12bf128d8aab621075d11aa6863545813e50",
-  "Axilane/Sync/sync.sh": "6ecc3e41789a92b7fcd200cbd843b7e5bdc7a91bb55db16c81022c07273e6560"
+  "Axilane/Sync/sync.sh": "6ecc3e41789a92b7fcd200cbd843b7e5bdc7a91bb55db16c81022c07273e6560",
+  "App/Localization/en.lproj/InfoPlist.strings": "efd0605e4263a8cc52e5770ae7c6f4df0d9b0f779d8b6b8654f00ba6434a378e",
+  "App/Localization/zh-Hans.lproj/InfoPlist.strings": "efd0605e4263a8cc52e5770ae7c6f4df0d9b0f779d8b6b8654f00ba6434a378e",
+  "android/app/src/main/res/values/strings.xml": "8cc0df1fe4c919160f15f130c2f90f0155510030642e5e6078f3f8c920d2f65e"
 }

@@ -8,3 +8,6 @@ android/app/src/main/res/mipmap-hdpi
 android/app/src/main/res/mipmap-xhdpi
 android/app/src/main/res/mipmap-xxhdpi
 android/app/src/main/res/mipmap-xxxhdpi
+App/Localization/en.lproj/InfoPlist.strings
+App/Localization/zh-Hans.lproj/InfoPlist.strings
+android/app/src/main/res/values/strings.xml
