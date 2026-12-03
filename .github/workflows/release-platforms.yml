@@ -11,6 +11,17 @@ on:
         type: boolean
         default: false
         description: Publish independent platform tags and releases
+  workflow_call:
+    inputs:
+      platform:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+    secrets:
+      ANDROID_DEBUG_KEYSTORE_B64:
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -57,6 +68,17 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platforms;android-37.0 build-tools;37.0.0
+      - name: Restore stable Android signing identity when publishing
+        if: inputs.publish
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo 'Set ANDROID_DEBUG_KEYSTORE_B64 to the existing stable Android debug keystore before publishing.'; exit 1; }
+          umask 077
+          mkdir -p "$HOME/.android"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
       - name: Validate and build Android
         run: |
           python3 Tools/verify_axilane.py
@@ -73,9 +95,9 @@ jobs:
         with:
           name: android-release
           path: release-assets/
-  publish:
+  finalize:
     needs: [ios, android]
-    if: always() && inputs.publish && github.ref == 'refs/heads/main' && (needs.ios.result == 'success' || needs.ios.result == 'skipped') && (needs.android.result == 'success' || needs.android.result == 'skipped') && (needs.ios.result == 'success' || needs.android.result == 'success')
+    if: always() && github.ref == 'refs/heads/main' && (needs.ios.result == 'success' || needs.android.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -83,17 +105,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: assets
-      - name: Publish platform-specific releases
+      - name: Record successful builds and optionally publish releases
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
+          shopt -s nullglob
           for dir in assets/*-release; do
             tag=$(cat "$dir/tag.txt")
             [[ "$tag" =~ ^(ios|android)-v[0-9]+\.[0-9]+\.[0-9]+\.[1-9][0-9]*$ ]]
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release already exists: $tag"; exit 1
             fi
-            shopt -s nullglob
-            gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+            if [[ "$PUBLISH" == true ]]; then
+              shopt -s nullglob
+              gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
+            fi
           done
