@@ -51,25 +51,23 @@ code = prefix + methods + '\n    func restore() {\n' + restore + '    }\n'
 code += '    func persistSelection() {\n' + save_id + '\n    }\n'
 code += '    func checkBrands() {\n' + brands + '''
         let kove = brands.filter { $0.1.contains(.kove450RRManIsland2) }
-        precondition(kove.count == 1 && kove[0].0 == CWL("凯越") && kove[0].1.contains(.kove450RR) && !kove[0].1.contains(.koveInstrument))
+        precondition(kove.count == 1 && kove[0].0 == CWL("凯越") && kove[0].1.contains(.kove450RR) && kove[0].1.contains(.koveInstrument))
         precondition(brands.filter { $0.1.contains(.sundiroNS125LA) }.first?.0 == CWL("本田"))
         precondition(brands.filter { $0.1.contains(.zxmoto25) }.first?.0 == CWL("张雪"))
     }
     func verify() {
-        let known: [HeadUnitOutput] = [.browser, .carLife, .airPlay, .tailing, .ninebot, .zeeho, .ninebotSeven,
+        let known: [HeadUnitOutput?] = [.browser, .carLife, .airPlay, .tailing, .ninebot, .zeeho, .ninebotSeven,
             .ninebot43, .zeehoSEPlus, .zeehoAE2, .cfmoto5, .cfmoto62, .cfmoto700MT, .cfmoto800MT, .cfmoto675SRR,
             .benelliTRK, .vogeDS800X, .zontes368E, .zontes368G, .zontes703RR, .qjSRT550, .kove625X, .moriniXCape1200,
             .kove450Rally, .kove800X, .shouqu, .zeehoAE4i, .koveInstrument, .zxmoto25, .zxmoto26, .ns150la,
-            .sundiroNS125LA, .ns150gx25, .zongshenRT150E, .zeehoAE5i, .kove650, .qjSaisai450, .qjSaisai600RS, .cfmoto500SR,
-            .vogeSR150C, .kove800XEasyConn, .kove800XTravel24, .kove450R, .kove450RR, .kove450RRHighPerf, .kove450RRManIsland2]
+            .sundiroNS125LA, .ns150gx25, .zongshenRT150E, nil, .kove650, nil, .qjSaisai600RS, .cfmoto500SR,
+            .vogeSR150C, .kove800XEasyConn, .kove800XTravel24, .kove450R, .kove450RR, .kove450RRHighPerf, .kove450RRManIsland2, nil, .shouqu5, .shouqu62]
         for (id, expected) in known.enumerated() {
-            precondition(expected.rawValue == id)
-            if expected == .koveInstrument {
-                defaults.set(id, forKey: "headUnitOutputV2")
-                restore()
-                precondition(outputMode == .browser && !HeadUnitOutput.menuOrder.contains(expected))
+            guard let expected else {
+                precondition(HeadUnitOutput(rawValue: id) == nil)
                 continue
             }
+            precondition(expected.rawValue == id)
             defaults.set(id, forKey: "headUnitOutputV2")
             restore()
             precondition(outputMode == expected && expected.rawValue == id)

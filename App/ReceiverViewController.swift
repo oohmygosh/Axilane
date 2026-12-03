@@ -320,8 +320,13 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private enum HeadUnitOutput: Int {
         // Persisted in headUnitOutputV2. Append new modes after existing values.
         case browser, carLife, airPlay, tailing, ninebot, zeeho, ninebotSeven, ninebot43, zeehoSEPlus, zeehoAE2, cfmoto5, cfmoto62, cfmoto700MT, cfmoto800MT, cfmoto675SRR, benelliTRK, vogeDS800X, zontes368E, zontes368G, zontes703RR, qjSRT550, kove625X, moriniXCape1200, kove450Rally, kove800X, shouqu, zeehoAE4i, koveInstrument, zxmoto25, zxmoto26, ns150la, sundiroNS125LA
+        // Match upstream IDs without claiming its unsupported or unused slots (34, 36, 46).
+        case ns150gx25 = 32, zongshenRT150E = 33, kove650 = 35
+        case qjSaisai600RS = 37, cfmoto500SR = 38, vogeSR150C = 39, kove800XEasyConn = 40, kove800XTravel24 = 41
+        case kove450R = 42, kove450RR = 43, kove450RRHighPerf = 44, kove450RRManIsland2 = 45
+        case shouqu5 = 47, shouqu62 = 48
         // Display order is independent of the persisted raw values above.
-        static let menuOrder: [Self] = [.browser, .carLife, .airPlay, .ninebot43, .ninebot, .ninebotSeven, .tailing, .zeeho, .zeehoSEPlus, .zeehoAE2, .zeehoAE4i, .cfmoto5, .cfmoto62, .cfmoto700MT, .cfmoto800MT, .cfmoto675SRR, .shouqu, .ns150la, .sundiroNS125LA, .zxmoto25, .zxmoto26, .benelliTRK, .vogeDS800X, .zontes368E, .zontes368G, .zontes703RR, .qjSRT550, .kove625X, .koveInstrument, .moriniXCape1200, .kove450Rally, .kove800X]
+        static let menuOrder: [Self] = [.browser, .carLife, .airPlay, .ninebot43, .ninebot, .ninebotSeven, .tailing, .zeeho, .zeehoSEPlus, .zeehoAE2, .zeehoAE4i, .cfmoto5, .cfmoto62, .cfmoto700MT, .cfmoto800MT, .cfmoto675SRR, .cfmoto500SR, .shouqu, .shouqu5, .shouqu62, .ns150la, .sundiroNS125LA, .ns150gx25, .zongshenRT150E, .zxmoto25, .zxmoto26, .benelliTRK, .vogeDS800X, .vogeSR150C, .zontes368E, .zontes368G, .zontes703RR, .qjSRT550, .qjSaisai600RS, .kove625X, .koveInstrument, .moriniXCape1200, .kove450Rally, .kove800X, .kove650, .kove800XEasyConn, .kove800XTravel24, .kove450R, .kove450RR, .kove450RRHighPerf, .kove450RRManIsland2]
         var menuIndex: Int { Self.menuOrder.firstIndex(of: self)! }
         var isZXMoto: Bool { self == .zxmoto25 || self == .zxmoto26 }
         var zxmotoPresetAddress: String? {
@@ -387,6 +392,20 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             case .shouqu: return .shouqu
             case .ns150la: return .ns150la
             case .sundiroNS125LA: return .sundiroNS125LA
+            case .ns150gx25: return .ns150gx25
+            case .zongshenRT150E: return .zongshenRT150E
+            case .kove650: return .kove650
+            case .qjSaisai600RS: return .qjSaisai600RS
+            case .cfmoto500SR: return .cfmoto500SR
+            case .vogeSR150C: return .vogeSR150C
+            case .kove800XEasyConn: return .kove800XEasyConn
+            case .kove800XTravel24: return .kove800XTravel24
+            case .kove450R: return .kove450R
+            case .kove450RR: return .kove450RR
+            case .kove450RRHighPerf: return .kove450RRHighPerf
+            case .kove450RRManIsland2: return .kove450RRManIsland2
+            case .shouqu5: return .shouqu5
+            case .shouqu62: return .shouqu62
             default: return nil
             }
         }
@@ -427,7 +446,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     /// 仪表自己出画面时，本机预览只是额外负担：离开 App 后暂停解码，也不再开画中画。
     private var pausesLocalPreviewWhenInactive: Bool { outputMode == .zeehoSEPlus || outputMode == .zeehoAE4i }
     /// NS125LA 实车上，关闭音频能力时 iPhone 没有请求视频流。
-    private var audioRequiredForInstrument: Bool { outputMode == .sundiroNS125LA }
+    private var audioRequiredForInstrument: Bool { outputMode == .sundiroNS125LA || outputMode == .zongshenRT150E }
     private let carLifeAddressField = UITextField()
     private let carLifeStatus = StatusLabel()
     private func updateCarLifeStatus(_ message: String) {
@@ -1427,7 +1446,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         if let profile = outputMode.motorcycleProfile {
             config.motorcycleProfile = profile
-            if profile.transport == .erya {
+            if profile.usesEryaPorts {
                 config.eryaVideoPort = UInt16(eryaVideoPortField.text ?? "") ?? 0
                 config.eryaControlPort = UInt16(eryaControlPortField.text ?? "") ?? 0
             }
@@ -2448,13 +2467,15 @@ extension ReceiverViewController {
             (CWL("九号"), [.ninebot43, .ninebot, .ninebotSeven]),
             (CWL("台铃"), [.tailing]),
             (CWL("极核"), [.zeeho, .zeehoSEPlus, .zeehoAE2, .zeehoAE4i]),
-            (CWL("春风"), [.cfmoto5, .cfmoto62, .cfmoto700MT, .cfmoto800MT, .cfmoto675SRR]),
-            (CWL("首驱"), [.shouqu]),
-            (CWL("本田"), [.ns150la, .sundiroNS125LA]),
+            (CWL("春风"), [.cfmoto5, .cfmoto62, .cfmoto700MT, .cfmoto800MT, .cfmoto675SRR, .cfmoto500SR]),
+            (CWL("首驱"), [.shouqu, .shouqu5, .shouqu62]),
+            (CWL("本田"), [.ns150la, .sundiroNS125LA, .ns150gx25]),
+            (CWL("赛科龙"), [.zongshenRT150E]),
             (CWL("张雪"), [.zxmoto25, .zxmoto26]),
-            (CWL("贝纳利"), [.benelliTRK]), (CWL("无极"), [.vogeDS800X]),
+            (CWL("贝纳利"), [.benelliTRK]), (CWL("无极"), [.vogeDS800X, .vogeSR150C]),
             (CWL("升仕"), [.zontes368E, .zontes368G, .zontes703RR]),
-            (CWL("钱江"), [.qjSRT550]), (CWL("凯越"), [.kove625X, .koveInstrument, .kove450Rally, .kove800X]),
+            (CWL("钱江"), [.qjSRT550, .qjSaisai600RS]),
+            (CWL("凯越"), [.kove625X, .koveInstrument, .kove650, .kove450Rally, .kove450R, .kove450RR, .kove450RRManIsland2, .kove450RRHighPerf, .kove800X, .kove800XEasyConn, .kove800XTravel24]),
             (CWL("摩托莫里尼"), [.moriniXCape1200])
         ]
         headUnitOutput.groups = brands.map { ChoiceMenu.Group(title: $0.0, indices: $0.1.map(\.menuIndex)) }
@@ -3608,7 +3629,7 @@ extension ReceiverViewController {
                 guard let profile = outputMode.motorcycleProfile else { return [] }
                 var rows: [SettingsRow] = [.info(CWL("仪表画面"), profile.detail),
                     .field(CWL("仪表 IP 地址"), motorcycleAddressField, placeholder: profile.defaultAddress.isEmpty ? CWL("留空自动查找") : profile.defaultAddress), .note(motorcycleStatus)]
-                if profile.transport == .erya {
+                if profile.usesEryaPorts {
                     rows.append(.field(CWL("画面 TCP 端口"), eryaVideoPortField, placeholder: "11111"))
                     rows.append(.field(CWL("控制 TCP 端口"), eryaControlPortField, placeholder: "11113"))
                 }

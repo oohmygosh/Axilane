@@ -1,4 +1,5 @@
 {
+  "Axilane/Branding/AxilaneBrand.swift": "353b28d592ef9b5cf9d378b286c7197e6fd8f43fd948d78d33812ce8230090d1",
   ".githooks/pre-commit": "b69523e06b521e908403192d08da0f4b65ad6999bbffedb9c458fe3efb82e3b7",
   ".githooks/pre-push": "7d7f40869d57e805e98f8793c2e72b3c70a25d44b1f55f9e5b424a5f26377083",
   ".github/workflows/build-ios.yml": "d006a0266309849715cd3a70568e7b26d8d6627cf3e444207bb722f974d53243",
@@ -25,7 +26,7 @@
   "App/LocalDiagnosticLog.swift": "59a258160c26cfe2509b4a0afce5e5706b0838782708c188c65c755c887d52f1",
   "App/NativeReceiver.swift": "7270bf5c253c2b1a5764534ed60730d0efe77f494a0cce490e660912e13ef25f",
   "App/NinebotOutput.swift": "29dac1675862afbb09cf5c655a51ec320daf34fb5614bab6396ef83bb4897dca",
-  "App/ReceiverViewController.swift": "0bb4c3d94fc76ed98cd17d78d921502f82306e9c6e7c70aece1c0b0195b20b3e",
+  "App/ReceiverViewController.swift": "f09d163360a8c2beceb8c6e74aec669dc7c03c87814e4fb82128df5bc93e2b7b",
   "App/TailingConnection.swift": "36f75b9885f40152e61d5733c4c566b8b99614dd81f31410055920a950d9a487",
   "App/ZeehoOutput.swift": "a6fb85c8cf25c559023ed0bee9c480a9f237f09d677098a72aeb53b070b8cbde",
   "Axilane/Branding/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "1dd89872951b6e3139012b8656b341647c5bfc945afbd383c0ab2ccfabe7d829",
@@ -60,7 +61,7 @@
   "Tools/axilane-brand-paths.txt": "6db47496e5f491fd429a8beb01c0cba77a409cfe95eb183d55b7a856f562e149",
   "Tools/check_release.py": "8e980ce7e1968424a1fc7e8d43712507b3ec375e5fd5f5abd77c0e357910b206",
   "Tools/ConcurrencyAndHandlebarSmoke.swift": "90106399fdbcc0613ab9104a78c7847a099d18818521a059d6758fa8b3a0cc15",
-  "Tools/generate_project.py": "ed6d0f2267e5ab3a5aba844a9299a5bbb0bafd45e6d00dafafc77cb0b06c759a",
+  "Tools/generate_project.py": "1fe7d2b5668ab8330e7f762b190461ec5b7aa1404bf004173a01f42f3b69704b",
   "Tools/make_ios_update.py": "6ca225b7feb55e90b1f888bedc1459d50ddd5267102dc26aec32f7be71d30cb9",
   "Tools/sync_upstream.sh": "5196d0194bfe4bdd0a73c49f93debb25e4cab42ec95cee4d1ec86350008e8f59",
   "Tools/test_concurrency_handlebar.sh": "36de68f6254ba5c0172073c07c9d280dfe08629903a8692994026e41f4c8eb5a",
