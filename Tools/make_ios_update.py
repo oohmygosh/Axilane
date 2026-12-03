@@ -28,7 +28,7 @@ def main():
         if len(names) != 1:
             parser.error("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
-    if info.get("CFBundleDisplayName") != "Axilane":
+    if info.get("CFBundleName") != "Axilane":
         parser.error("expected a Axilane application")
     try:
         version, _, build_text = release_values(info)
