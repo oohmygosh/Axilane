@@ -10,12 +10,12 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 internal object AndroidUpdates {
-    const val REPO = "https://github.com/xmz28/CarWithin"
-    private const val API = "https://api.github.com/repos/xmz28/CarWithin/releases"
-    private const val MANIFEST = "update.json"
+    const val REPO = "https://github.com/oooooohmygad/Axilane"
+    private const val API = "https://api.github.com/repos/oooooohmygad/Axilane/releases"
+    private const val MANIFEST = "android-update.json"
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val RETRY = 15 * 60 * 1000L
-    private val safeTag = Regex("v[0-9]+(?:\\.[0-9]+){1,2}")
+    private val safeTag = Regex("android-v[0-9]+(?:\\.[0-9]+){3}")
     private val safeApk = Regex("[a-zA-Z0-9._-]+\\.apk")
     private val digest = Regex("[a-fA-F0-9]{64}")
 
@@ -51,8 +51,7 @@ internal object AndroidUpdates {
     }
 
     suspend fun inspect(): Update? = withContext(Dispatchers.IO) {
-        val latest = JSONObject(read("$API/latest", 1024 * 1024))
-        candidate(latest)?.let(::metadata)
+        candidates().firstOrNull()?.let(::metadata)
     }
 
     private fun candidates(): List<Candidate> {
@@ -89,7 +88,7 @@ internal object AndroidUpdates {
         val minSdk = json.optInt("minSdk", 26)
         val apk = json.getString("apkName")
         val sha256 = json.getString("sha256")
-        check(tag == "v$version" &&
+        check(tag == "android-v$version" &&
             build > 0 && minSdk >= 26 && safeApk.matches(apk) && digest.matches(sha256)
         ) { "Android 更新清单内容无效" }
         val download = "$REPO/releases/download/$tag/$apk"
@@ -109,7 +108,7 @@ internal object AndroidUpdates {
         val connection = URL(address).openConnection() as HttpsURLConnection
         connection.connectTimeout = 7000
         connection.readTimeout = 7000
-        connection.setRequestProperty("User-Agent", "CarWithin-Android/" + BuildConfig.VERSION_NAME)
+        connection.setRequestProperty("User-Agent", "Axilane-Android/" + BuildConfig.VERSION_NAME)
         try {
             check(connection.responseCode == 200) { "GitHub 返回 HTTP " + connection.responseCode }
             val bytes = connection.inputStream.use { stream ->
