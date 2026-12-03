@@ -45,6 +45,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.carwithin.ui.theme.AxilaneTheme
 import com.example.carwithin.ui.brand.PulseStartup
 import com.example.carwithin.ui.brand.PhoneDashboard
+import com.example.carwithin.ui.brand.OutputPicker
 import com.example.carwithin.ui.brand.PhoneConnectionSettings
 import com.example.carwithin.ui.brand.Group
 import com.example.carwithin.ui.brand.Rule
@@ -235,7 +236,7 @@ class MainActivity : ComponentActivity() {
                         val title = when (page) {
                             Page.HOME -> "Axilane"
                             Page.SETTINGS -> "设置"
-                            Page.OUTPUT -> "仪表投屏"
+                            Page.OUTPUT -> "连接设置"
                             Page.ABOUT -> "关于"
                             Page.HISTORY -> "版本记录"
                             Page.DIAGNOSTICS -> "诊断与实验"
@@ -482,20 +483,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Output(service: ProjectionService, state: ProjectionState) {
-        var showModels by remember { mutableStateOf(false) }
         Group("输出设置") {
-            Box {
-                Setting(Icons.Outlined.Share, Graphite, "当前输出", state.model.title,
-                    enabled = !state.connected && !state.connecting) { showModels = true }
-                DropdownMenu(showModels, { showModels = false }) {
-                    InstrumentModel.entries.forEach { model ->
-                        DropdownMenuItem(text = { Text(model.title) }, onClick = {
-                            service.selectModel(model)
-                            showModels = false
-                        })
-                    }
-                }
-            }
+            OutputPicker(state.model, !state.connected && !state.connecting, service::selectModel)
             Rule()
             Setting(Icons.Outlined.CheckCircle, Instrument, state.connection)
             if (!state.connected && !state.connecting) {
