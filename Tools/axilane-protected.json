@@ -2,7 +2,7 @@
   ".githooks/pre-commit": "b69523e06b521e908403192d08da0f4b65ad6999bbffedb9c458fe3efb82e3b7",
   ".githooks/pre-push": "7d7f40869d57e805e98f8793c2e72b3c70a25d44b1f55f9e5b424a5f26377083",
   ".github/workflows/build-ios.yml": "d006a0266309849715cd3a70568e7b26d8d6627cf3e444207bb722f974d53243",
-  ".github/workflows/sync-upstream.yml": "283d213c3f199474f3364c9640f23e51119a83375926e5e85d7262a65c21eb70",
+  ".github/workflows/sync-upstream.yml": "fbcbf7605756d1c9cf76740f99d4f57c342546b86645bd9cca2003343e30080d",
   ".gitignore": "10353deede359765c69737da404dd10dd69d34147cdfb4a342f067d55b1cdfea",
   "android/app/src/main/res/drawable-nodpi/carwithin_ios_icon.png": "1dd89872951b6e3139012b8656b341647c5bfc945afbd383c0ab2ccfabe7d829",
   "android/app/src/main/res/drawable/ic_launcher_background.xml": "cc676fdd4231b20c663f229268c84efe77ac716b42afe8f4cbdeb48644e7c081",
@@ -52,7 +52,7 @@
   "Branding/Axilane/mobile.svg": "86fd64ac9b02473f5e2e279a3f47cb55caf924de9fc8780a0551e46f4b052dcf",
   "Branding/Axilane/README.md": "baeebff85e9b6c560e6804b4614dd2dda102d5d13a5eb31a470342e81e818307",
   "Branding/Axilane/startup.svg": "6b1812cb0eedff4d1e8ed3f92b47057da934af1b06d7bb8a751d496018460eb0",
-  "build_ipa.sh": "f906ace47e58f663464c80417e2f434c1898dd4bf24a696ffe3c85e8b6a2f59e",
+  "build_ipa.sh": "d764fcb8cabd93587f40907b9ddc8b10ecf4af244fb7ca57dea64d2df5c279d7",
   "publish_local.sh": "1e6b8d911178869a192a3aab611326cc426769f66d62d9124f8089951025455e",
   "Sources/TDSCarKitCore/Axilane/BMS/BMSHuangjin.swift": "63d0a76163536c57cb8b7c27a5f63c2e86a74f729e8af8a00b4c2eeab4d38ba7",
   "Sources/TDSCarKitCore/BMSFamily.swift": "76e499d6220dda24dfee4ab55d872b1c68a23bc4ae28607d7dc41c740e422bcc",
@@ -62,9 +62,12 @@
   "Tools/ConcurrencyAndHandlebarSmoke.swift": "90106399fdbcc0613ab9104a78c7847a099d18818521a059d6758fa8b3a0cc15",
   "Tools/generate_project.py": "ed6d0f2267e5ab3a5aba844a9299a5bbb0bafd45e6d00dafafc77cb0b06c759a",
   "Tools/make_ios_update.py": "6ca225b7feb55e90b1f888bedc1459d50ddd5267102dc26aec32f7be71d30cb9",
-  "Tools/sync_upstream.sh": "1af0949843370b8c333b78056e2a739e666bc468ac7e438b516fff32834aab3b",
+  "Tools/sync_upstream.sh": "5196d0194bfe4bdd0a73c49f93debb25e4cab42ec95cee4d1ec86350008e8f59",
   "Tools/test_concurrency_handlebar.sh": "36de68f6254ba5c0172073c07c9d280dfe08629903a8692994026e41f4c8eb5a",
   "Tools/UpdateSmoke.swift": "37196065c21d5e8083c5a272a3cf5e714e5bb4aeffee91f9e415ac46a0ee0638",
   "Tools/verify_axilane.py": "877833c1498732dd885ea4666346961374cbb61cf1c912715bbb5d89aff28e07",
-  "Tools/verify_public.py": "955ff2fb4e81e161542e50a411b59af15dff108b9faf82410198e46b60cf2cd9"
+  "Tools/verify_public.py": "955ff2fb4e81e161542e50a411b59af15dff108b9faf82410198e46b60cf2cd9",
+  "Axilane/Integration/overlay.py": "e788993a5a42ca0498ffda566e0666db31ceead2aa41471c31a54a312a558037",
+  "Axilane/Integration/test_overlay.py": "1a6ec6c70f675cad513f67900a3f12bf128d8aab621075d11aa6863545813e50",
+  "Axilane/Sync/sync.sh": "6ecc3e41789a92b7fcd200cbd843b7e5bdc7a91bb55db16c81022c07273e6560"
 }

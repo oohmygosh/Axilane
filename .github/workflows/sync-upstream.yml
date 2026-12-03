@@ -3,24 +3,184 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Axilane/Integration/overlay.py'
+      - 'Axilane/Integration/test_overlay.py'
+      - 'Axilane/Sync/**'
+      - 'Tools/sync_upstream.sh'
+      - '.github/workflows/sync-upstream.yml'
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 concurrency:
   group: axilane-upstream-sync
   cancel-in-progress: false
 jobs:
-  sync:
+  mirror:
     if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      base: ${{ steps.mirror.outputs.base }}
+      upstream: ${{ steps.mirror.outputs.upstream }}
+      ready: ${{ steps.mirror.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
-      - name: Mirror upstream and prepare reviewable merge
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
+      - name: Test trusted integration engine
+        run: python3 Axilane/Integration/test_overlay.py
+      - name: Capture custom overlay and mirror complete upstream tree
+        id: mirror
         run: bash Tools/sync_upstream.sh
+
+  ios:
+    needs: mirror
+    if: needs.mirror.outputs.ready == 'true'
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      candidate: ${{ steps.assemble.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.mirror.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble isolated product candidate
+        id: assemble
+        env:
+          BASE: ${{ needs.mirror.outputs.base }}
+          UPSTREAM: ${{ needs.mirror.outputs.upstream }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin refs/heads/upstream-sync
+          git cat-file -e "$UPSTREAM^{commit}"
+          mkdir -p "$RUNNER_TEMP/axilane-integration"
+          candidate=$(python3 Axilane/Integration/overlay.py assemble --main "$BASE" --upstream "$UPSTREAM" --report "$RUNNER_TEMP/axilane-integration/report.json")
+          git show "$BASE:Tools/verify_public.py" | python3 - --tree "$candidate"
+          git checkout --detach "$candidate"
+          python3 Tools/generate_project.py
+          git add -- Axilane.xcodeproj
+          candidate=$(python3 Axilane/Integration/overlay.py finalize --candidate "$candidate")
+          git checkout --detach "$candidate"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+      - name: Verify source, legacy compatibility and version
+        run: |
+          python3 Tools/verify_public.py --history HEAD
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_axilane.py
+          python3 Tools/check_release.py
+          python3 Tools/verify_legacy62.py
+      - name: Axilane regression tests
+        run: |
+          bash Tools/test_bms.sh
+          bash Tools/test_concurrency_handlebar.sh
+          bash Tools/test_motorcycle.sh
+          bash Tools/test_zeeho_control.sh
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift Axilane/Release/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
+      - name: Build identity-free iOS IPA
+        run: |
+          bash build_ipa.sh --public
+          git diff --exit-code
+      - name: Bundle exact validated candidate
+        env:
+          CANDIDATE: ${{ steps.assemble.outputs.candidate }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git update-ref refs/heads/axilane-tested-candidate "$CANDIDATE"
+          git bundle create "$RUNNER_TEMP/axilane-candidate.bundle" refs/heads/axilane-tested-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: axilane-tested-candidate
+          path: ${{ runner.temp }}/axilane-candidate.bundle
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: axilane-integration-report
+          path: ${{ runner.temp }}/axilane-integration/report.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  android:
+    needs: [mirror, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.mirror.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: axilane-tested-candidate
+          path: ${{ runner.temp }}/axilane-tested
+      - name: Checkout the identical candidate
+        env:
+          CANDIDATE: ${{ needs.ios.outputs.candidate }}
+        run: |
+          git fetch "$RUNNER_TEMP/axilane-tested/axilane-candidate.bundle" refs/heads/axilane-tested-candidate
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git checkout --detach "$CANDIDATE"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install required Android platform
+        run: sdkmanager --install "platforms;android-37"
+      - name: Android build and unit tests
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+
+  promote:
+    needs: [mirror, ios, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.mirror.outputs.base }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: axilane-tested-candidate
+          path: ${{ runner.temp }}/axilane-tested
+      - name: Promote tested tree without executing candidate scripts
+        env:
+          BASE: ${{ needs.mirror.outputs.base }}
+          UPSTREAM: ${{ needs.mirror.outputs.upstream }}
+          CANDIDATE: ${{ needs.ios.outputs.candidate }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for sha in "$BASE" "$UPSTREAM" "$CANDIDATE"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          done
+          git fetch "$RUNNER_TEMP/axilane-tested/axilane-candidate.bundle" refs/heads/axilane-tested-candidate
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git merge-base --is-ancestor "$BASE" "$CANDIDATE"
+          git merge-base --is-ancestor "$UPSTREAM" "$CANDIDATE"
+          test "$(git show "$CANDIDATE:Axilane/Integration/overlay-state.json" | python3 -c 'import json,sys;print(json.load(sys.stdin)["integratedUpstream"])')" = "$UPSTREAM"
+          test "$(git rev-parse "$CANDIDATE:Upstream/CarWithin")" = "$(git rev-parse "$UPSTREAM^{tree}")"
+          git diff --exit-code "$BASE" "$CANDIDATE" -- .github/workflows Axilane/Sync Axilane/Integration/overlay.py Axilane/Integration/test_overlay.py Tools/sync_upstream.sh Tools/verify_public.py
+          python3 Tools/verify_public.py --history "$CANDIDATE"
+          python3 Tools/verify_public.py --tree "$CANDIDATE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test "$(git ls-remote origin refs/heads/upstream-sync | cut -f1)" = "$UPSTREAM"
+          git push origin "$CANDIDATE:refs/heads/main"
+          printf 'Promoted tested Axilane candidate %s on upstream %s\n' "$CANDIDATE" "$UPSTREAM" >> "$GITHUB_STEP_SUMMARY"
