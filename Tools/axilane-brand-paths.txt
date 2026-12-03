@@ -26,3 +26,15 @@ android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 android/app/src/main/java/com/example/carwithin/ui/brand/PulseStartup.kt
 android/app/src/main/java/com/example/carwithin/ui/brand/PhoneDashboard.kt
 android/app/src/main/java/com/example/carwithin/ui/brand/PhoneSettings.kt
+android/app/src/main/java/com/example/carwithin/ui/brand/OutputPicker.kt
+android/app/src/main/java/com/example/carwithin/feature/output/Ae4iProfile.java
+android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt
+Axilane/Sync/mirror.py
+Axilane/Sync/test_mirror.py
+Axilane/Release/next_version.py
+Axilane/Release/test_next_version.py
+Axilane/Release/prepare_ios_version.py
+Axilane/Release/android_manifest.py
+Tools/build_android.sh
+.github/workflows/release-platforms.yml
+.github/workflows/release-ios.yml
