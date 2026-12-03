@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.example.carwithin.R
+import com.example.carwithin.ui.theme.PulseDesign
 
 // Axilane-owned presentation only. Callers retain all state and actions.
 internal val Instrument = UiColor(0xFF2458C5)
@@ -39,7 +40,7 @@ internal fun Group(title: String? = null, content: @Composable ColumnScope.() ->
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (title != null) Text(title, Modifier.padding(horizontal = 12.dp),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+        Surface(shape = RoundedCornerShape(PulseDesign.groupRadius.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth(), content = content)
         }
     }
@@ -68,7 +69,7 @@ internal fun Setting(
             else -> scheme.tertiary
         }
         val tileColor = iconColor.copy(alpha = if (enabled) .12f else .06f)
-        Box(Modifier.size(36.dp).background(tileColor, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(PulseDesign.iconSize.dp).background(tileColor, RoundedCornerShape(PulseDesign.iconRadius.dp)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = iconColor.copy(alpha = if (enabled) 1f else .55f), modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f)) {
