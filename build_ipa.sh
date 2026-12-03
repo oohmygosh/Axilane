@@ -68,21 +68,3 @@ fi
 mv -f "$stage/$ipa_name" "$root/build/$ipa_name"
 echo "IPA: $root/build/$ipa_name"
 
-# --- Android APK: same release identity as the IPA above. ---
-apk_name="Axilane-Android-${release_version}.apk"
-if [[ -d "$root/android" ]]; then
-    if [[ ! -f "$root/android/local.properties" && -z "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ]]; then
-        printf 'sdk.dir=%s\n' "$HOME/Library/Android/sdk" > "$root/android/local.properties"
-    fi
-    ( cd "$root/android" && ./gradlew :app:assembleDebug --console=plain ) > "$root/build/Axilane-apk.log" 2>&1 || {
-        echo "APK build failed. Full log: $root/build/Axilane-apk.log" >&2
-        tail -n 40 "$root/build/Axilane-apk.log" >&2
-        exit 1
-    }
-    src="$root/android/app/build/outputs/apk/debug/app-debug.apk"
-    [[ -f "$src" ]] || { echo "APK not found at $src" >&2; exit 1; }
-    cp -f "$src" "$root/build/$apk_name"
-    echo "APK: $root/build/$apk_name"
-else
-    echo "APK skipped: android/ module absent" >&2
-fi
