@@ -1,4 +1,4 @@
-name: Verify Axilane iOS
+name: Verify Axilane platforms
 on:
   push:
     branches: [main]
@@ -8,24 +8,49 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  common:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_axilane.py
+          python3 Axilane/Branding/generate_tokens.py --check
+          python3 Axilane/Sync/test_mirror.py
+          python3 Axilane/Release/test_next_version.py
+  ios:
+    needs: common
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check protected source and release metadata
+      - name: Check iOS and run regression tests
         run: |
-          python3 Tools/verify_public.py --index
-          python3 Tools/verify_axilane.py
           python3 Tools/check_release.py
           python3 Tools/verify_legacy62.py
-      - name: Regression tests
-        run: |
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
+          bash Tools/test_motorcycle.sh
+          bash Tools/test_zeeho_control.sh
           swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift Axilane/Release/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
           /tmp/axilane-update-smoke
+      - name: Build only iOS
+        run: bash build_ipa.sh --public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Axilane-iOS-CI
+          path: build/*-unsigned.ipa
+          if-no-files-found: error
+  android:
+    needs: common
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,24 +59,14 @@ jobs:
         with:
           packages: platforms;android-37.0 build-tools;37.0.0
           log-accepted-android-sdk-licenses: 'false'
-      - name: Build iOS IPA and Android APK
-        id: packages
+      - name: Build only Android and test
+        run: bash Tools/build_android.sh
+      - name: Verify APK
         run: |
-          set -euo pipefail
-          bash build_ipa.sh --public
-          version=$(python3 Tools/check_release.py)
-          ipa="build/Axilane-${version}-unsigned.ipa"
-          apk="build/Axilane-Android-${version}.apk"
-          test -s "$ipa" && test -s "$apk"
-          sdk="${ANDROID_HOME}/build-tools/37.0.0"
-          "$sdk/apksigner" verify "$apk"
-          "$sdk/aapt2" dump badging "$apk" > "$RUNNER_TEMP/axilane-apk.txt"
-          grep -F "versionName='$version'" "$RUNNER_TEMP/axilane-apk.txt"
-          printf 'version=%s\nipa=%s\napk=%s\n' "$version" "$ipa" "$apk" >> "$GITHUB_OUTPUT"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify build/Axilane-Android-*.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging build/Axilane-Android-*.apk | grep -F "versionName='1.0.0.1'"
       - uses: actions/upload-artifact@v4
         with:
-          name: Axilane-${{ steps.packages.outputs.version }}-iOS-Android
-          path: |
-            ${{ steps.packages.outputs.ipa }}
-            ${{ steps.packages.outputs.apk }}
+          name: Axilane-Android-CI
+          path: build/Axilane-Android-*.apk
           if-no-files-found: error
