@@ -10,6 +10,7 @@ xcrun clang -c "$root/Sources/CTDSCarKitCrypto/DLSecp256k1.c" \
 xcrun swiftc -swift-version 5 -parse-as-library \
   -import-objc-header "$root/Sources/CTDSCarKitCrypto/include/TDSCarKitCrypto.h" \
   "$root"/Sources/TDSCarKitCore/*.swift "$root"/Sources/TDSCarKitCore/Vendor/BigInt/*.swift \
+  "$root"/Sources/TDSCarKitCore/Axilane/BMS/*.swift \
   "$root"/App/{MediaSockets,CarPlayAudio,CarPlayMediaSession,KoveVideoSourceLease}.swift \
   "$root"/App/{TailingSocket,TailingProtocol,TailingDisplayProfile,Zeeho62MediaSize}.swift \
   "$root"/App/{NinebotProtocol,NinebotH264Encoder,TailingH264Decoder}.swift \

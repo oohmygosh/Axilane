@@ -120311,10 +120311,10 @@ index 0000000..cdb82cf
 +"$work_dir/kove-media-test" "$@"
 diff --git a/Tools/test_kove450rr_source.sh b/Tools/test_kove450rr_source.sh
 new file mode 100755
-index 0000000..eaf29ac
+index 0000000..7ad0ea6
 --- /dev/null
 +++ b/Tools/test_kove450rr_source.sh
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,18 @@
 +#!/bin/bash
 +set -euo pipefail
 +root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -120327,6 +120327,7 @@ index 0000000..eaf29ac
 +xcrun swiftc -swift-version 5 -parse-as-library \
 +  -import-objc-header "$root/Sources/CTDSCarKitCrypto/include/TDSCarKitCrypto.h" \
 +  "$root"/Sources/TDSCarKitCore/*.swift "$root"/Sources/TDSCarKitCore/Vendor/BigInt/*.swift \
++  "$root"/Sources/TDSCarKitCore/Axilane/BMS/*.swift \
 +  "$root"/App/{MediaSockets,CarPlayAudio,CarPlayMediaSession,KoveVideoSourceLease}.swift \
 +  "$root"/App/{TailingSocket,TailingProtocol,TailingDisplayProfile,Zeeho62MediaSize}.swift \
 +  "$root"/App/{NinebotProtocol,NinebotH264Encoder,TailingH264Decoder}.swift \

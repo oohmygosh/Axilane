@@ -1566,7 +1566,7 @@
       "base": null,
       "custom": {
         "mode": "100755",
-        "sha": "eaf29acbe38a68e4e2702c6cb2b46220f96f7d02"
+        "sha": "7ad0ea6273a64bec9ded04bbd056b9df11822aa1"
       },
       "path": "Tools/test_kove450rr_source.sh"
     },
