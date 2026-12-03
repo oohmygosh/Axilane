@@ -59,7 +59,7 @@
   "Sources/TDSCarKitCore/BMSFamily.swift": "76e499d6220dda24dfee4ab55d872b1c68a23bc4ae28607d7dc41c740e422bcc",
   "Sources/TDSCarKitCore/BMSReadOnlyProtocol.swift": "c3de904ac7be27d38589ded255a6bc610bd8b82323346b72b529d36b96f9d989",
   "Tools/ConcurrencyAndHandlebarSmoke.swift": "90106399fdbcc0613ab9104a78c7847a099d18818521a059d6758fa8b3a0cc15",
-  "Tools/UpdateSmoke.swift": "37196065c21d5e8083c5a272a3cf5e714e5bb4aeffee91f9e415ac46a0ee0638",
+  "Tools/UpdateSmoke.swift": "0ad1b11a3faf76ba6193546295b75ffd2cf32971a4e1d77b732b9c6052ce5f95",
   "Tools/axilane-brand-paths.txt": "4740cbcbe706e72fd128bc2b12d9196520902f3826d3b1ef377ea32f4773821a",
   "Tools/build_android.sh": "c6c1b539a3cd3ef01a318bce84341f87f7b84ac07810355c24e191ae21fe09f7",
   "Tools/check_release.py": "8e980ce7e1968424a1fc7e8d43712507b3ec375e5fd5f5abd77c0e357910b206",
