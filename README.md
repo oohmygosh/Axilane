@@ -1,4 +1,4 @@
-<p align="center"><img src="Branding/Axilane/hero.svg" alt="Axilane Pulse" width="100%"></p>
+<p align="center"><img src="Branding/Axilane/mark.svg" alt="Axilane" width="100"></p>
 
 <h1 align="center">Axilane Pulse</h1>
 <p align="center"><strong>手机 · 车机 · 一体互联</strong></p>
@@ -11,13 +11,21 @@ Axilane 是面向智能出行场景的开源互联项目，以移动端为入口
 
 ## 双平台移动体验 · Axilane iOS / Android
 
-![Axilane iOS 与 Android](Branding/Axilane/mobile.svg)
+<p align="center"><img src="Branding/Axilane/axilane-dual-phone-showcase.png" alt="Axilane iOS / Axilane Android 双平台移动端产品展示" width="100%"></p>
 
 面向 iPhone、iPad 与 Android 设备，构建一致的品牌体验。各平台支持的连接方式、车型及功能以对应客户端实际版本为准。
 
 ## 智能互联 · Axilane Connect / Auto
 
+<p align="center"><img src="Branding/Axilane/axilane-auto-connect-showcase.png" alt="Axilane Connect 与 Axilane Auto 车载互联场景" width="100%"></p>
+
 Axilane Connect 代表设备发现、连接与会话管理、音视频传输及控制的互联方向；Axilane Auto 则代表面向车机与仪表的产品体验愿景。
+
+## 跨端界面体验 · UI Samples
+
+<p align="center"><img src="Branding/Axilane/axilane-dual-ui-showcase.png" alt="Axilane 移动端与车机端界面设计示例" width="100%"></p>
+
+从手机端的设备连接与管理，到车机端的导航、音乐、电话和应用入口，Axilane 以统一的视觉语言呈现跨端互联的设计愿景。图中界面为产品概念，实际可用功能以客户端版本为准。
 
 ### 核心功能
 
