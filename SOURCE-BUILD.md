@@ -1,6 +1,6 @@
 # 源码构建说明 / Build from source
 
-当前完整源码对应 Axilane **1.0.0.1**。应用版本与构建号仅来自 `App/Info.plist`。推荐运行 `bash build_ipa.sh`，输出 `build/Axilane-1.0.0.1-unsigned.ipa`。后续修复仅递增 Build，并追加 CHANGELOG.md。系统标准版本为 1.0.0；上游基线为 CarWithin 1.0.7。
+版本由平台独立标签与记录基线决定。常规构建使用当前版本，CI 计算候选版本，发布流程注入分配的版本。
 
 需要 Xcode，最低部署目标为 iOS/iPadOS 16.0。项目包含中英文界面资源、浏览器接收页、支持名单资源及完整第三方许可。请从同一版本的标签或源码附件构建，不混用其他版本的 Swift 文件和资源。
 
@@ -19,9 +19,21 @@ English: use the same source revision and bundled resources. Run the commands ab
 
 The combined distribution is AGPL-3.0-only. See `LICENSE`, `THIRD_PARTY_NOTICES.txt`, `LICENSES`, `ThirdParty`, `App/KCP-LICENSE.txt` and `App/ANTBMS-LICENSE.txt`.
 
-Public unsigned builds must specify PRODUCT_BUNDLE_IDENTIFIER=com.hanlinzhou.SameDeviceCarPlayPoC. The maintainer device build uses com.xmz28.SameDeviceCarPlayPoC independently; App/Info.plist remains the sole version source.
+Public unsigned builds use com.hanlinlin.axilane and the corresponding ProjectionWidget identifier.
 
 
 ## Axilane identity and versions
 
 Official iOS and Android identity: com.hanlinlin.axilane. A new identity is a separate installation, not an in-place update of old packages. Local build scripts read the current platform tag or recorded baseline; CI builds the next candidate version without allocating a tag. Official releases use the allocated platform version for package metadata, filename, display and update manifest. Upstream snapshots and historical migration records remain unchanged.
+
+## Android official release signing
+
+Use a personally controlled key, not the CI debug key. If an official APK with the new application ID has already been distributed, reuse its original signing key. Otherwise, create a fresh key outside the repository using a trusted local computer:
+
+```sh
+umask 077
+keytool -genkeypair -keystore axilane-release.jks -storetype PKCS12 -alias axilane -keyalg RSA -keysize 3072 -validity 10958 -dname "CN=hanlinlin, O=Axilane"
+```
+
+Keep an encrypted offline backup of the keystore and passwords. Never commit the key, send it in chat, or publish its Base64 encoding. Store the Base64 encoding of the keystore in GitHub Actions secret AXILANE_ANDROID_KEYSTORE_B64, the keystore password in AXILANE_ANDROID_STORE_PASSWORD, and the key password in AXILANE_ANDROID_KEY_PASSWORD (PKCS12 normally uses the same password for both). Use the repository's Settings > Secrets and variables > Actions. The official release workflow builds the Release variant and signs outside Gradle, verifies package identity/version and signature, then generates the update manifest. Debug CI artifacts are test-only; do not publish them as official APKs. Install a stable-signed candidate for device testing before official publication. Keep the same signing key for all future versions.
+

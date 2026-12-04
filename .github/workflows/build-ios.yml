@@ -77,6 +77,24 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify build/Axilane-Android-*.apk
           test -f build/Axilane-Android-*.apk
+      - name: Verify independent release signing using disposable test key
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          export AXILANE_KEYSTORE="$temp/test-only.jks"
+          export AXILANE_STORE_PASSWORD=$(openssl rand -hex 24)
+          export AXILANE_KEY_PASSWORD="$AXILANE_STORE_PASSWORD"
+          echo "::add-mask::$AXILANE_STORE_PASSWORD"
+          keytool -genkeypair -alias axilane -keyalg RSA -keysize 3072 -validity 2 -storetype PKCS12 -keystore "$AXILANE_KEYSTORE" -storepass:env AXILANE_STORE_PASSWORD -keypass:env AXILANE_KEY_PASSWORD -dname 'CN=Axilane CI Test Only' >/dev/null 2>&1
+          version=$(python3 Axilane/Release/next_version.py android)
+          # Preserve CI debug artifact; never upload the disposable release-signing test APK.
+          mkdir -p "$temp/debug"
+          mv "build/Axilane-Android-$version.apk" "$temp/debug/"
+          bash Tools/build_android_release.sh "$version"
+          python3 Axilane/Release/android_manifest.py "$version" "build/Axilane-Android-$version.apk" > "$temp/android-update.json"
+          rm "build/Axilane-Android-$version.apk"
+          mv "$temp/debug/Axilane-Android-$version.apk" build/
       - uses: actions/upload-artifact@v4
         with:
           name: Axilane-Android-CI

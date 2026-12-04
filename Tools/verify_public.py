@@ -8,7 +8,7 @@ from pathlib import PurePosixPath, Path
 
 ROOT = Path.cwd() if __file__ == "<stdin>" else Path(__file__).resolve().parents[1]
 DIRS = {'bundledidentity', 'identityimport', '.local', 'offline-mfi', 'mfi', 'xcuserdata'}
-SUFFIXES = {'.p12', '.p8', '.pk8', '.p7b', '.cer', '.pem', '.key', '.x963', '.mobileprovision', '.provisionprofile'}
+SUFFIXES = {'.jks', '.keystore', '.p12', '.p8', '.pk8', '.p7b', '.cer', '.pem', '.key', '.x963', '.mobileprovision', '.provisionprofile'}
 NAMES = {'private.x963', 'identity.pk8', 'certificate.p7b', 'leaf.cer'}
 
 def forbidden(name):

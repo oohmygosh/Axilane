@@ -20,7 +20,11 @@ on:
         type: boolean
         required: true
     secrets:
-      ANDROID_DEBUG_KEYSTORE_B64:
+      AXILANE_ANDROID_KEYSTORE_B64:
+        required: false
+      AXILANE_ANDROID_STORE_PASSWORD:
+        required: false
+      AXILANE_ANDROID_KEY_PASSWORD:
         required: false
 permissions:
   contents: read
@@ -68,29 +72,51 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platforms;android-37.0 build-tools;37.0.0
-      - name: Restore stable Android signing identity when publishing
-        if: inputs.publish
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
-        run: |
-          set -euo pipefail
-          test -n "$KEYSTORE_B64" || { echo 'Set ANDROID_DEBUG_KEYSTORE_B64 to the existing stable Android debug keystore before publishing.'; exit 1; }
-          umask 077
-          mkdir -p "$HOME/.android"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
-      - name: Validate and build Android
+      - name: Validate and allocate Android version
+        id: version
         run: |
           python3 Tools/verify_axilane.py
           python3 Axilane/Branding/generate_tokens.py --check
           version=$(python3 Axilane/Release/next_version.py android)
-          bash Tools/build_android.sh "$version"
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+      - name: Build with independent official signing key
+        if: inputs.publish
+        env:
+          KEYSTORE_B64: ${{ secrets.AXILANE_ANDROID_KEYSTORE_B64 }}
+          AXILANE_STORE_PASSWORD: ${{ secrets.AXILANE_ANDROID_STORE_PASSWORD }}
+          AXILANE_KEY_PASSWORD: ${{ secrets.AXILANE_ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$AXILANE_STORE_PASSWORD" && test -n "$AXILANE_KEY_PASSWORD" || { echo 'Configure all three AXILANE_ANDROID signing secrets before publishing.'; exit 1; }
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          export AXILANE_KEYSTORE="$temp/axilane-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$AXILANE_KEYSTORE"
+          unset KEYSTORE_B64
+          bash Tools/build_android_release.sh "$VERSION"
+      - name: Build test-only APK
+        if: ${{ !inputs.publish }}
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: bash Tools/build_android.sh "$VERSION"
+      - name: Verify and prepare Android package
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
           mkdir -p release-assets
-          cp "build/Axilane-Android-$version.apk" release-assets/
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "release-assets/Axilane-Android-$version.apk"
-          python3 Axilane/Release/android_manifest.py "$version" "release-assets/Axilane-Android-$version.apk" > release-assets/android-update.json
-          printf 'Axilane Android %s (debug-signed APK; installation signature must match)\n' "$version" > release-assets/notes.txt
-          echo "android-v$version" > release-assets/tag.txt
+          cp "build/Axilane-Android-$VERSION.apk" release-assets/
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "release-assets/Axilane-Android-$VERSION.apk"
+          python3 Axilane/Release/android_manifest.py "$VERSION" "release-assets/Axilane-Android-$VERSION.apk" > release-assets/android-update.json
+          if [[ "$PUBLISH" == true ]]; then
+            printf 'Axilane Android %s (independent release signing key; new installation identity)\n' "$VERSION" > release-assets/notes.txt
+          else
+            printf 'Axilane Android %s (test-only debug-signed APK; do not distribute as an official release)\n' "$VERSION" > release-assets/notes.txt
+          fi
+          echo "android-v$VERSION" > release-assets/tag.txt
       - uses: actions/upload-artifact@v4
         with:
           name: android-release

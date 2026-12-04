@@ -7,6 +7,8 @@ IdentityImport/
 .env.*
 !.env.example
 *.p12
+*.jks
+*.keystore
 *.p8
 *.pk8
 *.p7b

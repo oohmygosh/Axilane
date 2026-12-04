@@ -42,3 +42,4 @@ Axilane/Identity
 Axilane/Release/version-baselines.json
 Tools/verify_identity.py
 Tools/verify_android_apk.py
+Tools/build_android_release.sh
