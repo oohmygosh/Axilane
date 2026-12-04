@@ -36,7 +36,7 @@ internal fun PhoneConnectionSettings(
             Setting(Icons.Outlined.Settings, Graphite, "画面帧率", "${state.fps} FPS",
                 enabled = idle) { expanded = true }
             DropdownMenu(expanded, { expanded = false }) {
-                listOf(20, 25, 30).forEach { fps ->
+                listOf(20, 30, 60).forEach { fps ->
                     DropdownMenuItem(text = { Text("$fps FPS") }, onClick = {
                         expanded = false
                         onFps(fps)
@@ -44,7 +44,7 @@ internal fun PhoneConnectionSettings(
                 }
             }
         }
-        Text("帧率适用于本机 CarLife 与九号 5 寸；其他仪表使用各自的预设。",
+        Text("本机 CarLife 请求帧率；九号 5 寸输出最高 30 FPS，其他仪表使用各自预设。",
             Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
