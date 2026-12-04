@@ -21,6 +21,7 @@ jobs:
           python3 Axilane/Branding/generate_tokens.py --check
           python3 Axilane/Sync/test_mirror.py
           python3 Axilane/Release/test_next_version.py
+          python3 Tools/verify_android_apk.py --self-test
   ios:
     needs: common
     runs-on: macos-15
