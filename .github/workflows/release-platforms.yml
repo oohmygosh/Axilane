@@ -43,7 +43,7 @@ jobs:
           python3 Axilane/Release/test_next_version.py
           version=$(python3 Axilane/Release/next_version.py ios)
           python3 Axilane/Release/prepare_ios_version.py "$version"
-          bash build_ipa.sh --public
+          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public
           mkdir -p release-assets
           cp "build/Axilane-${version}-unsigned.ipa" release-assets/
           printf 'Axilane iOS %s\n' "$version" > release-assets/notes.txt
@@ -118,9 +118,26 @@ jobs:
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release already exists: $tag"; exit 1
             fi
+            case "$tag" in
+              ios-v*) version=${tag#ios-v}; manifest="$dir/ios-update.json"; package="$dir/Axilane-$version-unsigned.ipa" ;;
+              android-v*) version=${tag#android-v}; manifest="$dir/android-update.json"; package="$dir/Axilane-Android-$version.apk" ;;
+              *) exit 1 ;;
+            esac
+            test -s "$manifest" && test -s "$package"
+            python3 - "$manifest" "$package" "$tag" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          m,p,tag=sys.argv[1:]; data=json.loads(Path(m).read_text()); package=Path(p)
+          assert data["releaseTag"] == tag
+          assert data.get("version",data.get("versionName")) == tag.split("-v",1)[1]
+          assert data.get("ipaName",data.get("apkName")) == package.name
+          assert data["size"] == package.stat().st_size
+          assert data["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
+          assert data.get("bundleIdentifier",data.get("applicationId")) == "com.hanlinlin.axilane"
+          PY
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
             if [[ "$PUBLISH" == true ]]; then
               shopt -s nullglob
-              gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
+              gh release create "$tag" "$manifest" "$package" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
             fi
           done

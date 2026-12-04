@@ -155,41 +155,7 @@ edit("Tools/UpdateSmoke.swift",lambda s:rep(rep(s,'"platform": "ios",\n         
 android_updates="android/app/src/main/java/com/hanlinlin/axilane/AndroidUpdates.kt"
 edit(android_updates,lambda s:rep(s,'        val version = json.getString("versionName")','''        check(json.optString("applicationId") == BuildConfig.APPLICATION_ID) { "更新包应用标识不一致，请使用新标识版本" }
         val version = json.getString("versionName")'''))
-# CI explicitly allocates a candidate version from each platform's tag history without creating tags.
-wf=".github/workflows/build-ios.yml"
-def ci(s):
-    s=s.replace("          persist-credentials: false","          persist-credentials: false\n          fetch-depth: 0")
-    s=rep(s,"          bash build_ipa.sh --public",'''          version=$(python3 Axilane/Release/next_version.py ios)
-          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public
-          test -f "build/Axilane-$version-unsigned.ipa"''')
-    s=rep(s,"        run: bash Tools/build_android.sh",'''        run: |
-          version=$(python3 Axilane/Release/next_version.py android)
-          bash Tools/build_android.sh "$version"''')
-    s=rep(s,'          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging build/Axilane-Android-*.apk | grep -F "versionName=\'1.0.0.1\'"','          version=$(python3 Axilane/Release/next_version.py android)\n          python3 Tools/verify_android_apk.py "build/Axilane-Android-$version.apk" "$version"')
-    return s
-edit(wf,ci)
-# Release checks fail if selected files/manifest/version disagree; include only explicit platform artifacts.
-release=".github/workflows/release-platforms.yml"
-def rel(s):
-    s=rep(s,'          bash build_ipa.sh --public','          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public')
-    s=rep(s,"            gh api --method POST",'''            case "$tag" in
-              ios-v*) version=${tag#ios-v}; manifest="$dir/ios-update.json"; package="$dir/Axilane-$version-unsigned.ipa" ;;
-              android-v*) version=${tag#android-v}; manifest="$dir/android-update.json"; package="$dir/Axilane-Android-$version.apk" ;;
-            esac
-            test -s "$manifest" && test -s "$package"
-            python3 - "$manifest" "$package" "$tag" <<'PY'
-          import hashlib,json,sys
-          from pathlib import Path
-          m,p,tag=sys.argv[1:]; data=json.loads(Path(m).read_text()); package=Path(p)
-          assert data["releaseTag"] == tag
-          assert data.get("ipaName",data.get("apkName")) == package.name
-          assert data["size"] == package.stat().st_size
-          assert data["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
-          assert data.get("bundleIdentifier",data.get("applicationId")) == "com.hanlinlin.axilane"
-          PY
-            gh api --method POST''')
-    return rep(s,'gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk','gh release create "$tag" "$manifest" "$package"')
-edit(release,rel)
+# Workflow changes are committed separately by the authorized repository connector.
 # Static identity guard: prevent silent reintroduction of active legacy package paths.
 write("Tools/verify_identity.py",'''#!/usr/bin/env python3
 import json, plistlib, re
