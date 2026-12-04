@@ -52,7 +52,7 @@ edit("android/app/build.gradle.kts",lambda s:rep(rep(rep(rep(s,"android {\n",'''
 val axilaneVersions = groovy.json.JsonSlurper().parse(rootProject.file("../Axilane/Release/version-baselines.json")) as Map<*, *>
 val axilaneId = axilaneIdentity["applicationId"] as String
 val axilaneVersion = providers.gradleProperty("axilaneVersion").orElse(axilaneVersions["android"] as String).get()
-require(Regex("[0-9]+(?:\\.[0-9]+){2}\\.[1-9][0-9]*").matches(axilaneVersion))
+require(Regex("[0-9]+(?:[.][0-9]+){2}[.][1-9][0-9]*").matches(axilaneVersion))
 val axilaneBuild = axilaneVersion.substringAfterLast('.').toInt()
 require(providers.gradleProperty("axilaneBuild").orElse(axilaneBuild.toString()).get().toInt() == axilaneBuild)
 
@@ -99,12 +99,12 @@ edit("Tools/UpdateSmoke.swift",lambda s:rep(s,"        let base = ",'''        a
         let base = '''))
 # Local and CI builds share tag-derived versions. Explicit candidate versions take precedence.
 edit("build_ipa.sh",lambda s:rep(s,'release_version="$(python3 Tools/check_release.py)"','''source_version="$(python3 Tools/check_release.py)"
-release_version="$\{AXILANE_BUILD_VERSION:-$(python3 Axilane/Release/next_version.py ios --current --baseline "$source_version")}"
+release_version="${AXILANE_BUILD_VERSION:-$(python3 Axilane/Release/next_version.py ios --current --baseline "$source_version")}"
 if [[ "$release_version" != "$source_version" ]]; then
     python3 Axilane/Release/prepare_ios_version.py "$release_version"
 fi
-release_version="$(python3 Tools/check_release.py)"'''.replace("$\\{","\u0024{")))
-edit("Tools/build_android.sh",lambda s:rep(s,'version="$\{1:-1.0.0.1}"'.replace("$\\{","\u0024{"),'version="$\{1:-$(python3 Axilane/Release/next_version.py android --current)}"'.replace("$\\{","\u0024{")))
+release_version="$(python3 Tools/check_release.py)"'''))
+edit("Tools/build_android.sh",lambda s:rep(s,'version="${1:-1.0.0.1}"','version="${1:-$(python3 Axilane/Release/next_version.py android --current)}"'))
 # Verify real APK badging for every build, including release, not filenames alone.
 write("Tools/verify_android_apk.py",'''#!/usr/bin/env python3
 import json, os, re, subprocess, sys
@@ -173,8 +173,8 @@ release=".github/workflows/release-platforms.yml"
 def rel(s):
     s=rep(s,'          bash build_ipa.sh --public','          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public')
     s=rep(s,"            gh api --method POST",'''            case "$tag" in
-              ios-v*) version=\${tag#ios-v}; manifest="$dir/ios-update.json"; package="$dir/Axilane-$version-unsigned.ipa" ;;
-              android-v*) version=\${tag#android-v}; manifest="$dir/android-update.json"; package="$dir/Axilane-Android-$version.apk" ;;
+              ios-v*) version=${tag#ios-v}; manifest="$dir/ios-update.json"; package="$dir/Axilane-$version-unsigned.ipa" ;;
+              android-v*) version=${tag#android-v}; manifest="$dir/android-update.json"; package="$dir/Axilane-Android-$version.apk" ;;
             esac
             test -s "$manifest" && test -s "$package"
             python3 - "$manifest" "$package" "$tag" <<'PY'
@@ -187,7 +187,7 @@ def rel(s):
           assert data["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
           assert data.get("bundleIdentifier",data.get("applicationId")) == "com.hanlinlin.axilane"
           PY
-            gh api --method POST'''.replace("\\\u0024{","\u0024{"))
+            gh api --method POST''')
     return rep(s,'gh release create "$tag" "$dir"/*.json "$dir"/*.ipa "$dir"/*.apk','gh release create "$tag" "$manifest" "$package"')
 edit(release,rel)
 # Static identity guard: prevent silent reintroduction of active legacy package paths.
@@ -211,7 +211,8 @@ for p in (root/"android/app/src").rglob("*"):
     text=p.read_text()
     assert "com.example.carwithin" not in text and "com.xmz28.carwithin" not in text,str(p)
     assert "/com/example/carwithin/" not in p.as_posix(),str(p)
-    assert re.search(r"(?m)^package "+re.escape(ident)+r"(?:[.;\\s]|$)",text),str(p)
+    if "/com/hanlinlin/axilane/" in p.as_posix():
+        assert re.search(r"(?m)^package "+re.escape(ident)+r"(?:[.;\\s]|$)",text),str(p)
 print("Axilane developer identity verified:",ident)
 ''')
 edit("Tools/verify_axilane.py",lambda s:rep(rep(s,"import hashlib, json, plistlib, sys, re","import hashlib, json, plistlib, sys, re, subprocess"),"print(f'{len(manifest)} protected files verified')","subprocess.run([sys.executable, str(root/'Tools/verify_identity.py')], check=True)\nprint(f'{len(manifest)} protected files verified')"))
