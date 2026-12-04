@@ -1,5 +1,9 @@
 # Axilane 更新记录
 
+## [1.0.0.2]
+
+- Axilane iOS independent platform build.
+
 ## [1.0.0.1]
 
 - 更新 Axilane 图标、启动画面及双端界面：石墨底色、仪表青强调色和独立的 ML 标记。连接状态同时使用图形和文字，不依赖颜色辨认。

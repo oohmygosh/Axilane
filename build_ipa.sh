@@ -7,6 +7,11 @@ mode="${1:---auto}"
 # Default: use the local identity if all required files exist; --public excludes it.
 [[ "$(uname -s)" == Darwin ]] || { echo 'Requires macOS and Xcode.' >&2; exit 1; }
 mkdir -p build
+source_version="$(python3 Tools/check_release.py)"
+release_version="${AXILANE_BUILD_VERSION:-$(python3 Axilane/Release/next_version.py ios --current --baseline "$source_version")}"
+if [[ "$release_version" != "$source_version" ]]; then
+    python3 Axilane/Release/prepare_ios_version.py "$release_version"
+fi
 release_version="$(python3 Tools/check_release.py)"
 build_number="$(python3 Tools/check_release.py --build-number)"
 # Release identity already carries the revision (1.0.0.1); no separate build token.
@@ -34,6 +39,9 @@ if [[ "$mode" != --public ]]; then
     fi
 fi
 echo "Release: $release_version / Build $build_number ($mode)"
+if [[ "$mode" == --public ]]; then
+    unset TDS_BUNDLE_IDENTIFIER
+fi
 python3 Tools/generate_project.py
 xcodebuild -project Axilane.xcodeproj -scheme Axilane -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$root/build/Axilane-Public-Release" build > "$root/build/Axilane-build.log" 2>&1 || {
     log="$root/build/Axilane-build.log"
@@ -48,6 +56,7 @@ xcodebuild -project Axilane.xcodeproj -scheme Axilane -configuration Release -sd
 }
 app="$root/build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app"
 python3 Tools/check_release.py --built-plist "$app/Info.plist" >/dev/null
+python3 -c 'import plistlib,sys; from pathlib import Path; p=Path(sys.argv[1]); a=plistlib.loads((p/"Info.plist").read_bytes()); w=plistlib.loads((p/"PlugIns/ProjectionWidget.appex/Info.plist").read_bytes()); assert w["CFBundleIdentifier"] == a["CFBundleIdentifier"] + ".ProjectionWidget"; assert all(w[k] == a[k] for k in ("CFBundleVersion","CFBundleShortVersionString"))' "$app"
 stage="$(mktemp -d "$root/build/ipa-stage.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/Payload"

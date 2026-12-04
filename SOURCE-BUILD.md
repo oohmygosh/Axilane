@@ -11,7 +11,7 @@ xcodebuild -project Axilane.xcodeproj -scheme Axilane \
   -derivedDataPath build/source
 ```
 
-用于自己的设备时，在 Xcode 设置自己的开发团队与 Bundle ID 并签名。生成脚本保留本地选择，也可用 `TDS_DEVELOPMENT_TEAM` 与 `TDS_BUNDLE_IDENTIFIER` 配置。源码的开发团队为空，不包含 Apple 签名材料。
+用于自己的设备时，在 Xcode 设置自己的开发团队与 Bundle ID 并签名。生成脚本保留本地开发团队，应用标识仅允许显式环境变量覆盖，也可用 `TDS_DEVELOPMENT_TEAM` 与 `TDS_BUNDLE_IDENTIFIER` 配置。源码的开发团队为空，不包含 Apple 签名材料。
 
 源码不包含配件认证身份、私钥或证书。没有身份仍可编译，但实际本机 CarPlay 连接需要有效身份。默认 `bash build_ipa.sh` 在本地三件套完整时将其复制到 IPA 的应用根目录，全部不存在时生成无身份包；部分缺失则停止。`--public` 明确排除本地身份，`--local-only` 另生成私用文件名。本地身份目录不进入 Git、CI；公开 Release 不能保证 IPA 内资源的保密性。仅使用有权使用和分发的资源。
 
@@ -20,3 +20,8 @@ English: use the same source revision and bundled resources. Run the commands ab
 The combined distribution is AGPL-3.0-only. See `LICENSE`, `THIRD_PARTY_NOTICES.txt`, `LICENSES`, `ThirdParty`, `App/KCP-LICENSE.txt` and `App/ANTBMS-LICENSE.txt`.
 
 Public unsigned builds must specify PRODUCT_BUNDLE_IDENTIFIER=com.hanlinzhou.SameDeviceCarPlayPoC. The maintainer device build uses com.xmz28.SameDeviceCarPlayPoC independently; App/Info.plist remains the sole version source.
+
+
+## Axilane identity and versions
+
+Official iOS and Android identity: com.hanlinlin.axilane. A new identity is a separate installation, not an in-place update of old packages. Local build scripts read the current platform tag or recorded baseline; CI builds the next candidate version without allocating a tag. Official releases use the allocated platform version for package metadata, filename, display and update manifest. Upstream snapshots and historical migration records remain unchanged.

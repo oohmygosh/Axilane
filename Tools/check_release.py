@@ -10,6 +10,8 @@ Upstream bump: 1.0.0.1 -> 1.0.1.1 (revision restarts at 1).
 Local fix:     1.0.0.1 -> 1.0.0.2 (same upstream baseline, revision +1).
 """
 import argparse
+import json
+import os
 import plistlib
 import re
 from pathlib import Path
@@ -67,6 +69,10 @@ def main():
     if args.built_plist:
         with args.built_plist.open('rb') as f:
             built = plistlib.load(f)
+        identity = json.loads((ROOT / "Axilane/Identity/app-identity.json").read_text())
+        expected = os.environ.get("TDS_BUNDLE_IDENTIFIER", identity["applicationId"])
+        if built.get("CFBundleIdentifier") != expected:
+            parser.error("Built application identity does not match configured bundle ID")
         if any(built.get(k) != info[k] for k in KEYS):
             parser.error('Built Info.plist version metadata does not match source')
     print(build if args.build_number else release)

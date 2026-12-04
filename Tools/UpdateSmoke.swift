@@ -19,10 +19,12 @@ final class UpdateStub: URLProtocol {
 @main
 struct UpdateSmoke {
     static func main() async throws {
+        assert(AxilaneAppVersion.installed(info: ["CWReleaseVersion": "1.0.0.0", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "3"]) == "1.0.0.3")
+        assert(AxilaneAppVersion.installed(info: ["CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "2"]) == "1.0.0.2")
         let base = "https://github.com/oooooohmygad/Axilane/releases/download/ios-v1.0.1.13/"
         let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=1"
         let checksum = String(repeating: "a", count: 64)
-        var manifest: [String: Any] = ["schemaVersion": 1, "product": "Axilane", "platform": "ios",
+        var manifest: [String: Any] = ["schemaVersion": 1, "product": "Axilane", "platform": "ios", "bundleIdentifier": "com.hanlinlin.axilane",
             "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "ios-v1.0.1.13",
             "ipaName": "Axilane.ipa", "size": 100, "sha256": checksum, "notes": "Short summary"]
         var release: [String: Any] = ["id": 1, "tag_name": "ios-v1.0.1.13", "body": "Full release notes",
@@ -77,6 +79,11 @@ struct UpdateSmoke {
         assert(UpdateStub.requests.filter { $0 == base + "ios-update.json" }.count == 2)
         _ = try await service.latestTag()
         assert(UpdateStub.requests.filter { $0 == base + "ios-update.json" }.count == 2, "Browsing history must not count as checking")
+        manifest["bundleIdentifier"] = "com.other.app"
+        try publish()
+        do { _ = try await service.latest(); fatalError("Foreign bundle identity accepted") }
+        catch ReleaseError.invalid {}
+        manifest["bundleIdentifier"] = "com.hanlinlin.axilane"
         manifest["product"] = "OtherApp"
         try publish()
         do { _ = try await service.latest(); fatalError("Foreign product accepted") }

@@ -29,6 +29,9 @@ def main():
         if len(names) != 1:
             parser.error("expected exactly one main application Info.plist")
         info = plistlib.loads(archive.read(names[0]))
+    identity = json.loads((Path(__file__).resolve().parents[1] / "Axilane/Identity/app-identity.json").read_text())["applicationId"]
+    if info.get("CFBundleIdentifier") != identity:
+        parser.error("IPA bundle identifier does not match Axilane")
     if info.get("CFBundleName") != "Axilane":
         parser.error("expected a Axilane application")
     try:
@@ -45,7 +48,7 @@ def main():
     with args.ipa.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
-    metadata = dict(schemaVersion=1, product="Axilane", platform="ios", version=version,
+    metadata = dict(schemaVersion=1, product="Axilane", platform="ios", bundleIdentifier=identity, version=version,
                     build=int(build_text), minimumOSVersion=minimum, releaseTag=f"{'ios-' if args.platform_tag else ''}v{version}",
                     ipaName=args.ipa.name, size=args.ipa.stat().st_size,
                     sha256=digest.hexdigest(), notes=notes)

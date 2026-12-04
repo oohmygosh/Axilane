@@ -1,6 +1,21 @@
 import Foundation
 import CryptoKit
 
+enum AxilaneAppVersion {
+    static func installed(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
+        let short = info["CFBundleShortVersionString"] as? String ?? ""
+        let build = info["CFBundleVersion"] as? String ?? ""
+        let native = short + "." + build
+        if short.split(separator: ".").count == 3, native.split(separator: ".").count == 4,
+           ReleaseVersion(native) != nil, let n = Int(build), n > 0 {
+            return native
+        }
+        if let release = info["CWReleaseVersion"] as? String, release.split(separator: ".").count == 4,
+           ReleaseVersion(release) != nil { return release }
+        return "—"
+    }
+}
+
 struct AppRelease: Decodable, Identifiable, Sendable {
     struct Asset: Decodable, Identifiable, Sendable {
         let id: Int
@@ -61,6 +76,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     let sha256: String
     let notes: String
     var notesEn: String? = nil
+    var bundleIdentifier: String? = nil
 
     func localizedNotes(english: Bool = AxilaneLanguage.isEnglish) -> String {
         guard english, let translated = notesEn?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -71,7 +87,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     func validate(for release: AppRelease) throws {
         var specifiedRelease = release
         specifiedRelease.update = self
-        guard schemaVersion == 1, product == "Axilane", platform == "ios", build == release.releaseBuild,
+        guard schemaVersion == 1, product == "Axilane", platform == "ios", bundleIdentifier == "com.hanlinlin.axilane", build == release.releaseBuild,
               ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
