@@ -450,10 +450,14 @@ final class ANTBMSWorker: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
     }
     private func nextChannel() {
         guard let item=peripheral,item.state == .connected else{return}
-        if let reader,reader.isNotifying {item.setNotifyValue(false,for:reader)}
-        linkIndex+=1
+        linkIndex += 1
         guard links.indices.contains(linkIndex) else{failConnection("所有候选通道均未收到有效 \(selectedFamily.shortName) 数据，请核对板型、登录信息或结束其他 App 连接", phase: .needsFamily);return}
-        writer=links[linkIndex].writer;reader=links[linkIndex].reader
+        let next = links[linkIndex]
+        if let reader, reader !== next.reader, reader.isNotifying {
+            item.setNotifyValue(false, for: reader)
+        }
+        writer = next.writer
+        reader = next.reader
         sendQueue=[];writePending=false;sample=nil;lastValidAt=nil
         parser=BMSReadOnlyProtocol(family:selectedFamily,password:access?.password,mac:access?.mac)
         channelAt=ProcessInfo.processInfo.systemUptime
@@ -462,7 +466,12 @@ final class ANTBMSWorker: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
             hjAuxStage = 1
             onLog?("黄金锂电辅助通知 00400003：开启（复现成功会话）")
             item.setNotifyValue(true, for: aux)
-        } else { item.setNotifyValue(true,for:links[linkIndex].reader) }
+        } else if next.reader.isNotifying {
+            update("等待校验有效的 \(selectedFamily.shortName) 实时数据…", phase: .waitingForData)
+            poll()
+        } else {
+            item.setNotifyValue(true, for: next.reader)
+        }
     }
     func peripheral(_ item:CBPeripheral,didUpdateNotificationStateFor characteristic:CBCharacteristic,error:Error?) {
         guard enabled,item === peripheral, phase == .subscribing else{return}
@@ -530,7 +539,12 @@ final class ANTBMSWorker: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
             if now-(lastValidAt ?? channelAt)>(lastValidAt == nil ? firstTimeout:12){
                 if let error=parser.error{onLog?(error)}
                 if selectedFamily == .huangjin { failConnection("黄金锂电未收到有效数据，已停止本次连接", phase: .needsFamily); return }
-                nextChannel();return
+                if selectedFamily == .ant, lastValidAt != nil {
+                    failConnection(CWL("蚂蚁 BMS 实时数据中断，正在重连已选设备"))
+                } else {
+                    nextChannel()
+                }
+                return
             }
         } else if let connectedAt,now-connectedAt>15{failConnection("BMS 服务发现或连接超时");return}
         poll()

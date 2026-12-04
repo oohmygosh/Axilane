@@ -35,10 +35,14 @@ jobs:
           bash Tools/test_concurrency_handlebar.sh
           bash Tools/test_motorcycle.sh
           bash Tools/test_zeeho_control.sh
+          bash Tools/test_first_video.sh
           swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift Axilane/Release/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
           /tmp/axilane-update-smoke
-      - name: Build only iOS
-        run: bash build_ipa.sh --public
+      - name: Build iOS and verify embedded widget
+        run: |
+          bash build_ipa.sh --public
+          test -f build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app/PlugIns/ProjectionWidget.appex/Info.plist
+          python3 -c 'import plistlib; from pathlib import Path; p=Path("build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app"); a=plistlib.loads((p/"Info.plist").read_bytes()); w=plistlib.loads((p/"PlugIns/ProjectionWidget.appex/Info.plist").read_bytes()); assert w["CFBundleIdentifier"] == a["CFBundleIdentifier"] + ".ProjectionWidget"; assert all(w[k] == a[k] for k in ("CFBundleVersion", "CFBundleShortVersionString"))'
       - uses: actions/upload-artifact@v4
         with:
           name: Axilane-iOS-CI

@@ -22,7 +22,7 @@ internal fun PhoneDashboard(
     Group("本机车联") { preview() }
     Group("连接与输出") {
         Setting(Icons.Outlined.Settings, Instrument, "连接设置", onClick = onConnectionSettings)
-        Column(Modifier.padding(16.dp)) {
+        if (state.model.isInstrument) Column(Modifier.padding(16.dp)) {
             Button(onClick = onStartOrStopOutput,
                 enabled = state.outputRunning || (state.connected && state.carLifeRunning),
                 modifier = Modifier.fillMaxWidth().heightIn(min = PulseDesign.controlHeight.dp),
