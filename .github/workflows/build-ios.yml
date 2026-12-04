@@ -44,7 +44,7 @@ jobs:
       - name: Build iOS and verify embedded widget
         run: |
           version=$(python3 Axilane/Release/next_version.py ios)
-          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public
+          AXILANE_BUILD_VERSION="$version" AXILANE_BUILD_NUMBER="$(python3 Axilane/Release/next_version.py ios --build-number)" bash build_ipa.sh --public
           test -f "build/Axilane-$version-unsigned.ipa"
           test -f build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app/PlugIns/ProjectionWidget.appex/Info.plist
           python3 -c 'import plistlib; from pathlib import Path; p=Path("build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app"); a=plistlib.loads((p/"Info.plist").read_bytes()); w=plistlib.loads((p/"PlugIns/ProjectionWidget.appex/Info.plist").read_bytes()); assert w["CFBundleIdentifier"] == a["CFBundleIdentifier"] + ".ProjectionWidget"; assert all(w[k] == a[k] for k in ("CFBundleVersion", "CFBundleShortVersionString"))'
@@ -72,7 +72,8 @@ jobs:
       - name: Build only Android and test
         run: |
           version=$(python3 Axilane/Release/next_version.py android)
-          bash Tools/build_android.sh "$version"
+          build=$(python3 Axilane/Release/next_version.py android --build-number)
+          bash Tools/build_android.sh "$version" "$build"
       - name: Verify APK
         run: |
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify build/Axilane-Android-*.apk
@@ -88,11 +89,12 @@ jobs:
           echo "::add-mask::$AXILANE_STORE_PASSWORD"
           keytool -genkeypair -alias axilane -keyalg RSA -keysize 3072 -validity 2 -storetype PKCS12 -keystore "$AXILANE_KEYSTORE" -storepass:env AXILANE_STORE_PASSWORD -keypass:env AXILANE_KEY_PASSWORD -dname 'CN=Axilane CI Test Only' >/dev/null 2>&1
           version=$(python3 Axilane/Release/next_version.py android)
+          build=$(python3 Axilane/Release/next_version.py android --build-number)
           # Preserve CI debug artifact; never upload the disposable release-signing test APK.
           mkdir -p "$temp/debug"
           mv "build/Axilane-Android-$version.apk" "$temp/debug/"
-          bash Tools/build_android_release.sh "$version"
-          python3 Axilane/Release/android_manifest.py "$version" "build/Axilane-Android-$version.apk" > "$temp/android-update.json"
+          bash Tools/build_android_release.sh "$version" "$build"
+          python3 Axilane/Release/android_manifest.py "$version" "build/Axilane-Android-$version.apk" "$build" > "$temp/android-update.json"
           rm "build/Axilane-Android-$version.apk"
           mv "$temp/debug/Axilane-Android-$version.apk" build/
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,9 @@
 # Axilane 更新记录
 
+## [1.0.0]
+
+- 采用三段式公开版本号，保留独立构建编号。
+
 ## [1.0.0.2]
 
 - Axilane iOS independent platform build.

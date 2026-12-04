@@ -14,8 +14,8 @@ internal object AndroidUpdates {
     private const val API = "https://api.github.com/repos/oooooohmygad/Axilane/releases"
     private const val MANIFEST = "android-update.json"
     private const val DAY = 24 * 60 * 60 * 1000L
-    private val safeTag = Regex("android-v[0-9]+(?:\\.[0-9]+){3}")
-    private val safeVersion = Regex("[0-9]+(?:\\.[0-9]+){3}")
+    private val safeTag = Regex("android-v[0-9]+(?:\\.[0-9]+){2,3}")
+    private val safeVersion = Regex("[0-9]+(?:\\.[0-9]+){2,3}")
     private val safeApk = Regex("[a-zA-Z0-9._-]+\\.apk")
     private val digest = Regex("[a-fA-F0-9]{64}")
 
@@ -134,7 +134,7 @@ internal object AndroidUpdates {
         val declaredTag = json.optString("releaseTag")
         val matchesTag = tag == "android-v$version"
         check(safeVersion.matches(version) && matchesTag && (declaredTag.isEmpty() || declaredTag == tag) &&
-            build > 0 && build == version.substringAfterLast('.').toIntOrNull() && minSdk >= 26 && safeApk.matches(apk) && digest.matches(sha256)
+            build > 0 && (version.count { it == '.' } == 2 || build == version.substringAfterLast('.').toIntOrNull()) && minSdk >= 26 && safeApk.matches(apk) && digest.matches(sha256)
         ) { "Android 更新清单内容无效" }
         val download = "$REPO/releases/download/$tag/$apk"
         val asset = checkNotNull(candidate.assets.asset(apk)) { "发布中缺少 APK 附件" }

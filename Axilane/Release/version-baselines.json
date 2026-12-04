@@ -1,4 +1,6 @@
 {
-  "ios": "1.0.0.2",
-  "android": "1.0.0.2"
+  "ios": "1.0.0",
+  "android": "1.0.0",
+  "iosBuild": 2,
+  "androidBuild": 2
 }

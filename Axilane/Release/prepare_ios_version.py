@@ -3,12 +3,12 @@ import plistlib
 import re
 import sys
 from pathlib import Path
-version = sys.argv[1]
-if not re.fullmatch(r"\d+\.\d+\.\d+\.[1-9]\d*", version):
+version, build = sys.argv[1:]
+if not re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", version) or not re.fullmatch(r"[1-9]\d*", build):
     raise SystemExit("Invalid release version")
 p = Path("App/Info.plist")
 info = plistlib.loads(p.read_bytes())
-info.update(CWReleaseVersion=version, CFBundleShortVersionString=version.rsplit(".",1)[0], CFBundleVersion=version.rsplit(".",1)[1])
+info.update(CWReleaseVersion=version, CFBundleShortVersionString=version, CFBundleVersion=build)
 p.write_bytes(plistlib.dumps(info, sort_keys=False))
 p = Path("CHANGELOG.md")
 notes = p.read_text()

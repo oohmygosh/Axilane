@@ -46,8 +46,9 @@ jobs:
           python3 Axilane/Branding/generate_tokens.py --check
           python3 Axilane/Release/test_next_version.py
           version=$(python3 Axilane/Release/next_version.py ios)
-          python3 Axilane/Release/prepare_ios_version.py "$version"
-          AXILANE_BUILD_VERSION="$version" bash build_ipa.sh --public
+          build=$(python3 Axilane/Release/next_version.py ios --build-number)
+          python3 Axilane/Release/prepare_ios_version.py "$version" "$build"
+          AXILANE_BUILD_VERSION="$version" AXILANE_BUILD_NUMBER="$build" bash build_ipa.sh --public
           mkdir -p release-assets
           cp "build/Axilane-${version}-unsigned.ipa" release-assets/
           printf 'Axilane iOS %s\n' "$version" > release-assets/notes.txt
@@ -79,6 +80,7 @@ jobs:
           python3 Axilane/Branding/generate_tokens.py --check
           version=$(python3 Axilane/Release/next_version.py android)
           echo "value=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$(python3 Axilane/Release/next_version.py android --build-number)" >> "$GITHUB_OUTPUT"
       - name: Build with independent official signing key
         if: inputs.publish
         env:
@@ -86,6 +88,7 @@ jobs:
           AXILANE_STORE_PASSWORD: ${{ secrets.AXILANE_ANDROID_STORE_PASSWORD }}
           AXILANE_KEY_PASSWORD: ${{ secrets.AXILANE_ANDROID_KEY_PASSWORD }}
           VERSION: ${{ steps.version.outputs.value }}
+          BUILD: ${{ steps.version.outputs.build }}
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_B64" && test -n "$AXILANE_STORE_PASSWORD" && test -n "$AXILANE_KEY_PASSWORD" || { echo 'Configure all three AXILANE_ANDROID signing secrets before publishing.'; exit 1; }
@@ -95,22 +98,24 @@ jobs:
           export AXILANE_KEYSTORE="$temp/axilane-release.jks"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$AXILANE_KEYSTORE"
           unset KEYSTORE_B64
-          bash Tools/build_android_release.sh "$VERSION"
+          bash Tools/build_android_release.sh "$VERSION" "$BUILD"
       - name: Build test-only APK
         if: ${{ !inputs.publish }}
         env:
           VERSION: ${{ steps.version.outputs.value }}
-        run: bash Tools/build_android.sh "$VERSION"
+          BUILD: ${{ steps.version.outputs.build }}
+        run: bash Tools/build_android.sh "$VERSION" "$BUILD"
       - name: Verify and prepare Android package
         env:
           VERSION: ${{ steps.version.outputs.value }}
+          BUILD: ${{ steps.version.outputs.build }}
           PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           mkdir -p release-assets
           cp "build/Axilane-Android-$VERSION.apk" release-assets/
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "release-assets/Axilane-Android-$VERSION.apk"
-          python3 Axilane/Release/android_manifest.py "$VERSION" "release-assets/Axilane-Android-$VERSION.apk" > release-assets/android-update.json
+          python3 Axilane/Release/android_manifest.py "$VERSION" "release-assets/Axilane-Android-$VERSION.apk" "$BUILD" > release-assets/android-update.json
           if [[ "$PUBLISH" == true ]]; then
             printf 'Axilane Android %s (independent release signing key; new installation identity)\n' "$VERSION" > release-assets/notes.txt
           else
@@ -140,7 +145,7 @@ jobs:
           shopt -s nullglob
           for dir in assets/*-release; do
             tag=$(cat "$dir/tag.txt")
-            [[ "$tag" =~ ^(ios|android)-v[0-9]+\.[0-9]+\.[0-9]+\.[1-9][0-9]*$ ]]
+            [[ "$tag" =~ ^(ios|android)-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release already exists: $tag"; exit 1
             fi
@@ -161,8 +166,8 @@ jobs:
           assert data["sha256"] == hashlib.sha256(package.read_bytes()).hexdigest()
           assert data.get("bundleIdentifier",data.get("applicationId")) == "com.hanlinlin.axilane"
           PY
-            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
             if [[ "$PUBLISH" == true ]]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
               shopt -s nullglob
               gh release create "$tag" "$manifest" "$package" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Axilane $tag" --notes-file "$dir/notes.txt" --latest=false
             fi

@@ -19,7 +19,7 @@
 	<key>CFBundleVersion</key>
 	<string>2</string>
 	<key>CWReleaseVersion</key>
-	<string>1.0.0.2</string>
+	<string>1.0.0</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MotoLinkUpstreamVersion</key>
