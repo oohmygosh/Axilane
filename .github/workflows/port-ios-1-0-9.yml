@@ -1,0 +1,59 @@
+name: Validate iOS 1.0.9 product integration
+on:
+  push:
+    branches: [integration/ios-carwithin-1.0.9]
+    paths: ['Axilane/Integration/port_ios_109.py', '.github/workflows/port-ios-1-0-9.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: axilane-ios-port-109
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/integration/ios-carwithin-1.0.9'
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply reviewed iOS port
+        run: |
+          python3 Axilane/Integration/port_ios_109.py
+          python3 Tools/generate_project.py
+          python3 Tools/check_release.py
+          python3 Tools/verify_legacy62.py
+          python3 Axilane/Branding/generate_tokens.py --check
+      - name: Run iOS regression tests
+        run: |
+          bash Tools/test_bms.sh
+          bash Tools/test_concurrency_handlebar.sh
+          bash Tools/test_motorcycle.sh
+          bash Tools/test_zeeho_control.sh
+          bash Tools/test_first_video.sh
+          swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift Axilane/Release/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
+          /tmp/axilane-update-smoke
+      - name: Build unsigned IPA and widget
+        run: |
+          bash build_ipa.sh --public
+          test -d build/Axilane-Public-Release/Build/Products/Release-iphoneos/Axilane.app/PlugIns/ProjectionWidget.appex
+      - name: Commit only verified product files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add App ProjectionWidget Axilane.xcodeproj Tools
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_axilane.py
+          git diff --cached --name-only
+          git diff --cached --quiet || git commit -m "Integrate verified CarWithin iOS 1.0.9 improvements and live activity into Axilane"
+          git push origin HEAD:refs/heads/integration/ios-carwithin-1.0.9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Axilane-iOS-109-validation
+          path: |
+            build/ios-integration-report.json
+            build/Axilane-build.log
+            build/*-unsigned.ipa
