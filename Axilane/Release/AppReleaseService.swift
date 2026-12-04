@@ -5,6 +5,9 @@ enum AxilaneAppVersion {
     static func installed(info: [String: Any] = Bundle.main.infoDictionary ?? [:]) -> String {
         let short = info["CFBundleShortVersionString"] as? String ?? ""
         let build = info["CFBundleVersion"] as? String ?? ""
+        if let release = info["CWReleaseVersion"] as? String, release == short,
+           short.split(separator: ".", omittingEmptySubsequences: false).count == 3,
+           ReleaseVersion(short) != nil, let n = Int(build), n > 0 { return short }
         let native = short + "." + build
         if short.split(separator: ".").count == 3, native.split(separator: ".").count == 4,
            ReleaseVersion(native) != nil, let n = Int(build), n > 0 {
@@ -52,7 +55,7 @@ struct AppRelease: Decodable, Identifiable, Sendable {
         return revision
     }
     var pageURL: URL { Self.repository.appendingPathComponent("releases/tag").appendingPathComponent(tag_name) }
-    var isStable: Bool { !draft && !prerelease && ReleaseVersion(version) != nil && releaseBuild != nil }
+    var isStable: Bool { !draft && !prerelease && ReleaseVersion(version) != nil && (releaseBuild != nil || (tag_name.hasPrefix("ios-v") && version.split(separator: ".", omittingEmptySubsequences: false).count == 3)) }
     var ipa: Asset? {
         let expected = Self.repository.appendingPathComponent("releases/download").appendingPathComponent(tag_name)
         return assets.first {
@@ -87,7 +90,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     func validate(for release: AppRelease) throws {
         var specifiedRelease = release
         specifiedRelease.update = self
-        guard schemaVersion == 1, product == "Axilane", platform == "ios", bundleIdentifier == "com.hanlinlin.axilane", build == release.releaseBuild,
+        guard schemaVersion == 1, product == "Axilane", platform == "ios", bundleIdentifier == "com.hanlinlin.axilane", build > 0, (release.releaseBuild.map { $0 == build } ?? (release.isStable && version.split(separator: ".").count == 3)),
               ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
@@ -249,7 +252,7 @@ struct AppReleaseService {
 
     /// Extract the newest release tag from GitHub's public releases.atom feed.
     private static func firstReleaseTag(in feed: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/Axilane/releases/tag/((?:ios-)?v[0-9]+(?:\.[0-9]+){2}\.[1-9][0-9]*)""#),
+        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/Axilane/releases/tag/((?:ios-)?v[0-9]+(?:\.[0-9]+){2}(?:\.[1-9][0-9]*)?)""#),
               let match = regex.firstMatch(in: feed, range: NSRange(feed.startIndex..., in: feed)),
               let range = Range(match.range(at: 1), in: feed) else { return nil }
         return String(feed[range])

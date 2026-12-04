@@ -8,13 +8,14 @@ mode="${1:---auto}"
 [[ "$(uname -s)" == Darwin ]] || { echo 'Requires macOS and Xcode.' >&2; exit 1; }
 mkdir -p build
 source_version="$(python3 Tools/check_release.py)"
-release_version="${AXILANE_BUILD_VERSION:-$(python3 Axilane/Release/next_version.py ios --current --baseline "$source_version")}"
-if [[ "$release_version" != "$source_version" ]]; then
-    python3 Axilane/Release/prepare_ios_version.py "$release_version"
+release_version="${AXILANE_BUILD_VERSION:-$(python3 Axilane/Release/next_version.py ios --current)}"
+requested_build="${AXILANE_BUILD_NUMBER:-$(python3 Axilane/Release/next_version.py ios --current --build-number)}"
+if [[ "$release_version" != "$source_version" || "$requested_build" != "$(python3 Tools/check_release.py --build-number)" ]]; then
+    python3 Axilane/Release/prepare_ios_version.py "$release_version" "$requested_build"
 fi
 release_version="$(python3 Tools/check_release.py)"
 build_number="$(python3 Tools/check_release.py --build-number)"
-# Release identity already carries the revision (1.0.0.1); no separate build token.
+# Public release identity is independent of the native build number.
 ipa_name="Axilane-${release_version}-unsigned.ipa"
 if [[ "$mode" == --local-only ]]; then
     umask 077

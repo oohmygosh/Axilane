@@ -21,6 +21,7 @@ struct UpdateSmoke {
     static func main() async throws {
         assert(AxilaneAppVersion.installed(info: ["CWReleaseVersion": "1.0.0.0", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "3"]) == "1.0.0.3")
         assert(AxilaneAppVersion.installed(info: ["CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "2"]) == "1.0.0.2")
+        assert(AxilaneAppVersion.installed(info: ["CWReleaseVersion": "1.0.1", "CFBundleShortVersionString": "1.0.1", "CFBundleVersion": "20"]) == "1.0.1")
         let base = "https://github.com/oooooohmygad/Axilane/releases/download/ios-v1.0.1.13/"
         let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=1"
         let checksum = String(repeating: "a", count: 64)
