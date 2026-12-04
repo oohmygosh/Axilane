@@ -35,8 +35,8 @@ jobs:
           candidate=$(python3 Axilane/Sync/mirror.py "$base" "$upstream")
           python3 Tools/verify_public.py --tree "$candidate"
           python3 Tools/verify_public.py --history "$candidate"
-          git diff --name-only "$base" "$candidate" | while IFS= read -r path; do
-            case "$path" in Upstream/CarWithin/*|Upstream/revision.json) ;; *) echo 'Unexpected product change'; exit 1;; esac
+          git diff --no-renames --name-only -z "$base" "$candidate" | while IFS= read -r -d '' path; do
+            case "$path" in Upstream/CarWithin/*|Upstream/revision.json) ;; *) printf 'Unexpected product change: %q\n' "$path"; exit 1;; esac
           done
           git push origin "$candidate:refs/heads/integration/carwithin-1.0.9"
           echo "Exact mirror candidate: $candidate" >> "$GITHUB_STEP_SUMMARY"
