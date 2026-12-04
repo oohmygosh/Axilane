@@ -199,7 +199,7 @@ spec=json.loads((root/"Axilane/Identity/app-identity.json").read_text())
 ident=spec["applicationId"]
 assert ident=="com.hanlinlin.axilane"
 project=(root/"Axilane.xcodeproj/project.pbxproj").read_text()
-ids=re.findall(r'PRODUCT_BUNDLE_IDENTIFIER = "([^"]+)"',project)
+ids=re.findall(r'(?<![A-Z0-9_])PRODUCT_BUNDLE_IDENTIFIER = "([^"]+)"',project)
 assert sorted(ids)==sorted([ident,ident,ident+spec["widgetSuffix"],ident+spec["widgetSuffix"]]),ids
 info=plistlib.loads((root/"App/Info.plist").read_bytes())
 assert info["CFBundleURLTypes"][0]["CFBundleURLName"]==ident
