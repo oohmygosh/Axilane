@@ -197,6 +197,11 @@ for source in paths:
             s=replace(s,'url.scheme?.lowercased() == "carwithin"','url.scheme?.lowercased() == "axilane"')
             s=s.replace("打开 CarWithin","打开 Axilane")
             candidate=s.encode()
+        if p=="Tools/test_first_video.sh":
+            # The product's Huangjin decoder lives in its own physical module.
+            test=candidate.decode()
+            test=replace(test,"Sources/TDSCarKitCore/*.swift Sources/TDSCarKitCore/Vendor/BigInt/*.swift", "Sources/TDSCarKitCore/*.swift Sources/TDSCarKitCore/Axilane/BMS/BMSHuangjin.swift Sources/TDSCarKitCore/Vendor/BigInt/*.swift")
+            candidate=test.encode()
         if p=="Tools/MotorcycleProtocolSmoke.swift":
             test=candidate.decode()
             import re
