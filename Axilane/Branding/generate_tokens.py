@@ -16,7 +16,7 @@ k += "\n".join(f"    const val {n} = {v}" for n,v in numbers.items())
 k += "\n    val contours = listOf(\n"
 k += ",\n".join("        listOf(" + ", ".join(f"{x}f to {y}f" for x,y in c["points"]) + ")" for c in contours)
 k += "\n    )\n}\n"
-s = '// Generated from Axilane/Branding/design-tokens.json. Do not edit directly.\nimport UIKit\n\n/// Independent product identity, shared by upstream integration adapters.\nenum AxilaneBrand {\n    static let name = "Axilane"\n    static let repository = "oooooohmygad/Axilane"\n'
+s = '// Generated from Axilane/Branding/design-tokens.json. Do not edit directly.\nimport UIKit\n\n/// Independent product identity, shared by upstream integration adapters.\nenum AxilaneBrand {\n    static let name = "Axilane"\n    static let repository = "oohmygosh/Axilane"\n'
 s += "\n".join(f"    static let {n} = UIColor(red: {int(v[:2],16)}/255, green: {int(v[2:4],16)}/255, blue: {int(v[4:],16)}/255, alpha: 1)" for n,v in colors.items())
 s += "\n" + "\n".join(f"    static let {n}: CGFloat = {v}" for n,v in numbers.items())
 s += "\n    static let contours: [[CGPoint]] = [\n"

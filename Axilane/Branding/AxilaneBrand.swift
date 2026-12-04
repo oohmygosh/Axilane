@@ -4,7 +4,7 @@ import UIKit
 /// Independent product identity, shared by upstream integration adapters.
 enum AxilaneBrand {
     static let name = "Axilane"
-    static let repository = "oooooohmygad/Axilane"
+    static let repository = "oohmygosh/Axilane"
     static let graphite = UIColor(red: 11/255, green: 13/255, blue: 18/255, alpha: 1)
     static let blue = UIColor(red: 59/255, green: 123/255, blue: 255/255, alpha: 1)
     static let cyan = UIColor(red: 95/255, green: 230/255, blue: 255/255, alpha: 1)

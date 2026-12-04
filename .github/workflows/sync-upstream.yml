@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   mirror:
-    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/main'
+    if: github.repository == 'oohmygosh/Axilane' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

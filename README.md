@@ -3,7 +3,7 @@
 <h1 align="center">Axilane Pulse</h1>
 <p align="center"><strong>手机 · 车机 · 一体互联</strong></p>
 <p align="center">CONNECTED MOBILITY PLATFORM</p>
-<p align="center"><a href="https://github.com/oooooohmygad/Axilane/releases/latest">版本下载</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="https://github.com/oooooohmygad/Axilane/actions">构建状态</a></p>
+<p align="center"><a href="https://github.com/oohmygosh/Axilane/releases/latest">版本下载</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="https://github.com/oohmygosh/Axilane/actions">构建状态</a></p>
 
 ## 让手机与出行设备自然连接
 

@@ -46,7 +46,7 @@ struct AppRelease: Decodable, Identifiable, Sendable {
     let assets: [Asset]
     var update: IOSUpdateMetadata?
 
-    static let repository = URL(string: "https://github.com/oooooohmygad/Axilane")!
+    static let repository = URL(string: "https://github.com/oohmygosh/Axilane")!
     var version: String { tag_name.hasPrefix("ios-v") ? String(tag_name.dropFirst(5)) : tag_name.hasPrefix("v") ? String(tag_name.dropFirst()) : "" }
     var releaseBuild: Int? {
         // 版本号已自带修订位（如 1.0.0.1），tag 就是 v{version}；build 仅供包内比较。
@@ -226,7 +226,7 @@ struct AppReleaseService {
     }
 
     func history(page: Int) async throws -> Page {
-        let (data, response) = try await read("https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=\(page)")
+        let (data, response) = try await read("https://api.github.com/repos/oohmygosh/Axilane/releases?per_page=30&page=\(page)")
         let releases = try Self.decoder().decode([AppRelease].self, from: data).filter(\.isStable)
         return Page(releases: releases, hasNext: response.value(forHTTPHeaderField: "Link")?.contains("rel=\"next\"") == true)
     }
@@ -252,7 +252,7 @@ struct AppReleaseService {
 
     /// Extract the newest release tag from GitHub's public releases.atom feed.
     private static func firstReleaseTag(in feed: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oooooohmygad/Axilane/releases/tag/((?:ios-)?v[0-9]+(?:\.[0-9]+){2}(?:\.[1-9][0-9]*)?)""#),
+        guard let regex = try? NSRegularExpression(pattern: #"href="https://github\.com/oohmygosh/Axilane/releases/tag/((?:ios-)?v[0-9]+(?:\.[0-9]+){2}(?:\.[1-9][0-9]*)?)""#),
               let match = regex.firstMatch(in: feed, range: NSRange(feed.startIndex..., in: feed)),
               let range = Range(match.range(at: 1), in: feed) else { return nil }
         return String(feed[range])

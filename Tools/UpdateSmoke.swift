@@ -22,8 +22,8 @@ struct UpdateSmoke {
         assert(AxilaneAppVersion.installed(info: ["CWReleaseVersion": "1.0.0.0", "CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "3"]) == "1.0.0.3")
         assert(AxilaneAppVersion.installed(info: ["CFBundleShortVersionString": "1.0.0", "CFBundleVersion": "2"]) == "1.0.0.2")
         assert(AxilaneAppVersion.installed(info: ["CWReleaseVersion": "1.0.1", "CFBundleShortVersionString": "1.0.1", "CFBundleVersion": "20"]) == "1.0.1")
-        let base = "https://github.com/oooooohmygad/Axilane/releases/download/ios-v1.0.1.13/"
-        let api = "https://api.github.com/repos/oooooohmygad/Axilane/releases?per_page=30&page=1"
+        let base = "https://github.com/oohmygosh/Axilane/releases/download/ios-v1.0.1.13/"
+        let api = "https://api.github.com/repos/oohmygosh/Axilane/releases?per_page=30&page=1"
         let checksum = String(repeating: "a", count: 64)
         var manifest: [String: Any] = ["schemaVersion": 1, "product": "Axilane", "platform": "ios", "bundleIdentifier": "com.hanlinlin.axilane",
             "version": "1.0.1.13", "build": 13, "minimumOSVersion": "16.4", "releaseTag": "ios-v1.0.1.13",
@@ -98,8 +98,8 @@ struct UpdateSmoke {
         try publish()
         do { _ = try await service.latest(); fatalError("Missing manifest accepted") }
         catch ReleaseError.missing {}
-        let feedURL = "https://github.com/oooooohmygad/Axilane/releases.atom"
-        let feed = #"<feed><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/android-v9.0.0.1"/></entry><entry><link href="https://github.com/oooooohmygad/Axilane/releases/tag/ios-v1.0.1.13"/></entry></feed>"#
+        let feedURL = "https://github.com/oohmygosh/Axilane/releases.atom"
+        let feed = #"<feed><entry><link href="https://github.com/oohmygosh/Axilane/releases/tag/android-v9.0.0.1"/></entry><entry><link href="https://github.com/oohmygosh/Axilane/releases/tag/ios-v1.0.1.13"/></entry></feed>"#
         UpdateStub.responses[feedURL] = (200, Data(feed.utf8))
         manifest["size"] = 100
         for status in [403, 429] {

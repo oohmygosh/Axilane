@@ -501,7 +501,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var updateTimer: Timer?
     private weak var updateSheet: UIViewController?
     private var updateSheetAutomatic = false
-    private static let projectURL = URL(string: "https://github.com/oooooohmygad/Axilane")!
+    private static let projectURL = URL(string: "https://github.com/oohmygosh/Axilane")!
     private static let releasesURL = projectURL.appendingPathComponent("releases")
     private static let authorURL = URL(string: "https://v.douyin.com/x64M2NbYj0A/")!
     private var lines: [String] = []
@@ -4296,7 +4296,7 @@ extension ReceiverViewController {
         page(CWL("关于")) { [unowned self] in
             [
                 SettingsSection([.view(self.aboutIdentityCard())]),
-                SettingsSection(footer: "Copyright © 2026 oooooohmygad", self.aboutLinks())
+                SettingsSection(footer: "Copyright © 2026 oohmygosh", self.aboutLinks())
             ]
         }
     }

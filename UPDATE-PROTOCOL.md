@@ -1,6 +1,6 @@
 # Axilane iOS 更新协议
 
-独立更新源：https://api.github.com/repos/oooooohmygad/Axilane/releases/latest 。
+独立更新源：https://api.github.com/repos/oohmygosh/Axilane/releases/latest 。
 
 `ios-update.json` schemaVersion=1，product=Axilane，platform=ios；version 为三段版本号，build 为正整数，releaseTag 为 `v<version>-build<build>`。App 校验 tag、version、build、IPA 附件名、长度及 SHA-256。版本优先比较，再比较 Build。忽略版本按完整 tag 记录。仅接受正式 release，不自动安装。
 

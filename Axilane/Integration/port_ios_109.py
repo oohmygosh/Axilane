@@ -139,7 +139,7 @@ def reviewed_merge(p, base, local, remote):
         # Brand substitutions already made on the local side are normalized on both
         # upstream texts to avoid false conflicts in new/moved UI strings.
         def brand(s):
-            return s.replace("https://github.com/xmz28/CarWithin","https://github.com/oooooohmygad/Axilane").replace("CarWithin","Axilane").replace(".systemBlue",".instrumentTeal")
+            return s.replace("https://github.com/xmz28/CarWithin","https://github.com/oohmygosh/Axilane").replace("CarWithin","Axilane").replace(".systemBlue",".instrumentTeal")
         b,u=brand(b),brand(u)
         # Upstream auto-start excludes a preset that Axilane deliberately never exposed.
         u=u.replace("outputMode.zeehoProfile != nil && outputMode != .qjSaisai450","outputMode.zeehoProfile != nil")

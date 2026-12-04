@@ -70,7 +70,7 @@ write(p,s)
 
 # The full download flow is reused, but never discovers or accepts CarWithin releases.
 p = JAVA+"AndroidUpdates.kt"
-s = upstream(p).replace("xmz28/CarWithin", "oooooohmygad/Axilane").replace("CarWithin-Android", "Axilane-Android")
+s = upstream(p).replace("xmz28/CarWithin", "oohmygosh/Axilane").replace("CarWithin-Android", "Axilane-Android")
 s = replace(s, 'private const val MANIFEST = "update.json"', 'private const val MANIFEST = "android-update.json"')
 s = replace(s, 'Regex("(?:android-)?v[0-9]+(?:\\\\.[0-9]+){1,2}")', 'Regex("android-v[0-9]+(?:\\\\.[0-9]+){3}")')
 s = replace(s, 'Regex("[0-9]+(?:\\\\.[0-9]+){1,2}")', 'Regex("[0-9]+(?:\\\\.[0-9]+){3}")')

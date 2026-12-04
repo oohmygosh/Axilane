@@ -10,8 +10,8 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 internal object AndroidUpdates {
-    const val REPO = "https://github.com/oooooohmygad/Axilane"
-    private const val API = "https://api.github.com/repos/oooooohmygad/Axilane/releases"
+    const val REPO = "https://github.com/oohmygosh/Axilane"
+    private const val API = "https://api.github.com/repos/oohmygosh/Axilane/releases"
     private const val MANIFEST = "android-update.json"
     private const val DAY = 24 * 60 * 60 * 1000L
     private val safeTag = Regex("android-v[0-9]+(?:\\.[0-9]+){2,3}")

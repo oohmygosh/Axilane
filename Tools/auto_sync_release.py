@@ -2,7 +2,7 @@
 """Guarded automatic sync and release. Build without write permissions; publish on a separate runner."""
 import json, os, plistlib, re, subprocess, sys, tempfile
 from pathlib import Path
-REPO = 'oooooohmygad/Axilane'
+REPO = 'oohmygosh/Axilane'
 UPSTREAM = 'https://github.com/xmz28/CarWithin.git'
 INFO = 'App/Info.plist'
 MANIFEST = 'Tools/axilane-protected.json'
@@ -38,8 +38,8 @@ def clean_brand(ref):
     r=run('git','grep','-I','-i','-l','-E',pat,ref,'--','App','android','Sources',':!*.txt',':!*.md',check=False,capture_output=True)
     require(r.returncode==1,'Promotional/contact content detected or scan failed: '+r.stdout.decode(errors='replace')[:2000])
     require(KEEP in p,'Identity directory marker missing')
-    require(b'oooooohmygad/Axilane' in blob(ref,'Axilane/Release/AppReleaseService.swift'),'Wrong iOS update source')
-    require(b'oooooohmygad/Axilane' in blob(ref,'android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt'),'Wrong Android update source')
+    require(b'oohmygosh/Axilane' in blob(ref,'Axilane/Release/AppReleaseService.swift'),'Wrong iOS update source')
+    require(b'oohmygosh/Axilane' in blob(ref,'android/app/src/main/java/com/example/carwithin/AndroidUpdates.kt'),'Wrong Android update source')
 def verify_preserved(base,candidate):
     protected=json.loads(blob(base,MANIFEST)); b,c=paths(base),paths(candidate)
     for p in sorted(b|c):

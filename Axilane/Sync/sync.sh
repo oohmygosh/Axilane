@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ "$GITHUB_REPOSITORY" == "oooooohmygad/Axilane" && "$GITHUB_REF" == "refs/heads/main" ]] || exit 1
+[[ "$GITHUB_REPOSITORY" == "oohmygosh/Axilane" && "$GITHUB_REF" == "refs/heads/main" ]] || exit 1
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 base=$(git rev-parse HEAD)
