@@ -27,7 +27,9 @@ final class ThinkerRideBLE {
 }
 @main struct MotorcycleProtocolTests {
     static func main() throws {
-        try expect(MotorcycleProfile.allCases.count == 31, "profile list")
+        try expect(MotorcycleProfile.allCases.count == 33, "profile list")
+        try expect(MotorcycleProfile.kove800XHard.transport == .kove800XEY && MotorcycleProfile.kove800XHard.width == 592 && MotorcycleProfile.kove800XHard.height == 800 && MotorcycleProfile.kove800XHard.fps == 30, "KOVE 800X Hard preset")
+        try expect(MotorcycleProfile.shouqu5JPEG.transport == .shouqu && MotorcycleProfile.shouqu5JPEG.width == 800 && MotorcycleProfile.shouqu5JPEG.height == 480 && MotorcycleProfile.shouqu5JPEG.shouquVideoSize == nil, "Shouqu 5 JPEG preset")
         let honda = MotorcycleProfile.ns150la.pxcProfile
         try expect(honda.pxcVariant == .ns150la && honda.discoversEasyConn, "NS150LA uses its EasyConn variant")
         let ns150gx = MotorcycleProfile.ns150gx25.pxcProfile

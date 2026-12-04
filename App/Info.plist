@@ -86,5 +86,20 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.axilane.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>axilane</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
