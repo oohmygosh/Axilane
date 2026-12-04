@@ -51,6 +51,8 @@ for source in paths:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dest)
     authorized.add(p)
+    if p == "android/app/src/main/AndroidManifest.xml":
+        write(p, read(p).replace("Theme.CarWithin", "Theme.Axilane"))
 
 # Keep the independently owned AE4i preset; use upstream session and handshake.
 p = JAVA+"InstrumentOutput.kt"
@@ -115,6 +117,7 @@ z=s.index("    @Composable\n    private fun ModelSelector",a)
 la=local.index("    private fun Home(")
 lz=local.index("    @Composable\n    private fun Output(",la)
 home=local[la:lz]
+home=replace(home, "        PhoneDashboard(state, showOutput, {", "        val colors = MaterialTheme.colorScheme\n        PhoneDashboard(state, showOutput, {")
 home=replace(home, 'AndroidView(modifier = Modifier.fillMaxSize(), factory = { PreviewView(it, service) })', 'AndroidView(modifier = Modifier.fillMaxSize(), factory = { PreviewView(it, service) })\n                        val card by service.batteryCard.frame.collectAsState()\n                        BatteryOverlay(card, Modifier.fillMaxSize())')
 home=replace(home, 'if (state.carLifeRunning) TextButton(onClick = fullScreen) { Text("全屏") }', 'if (state.carLifeRunning) TextButton(onClick = fullScreen) { Text("全屏") }')
 home=replace(home, '                Text(state.source,', '                if (state.carLifeRunning && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {\n                    TextButton(onClick = { openFloatingWindow(state) }) { Text("悬浮窗") }\n                }\n                Text(state.source,')
@@ -125,6 +128,12 @@ a=s.index("    private fun ModelSelector(")
 z=s.index("    @Composable\n    private fun Output(",a)
 s=s[:a]+'''    private fun ModelSelector(service: ProjectionService, state: ProjectionState) {
         OutputPicker(state.model, !state.carLifeRunning && !state.outputRunning && !state.connected && !state.connecting, service::selectModel)
+    }
+
+    @Composable
+    private fun OutputSelectionMark(selected: Boolean) {
+        if (selected) Icon(Icons.Outlined.Check, "当前选中")
+        else Spacer(Modifier.size(24.dp))
     }
 
 '''+s[z:]
