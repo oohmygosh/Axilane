@@ -197,6 +197,15 @@ for source in paths:
             s=replace(s,'url.scheme?.lowercased() == "carwithin"','url.scheme?.lowercased() == "axilane"')
             s=s.replace("打开 CarWithin","打开 Axilane")
             candidate=s.encode()
+        if p=="Tools/MotorcycleProtocolSmoke.swift":
+            test=candidate.decode()
+            import re
+            test,n=re.subn(r'MotorcycleProfile\.allCases\.count == (31|32), "profile list"', 'MotorcycleProfile.allCases.count == 33, "profile list"',test,count=1)
+            require(n==1,"Unexpected motorcycle count fixture")
+            test=replace(test,'        try expect(MotorcycleProfile.allCases.count == 33, "profile list")', '''        try expect(MotorcycleProfile.allCases.count == 33, "profile list")
+        try expect(MotorcycleProfile.kove800XHard.transport == .kove800XEY && MotorcycleProfile.kove800XHard.width == 592 && MotorcycleProfile.kove800XHard.height == 800 && MotorcycleProfile.kove800XHard.fps == 30, "KOVE 800X Hard preset")
+        try expect(MotorcycleProfile.shouqu5JPEG.transport == .shouqu && MotorcycleProfile.shouqu5JPEG.width == 800 && MotorcycleProfile.shouqu5JPEG.height == 480 && MotorcycleProfile.shouqu5JPEG.shouquVideoSize == nil, "Shouqu 5 JPEG preset")''')
+            candidate=test.encode()
         if p=="ProjectionWidget/Info.plist":
             info=plistlib.loads(candidate)
             info["CFBundleDisplayName"]="Axilane"
