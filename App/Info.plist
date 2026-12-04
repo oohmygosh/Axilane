@@ -17,9 +17,9 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>CWReleaseVersion</key>
-	<string>1.0.0.1</string>
+	<string>1.0.0.2</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MotoLinkUpstreamVersion</key>
@@ -94,7 +94,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.axilane.app</string>
+			<string>com.hanlinlin.axilane</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>axilane</string>

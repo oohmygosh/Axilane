@@ -9,7 +9,7 @@ spec = json.loads((root / "Axilane/Branding/design-tokens.json").read_text())
 colors = spec["colors"]
 numbers = {**spec["layout"], **spec["startup"]}
 contours = spec["mark"]["contours"]
-k = "// Generated from Axilane/Branding/design-tokens.json. Do not edit directly.\npackage com.example.carwithin.ui.theme\n\nimport androidx.compose.ui.graphics.Color\n\n"
+k = "// Generated from Axilane/Branding/design-tokens.json. Do not edit directly.\npackage com.hanlinlin.axilane.ui.theme\n\nimport androidx.compose.ui.graphics.Color\n\n"
 k += "\n".join(f"val Pulse{n.capitalize()} = Color(0xFF{v})" for n,v in colors.items())
 k += "\n\ninternal object PulseDesign {\n"
 k += "\n".join(f"    const val {n} = {v}" for n,v in numbers.items())
@@ -22,7 +22,7 @@ s += "\n" + "\n".join(f"    static let {n}: CGFloat = {v}" for n,v in numbers.it
 s += "\n    static let contours: [[CGPoint]] = [\n"
 s += ",\n".join("        [" + ", ".join(f".init(x: {x}, y: {y})" for x,y in c["points"]) + "]" for c in contours)
 s += "\n    ]\n}\n"
-outputs = {"Axilane/Branding/AxilaneBrand.swift":s,"android/app/src/main/java/com/example/carwithin/ui/theme/Color.kt":k}
+outputs = {"Axilane/Branding/AxilaneBrand.swift":s,"android/app/src/main/java/com/hanlinlin/axilane/ui/theme/Color.kt":k}
 def vector_paths(indent):
     return "\n".join(
         indent + '<path android:fillColor="#' + colors[c["color"]] + '" android:pathData="M' +

@@ -2,6 +2,7 @@
 """Generate a dependency-free Xcode project for the native iPad/Catalyst app."""
 import pathlib, hashlib, json, os, plistlib, subprocess
 root = pathlib.Path(__file__).resolve().parents[1]
+identity = json.loads((root / 'Axilane/Identity/app-identity.json').read_text())
 project = root / 'Axilane.xcodeproj'; project.mkdir(exist_ok=True)
 # Keep local signing choices when regenerating an existing project. Explicit environment
 # overrides also allow fresh checkouts to be configured without editing generated files.
@@ -85,7 +86,7 @@ add('sources', f'isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files
 add('resources', f'isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ({",".join(resource_builds)},); runOnlyForDeploymentPostprocessing = 0;')
 add('frameworks', 'isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;')
 common = {
-'PRODUCT_NAME':'Axilane', 'PRODUCT_BUNDLE_IDENTIFIER':'com.hanlinlin.carwithin.dev', 'SWIFT_VERSION':'5.0',
+'PRODUCT_NAME':'Axilane', 'PRODUCT_BUNDLE_IDENTIFIER':identity['applicationId'], 'SWIFT_VERSION':'5.0',
 'IPHONEOS_DEPLOYMENT_TARGET':'16.0', 'MACOSX_DEPLOYMENT_TARGET':'13.3', 'TARGETED_DEVICE_FAMILY':'1,2',
 'SDKROOT':'iphoneos','SUPPORTED_PLATFORMS':'iphoneos iphonesimulator macosx', 'SUPPORTS_MACCATALYST':'YES',
 'SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD':'YES', 'DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER':'NO',
@@ -103,7 +104,7 @@ for scope in ['project','target']:
         if scope=='target':
             for key, environment in [('PRODUCT_BUNDLE_IDENTIFIER', 'TDS_BUNDLE_IDENTIFIER'),
                                      ('DEVELOPMENT_TEAM', 'TDS_DEVELOPMENT_TEAM')]:
-                value = os.environ.get(environment, local_settings.get(name, {}).get(key, settings.get(key)))
+                value = os.environ.get(environment, settings.get(key) if key == 'PRODUCT_BUNDLE_IDENTIFIER' else local_settings.get(name, {}).get(key, settings.get(key)))
                 if value is not None: settings[key] = value
         if scope=='target': settings.update({'SWIFT_OPTIMIZATION_LEVEL':'-O','DEBUG_INFORMATION_FORMAT':'dwarf','SWIFT_ACTIVE_COMPILATION_CONDITIONS':'DEBUG' if name=='Debug' else ''})
         configs.append(add(scope+name, 'isa = XCBuildConfiguration; name = '+name+'; buildSettings = {'+' '.join(f'{k} = {q(v)};' for k,v in settings.items())+'};'))
@@ -112,10 +113,10 @@ with (root / 'App/Info.plist').open('rb') as version_file:
     app_version = plistlib.load(version_file)
 widget_configs = []
 for name in ['Debug', 'Release']:
-    app_id = os.environ.get('TDS_BUNDLE_IDENTIFIER', local_settings.get(name, {}).get('PRODUCT_BUNDLE_IDENTIFIER', common['PRODUCT_BUNDLE_IDENTIFIER']))
+    app_id = os.environ.get('TDS_BUNDLE_IDENTIFIER', common['PRODUCT_BUNDLE_IDENTIFIER'])
     team = os.environ.get('TDS_DEVELOPMENT_TEAM', local_settings.get(name, {}).get('DEVELOPMENT_TEAM', ''))
     settings = {
-        'PRODUCT_NAME': 'ProjectionWidget', 'PRODUCT_BUNDLE_IDENTIFIER': app_id + '.ProjectionWidget',
+        'PRODUCT_NAME': 'ProjectionWidget', 'PRODUCT_BUNDLE_IDENTIFIER': app_id + identity['widgetSuffix'],
         'SWIFT_VERSION': '5.0', 'SDKROOT': 'iphoneos', 'IPHONEOS_DEPLOYMENT_TARGET': '16.2',
         'MACOSX_DEPLOYMENT_TARGET': '13.3', 'SUPPORTS_MACCATALYST': 'YES',
         'DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER': 'NO', 'TARGETED_DEVICE_FAMILY': '1,2',

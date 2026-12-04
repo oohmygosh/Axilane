@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Require explicit review before changing protected custom files."""
-import hashlib, json, plistlib, sys, re
+import hashlib, json, plistlib, sys, re, subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -32,4 +32,5 @@ if ET.parse(root/'android/app/src/main/res/values/strings.xml').getroot().findte
     failed.append('Android app_name')
 if failed:
     print('Protected changes require review; do not blindly regenerate hashes:',*sorted(set(failed)),sep='\n'); sys.exit(1)
+subprocess.run([sys.executable, str(root/'Tools/verify_identity.py')], check=True)
 print(f'{len(manifest)} protected files verified')

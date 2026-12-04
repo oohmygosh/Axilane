@@ -3211,8 +3211,7 @@ extension ReceiverViewController {
     }
 
     private var installedAppVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CWReleaseVersion") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        AxilaneAppVersion.installed()
     }
 
     private var canAutomaticallyCheckUpdates: Bool {
@@ -4324,7 +4323,7 @@ extension ReceiverViewController {
         name.accessibilityTraits.insert(.header)
         let version = UILabel()
         // 版本号已含修订位（如 1.0.0.1），不再重复显示构建号。
-        version.text = CWL("版本 {1}", [String(describing: info["CWReleaseVersion"] as? String ?? info["CFBundleShortVersionString"] as? String ?? "-")])
+        version.text = CWL("版本 {1}", [String(describing: AxilaneAppVersion.installed(info: info))])
         version.font = .preferredFont(forTextStyle: .subheadline)
         version.textColor = .secondaryLabel
         version.adjustsFontForContentSizeCategory = true

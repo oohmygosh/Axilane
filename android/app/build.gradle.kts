@@ -3,18 +3,26 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val axilaneIdentity = groovy.json.JsonSlurper().parse(rootProject.file("../Axilane/Identity/app-identity.json")) as Map<*, *>
+val axilaneVersions = groovy.json.JsonSlurper().parse(rootProject.file("../Axilane/Release/version-baselines.json")) as Map<*, *>
+val axilaneId = axilaneIdentity["applicationId"] as String
+val axilaneVersion = providers.gradleProperty("axilaneVersion").orElse(axilaneVersions["android"] as String).get()
+require(Regex("[0-9]+(?:[.][0-9]+){2}[.][1-9][0-9]*").matches(axilaneVersion))
+val axilaneBuild = axilaneVersion.substringAfterLast('.').toInt()
+require(providers.gradleProperty("axilaneBuild").orElse(axilaneBuild.toString()).get().toInt() == axilaneBuild)
+
 android {
-    namespace = "com.example.carwithin"
+    namespace = axilaneId
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.xmz28.carwithin"
+        applicationId = axilaneId
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("axilaneBuild").orElse("1").get().toInt()
-        versionName = providers.gradleProperty("axilaneVersion").orElse("1.0.0.1").get()
+        versionCode = axilaneBuild
+        versionName = axilaneVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
