@@ -1,0 +1,76 @@
+name: Verify Axilane official Android signing without publishing
+on:
+  push:
+    branches: [verification/axilane-official-signing]
+    paths: ['.github/workflows/verify-official-signing.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.repository == 'oooooohmygad/Axilane' && github.ref == 'refs/heads/verification/axilane-official-signing'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bcd0cb6f607fa1cbb879594a4e60c18dde322b65
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reviewed source and candidate version
+        run: |
+          set -euo pipefail
+          python3 Tools/verify_public.py --index
+          python3 Tools/verify_axilane.py
+          test "$(python3 Axilane/Release/next_version.py android)" = 1.0.0.3
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-37.0 build-tools;37.0.0
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Build candidate using maintainer-owned signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.AXILANE_ANDROID_KEYSTORE_B64 }}
+          AXILANE_STORE_PASSWORD: ${{ secrets.AXILANE_ANDROID_STORE_PASSWORD }}
+          AXILANE_KEY_PASSWORD: ${{ secrets.AXILANE_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_B64 AXILANE_STORE_PASSWORD AXILANE_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Required signing configuration missing: $name"; exit 1
+            fi
+          done
+          umask 077
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          export AXILANE_KEYSTORE="$temp/axilane-release.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$AXILANE_KEYSTORE"
+          unset KEYSTORE_B64
+          bash Tools/build_android_release.sh 1.0.0.3
+      - name: Verify final APK and update manifest
+        run: |
+          set -euo pipefail
+          mkdir -p release-candidate
+          cp build/Axilane-Android-1.0.0.3.apk release-candidate/
+          apk=release-candidate/Axilane-Android-1.0.0.3.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$apk"
+          python3 Tools/verify_android_apk.py "$apk" 1.0.0.3
+          python3 Axilane/Release/android_manifest.py 1.0.0.3 "$apk" > release-candidate/android-update.json
+          python3 - "$apk" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]); m=json.loads((p.parent/'android-update.json').read_text())
+          assert m['applicationId']=='com.hanlinlin.axilane'
+          assert m['releaseTag']=='android-v1.0.0.3'
+          assert m.get('version',m.get('versionName'))=='1.0.0.3'
+          assert m['apkName']==p.name
+          assert m['size']==p.stat().st_size
+          assert m['sha256']==hashlib.sha256(p.read_bytes()).hexdigest()
+          print('Official signing candidate manifest and SHA-256 verified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Axilane-Android-1.0.0.3-official-signing-candidate
+          path: release-candidate/
+          if-no-files-found: error
