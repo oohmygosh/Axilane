@@ -33,6 +33,122 @@ def previous(p):
     except subprocess.CalledProcessError:
         return None
 
+
+def reviewed_merge(p, base, local, remote):
+    """Resolve known overlapping structural edits without choosing a whole side."""
+    b,c,u=[x.decode() for x in (base,local,remote)]
+    if p == "App/ANTBMSClient.swift":
+        # Upstream reuses notification subscriptions; preserve Huangjin's auxiliary sequence.
+        old="        item.setNotifyValue(true,for:links[linkIndex].reader)"
+        new="""        if next.reader.isNotifying {
+            update("等待校验有效的 \\(selectedFamily.shortName) 实时数据…", phase: .waitingForData)
+            poll()
+        } else {
+            item.setNotifyValue(true, for: next.reader)
+        }"""
+        b=replace(b,old,new)
+        c=replace(c,"        } else { item.setNotifyValue(true,for:links[linkIndex].reader) }", """        } else if next.reader.isNotifying {
+            update("等待校验有效的 \\(selectedFamily.shortName) 实时数据…", phase: .waitingForData)
+            poll()
+        } else {
+            item.setNotifyValue(true, for: next.reader)
+        }""")
+        # The upstream change introduces 'next' and the shared subscription identity check.
+        old="                nextChannel();return"
+        new="""                if selectedFamily == .ant, lastValidAt != nil {
+                    failConnection(CWL("蚂蚁 BMS 实时数据中断，正在重连已选设备"))
+                } else {
+                    nextChannel()
+                }
+                return"""
+        # Scope to the telemetry timeout rather than the subscription callback.
+        def timeout(s):
+            a=s.index("if now-(lastValidAt ?? channelAt)")
+            return s[:a]+replace(s[a:],old,new)
+        b,c=timeout(b),timeout(c)
+    elif p=="App/NinebotOutput.swift":
+        # Insert upstream probe beside the independent queue name, not instead of it.
+        a=u.index("    /// Use the same source port")
+        z=u.index("    private let queue",a)
+        probe=u[a:z]
+        b=replace(b,"    private let queue",probe+"    private let queue")
+        c=replace(c,"    private let queue",probe+"    private let queue")
+        # Local cadence intentionally removes the asynchronous JPEG scheduling path.
+        # The upstream change to the removed path is irrelevant; keep recovery on the live path.
+        a=u.index("        // A map update can arrive")
+        z=u.index("        private func sendJPEGFrame",a)
+        u=u[:a]+u[a:z].replace("catch { self.handleTransportError(error) }","catch { self.fail(error) }")+u[z:]
+    elif p=="App/NativeReceiver.swift":
+        # Add the new independent Kove transport alongside, not by restoring the retired
+        # kove24 / lease implementation or losing Axilane's bounded frame queues.
+        def native(s, old):
+            s=replace(s,"    private let motorcycle = MotorcycleOutput(name: \"motorcycle\")",
+                "    private let motorcycle = MotorcycleOutput(name: \"motorcycle\")\n    private let kove800XEY = Kove800XEYOutput()")
+            anchor="                if profile.transport == "+(".kove24 {" if old else ".easyConn {")
+            s=replace(s,anchor,"""                if profile.transport == .kove800XEY {
+                    self.kove800XEY.start(targetAddress: address.isEmpty ? profile.defaultAddress : address,
+                                          width: profile.width, height: profile.height, onState: state, onLog: log, requestKeyframe: keyframe)
+                } else if profile.transport == """+(".kove24 {" if old else ".easyConn {"))
+            s=replace(s,"        motorcycle.stop()","        motorcycle.stop()\n        kove800XEY.stop()")
+            s=replace(s,"                media.onVideo =","                var reportedProjectionVideo = false\n                let projectionVideoReady = onProjectionVideoReady\n                media.onVideo =")
+            s=replace(s,"                    let keyframe = Self.containsRandomAccess(data, codec: codec)","""                    let keyframe = Self.containsRandomAccess(data, codec: codec)
+                    if keyframe, !reportedProjectionVideo, let projectionVideoReady {
+                        reportedProjectionVideo = true
+                        DispatchQueue.main.async { projectionVideoReady() }
+                    }""")
+            anchor="                        if profile.transport == "+(".kove24" if old else ".easyConn")
+            s=replace(s,anchor,"                        if profile.transport == .kove800XEY { self.kove800XEY.append(data, codec: codec, keyframe: keyframe) }\n                        else if profile.transport == "+(".kove24" if old else ".easyConn"))
+            return s
+        b,c=native(b,True),native(c,False)
+        # Normalize the stop call's position to the exact upstream order.
+        if "        kove24.stop()\n        kove800XEY.stop()" in u:
+            b=b.replace("        kove800XEY.stop()\n        kove24.stop()","        kove24.stop()\n        kove800XEY.stop()")
+    elif p=="App/ReceiverViewController.swift":
+        # The upstream moved the output switch into a separate method. Perform the
+        # same purely structural move on both old versions first, so local rows survive.
+        wrapper=u[u.index("    fileprivate func headUnitPage()"):u.index("        switch outputMode {",u.index("    private func headUnitConnectionSections()"))]
+        def controller(s):
+            a=s.index("    fileprivate func headUnitPage()")
+            z=s.index("    private func airPlayOutputSections()",a)
+            chunk=s[a:z]
+            start=chunk.index("            switch outputMode {")
+            end=chunk.rindex("        }\n    }")
+            body=chunk[start:end]
+            body="\n".join(line[4:] if line.startswith("    ") else line for line in body.split("\n"))
+            s=s[:a]+wrapper+body+"    }\n\n"+s[z:]
+            # Introduce only the two newly allocated IDs. Keep existing raw IDs, order,
+            # the independent koveInstrument entry and disabled unsupported profiles.
+            s=replace(s,"        case shouqu5 = 47, shouqu62 = 48",
+                      "        case kove800XHard = 46\n        case shouqu5 = 47, shouqu62 = 48\n        case shouqu5JPEG = 49")
+            import re
+            s=re.sub(r"(static let menuOrder: \[Self\] = \[)([^\n]+)(\])", lambda m:m[1]+m[2].replace(".shouqu5, .shouqu62",".shouqu5, .shouqu5JPEG, .shouqu62")+", .kove800XHard"+m[3],s,count=1)
+            s=replace(s,"            case .shouqu5: return .shouqu5","            case .shouqu5: return .shouqu5\n            case .shouqu5JPEG: return .shouqu5JPEG")
+            s=replace(s,".kove800XEasyConn, .kove800XTravel24]),",".kove800XEasyConn, .kove800XTravel24, .kove800XHard]),")
+            return s
+        b,c=controller(b),controller(c)
+        # Brand substitutions already made on the local side are normalized on both
+        # upstream texts to avoid false conflicts in new/moved UI strings.
+        def brand(s):
+            return s.replace("https://github.com/xmz28/CarWithin","https://github.com/oooooohmygad/Axilane").replace("CarWithin","Axilane").replace(".systemBlue",".instrumentTeal")
+        b,u=brand(b),brand(u)
+        # Upstream auto-start excludes a preset that Axilane deliberately never exposed.
+        u=u.replace("outputMode.zeehoProfile != nil && outputMode != .qjSaisai450","outputMode.zeehoProfile != nil")
+        # The new case is already in both transformed inputs.
+    try:
+        return merge_content(p,b.encode(),c.encode(),u.encode())
+    except Exception:
+        # Diagnostic only: exact diff3 blocks for manual review; never commit markers.
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            files=[Path(d)/n for n in ("local","base","upstream")]
+            for f,data in zip(files,(c,b,u)):
+                f.write_text(data)
+            result=subprocess.run(["git","merge-file","-p","--diff3",*map(str,files)],capture_output=True,text=True)
+            import re
+            for hunk in re.findall(r"(?ms)^<<<<<<< .*?^>>>>>>> [^\n]*",result.stdout):
+                print("UNRESOLVED",p,"\n",hunk[:18000])
+        raise
+
 require(json.loads((ROOT/"Upstream/revision.json").read_text())["commit"] == TARGET, "Incorrect mirror")
 subprocess.run(["python3","Tools/verify_axilane.py"],cwd=ROOT,check=True)
 manifest = json.loads(MANIFEST.read_text())
@@ -65,7 +181,7 @@ for source in paths:
         elif base is None or local is None:
             raise ValueError("New file collides with an independent product path")
         else:
-            candidate=merge_content(p,base,local,remote)
+            candidate=reviewed_merge(p,base,local,remote)
         if p=="App/ReceiverViewController.swift":
             s=candidate.decode()
             s=replace(s,'url.scheme?.lowercased() == "carwithin"','url.scheme?.lowercased() == "axilane"')
