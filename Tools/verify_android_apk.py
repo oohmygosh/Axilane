@@ -15,27 +15,27 @@ def package_fields(badging):
     return dict(pairs)
 
 
-def verify_badging(badging, identity, version):
+def verify_badging(badging, identity, version, build):
     fields = package_fields(badging)
-    expected = dict(name=identity, versionName=version, versionCode=version.rsplit(".", 1)[1])
+    expected = dict(name=identity, versionName=version, versionCode=str(build))
     if fields != expected:
         raise ValueError(f"APK metadata mismatch: {fields} != {expected}")
 
 
 def self_test():
-    identity, version = "com.hanlinlin.axilane", "1.0.0.3"
-    badging = "package: name='com.hanlinlin.axilane' versionCode='3' versionName='1.0.0.3' platformBuildVersionName='17' compileSdkVersionCodename='17'\nsdkVersion:'26'\n"
-    verify_badging(badging, identity, version)
+    identity, version, build = "com.hanlinlin.axilane", "1.0.1", "3"
+    badging = "package: name='com.hanlinlin.axilane' versionCode='3' versionName='1.0.1' platformBuildVersionName='17' compileSdkVersionCodename='17'\nsdkVersion:'26'\n"
+    verify_badging(badging, identity, version, build)
     for invalid in (
         badging.replace("name='com.hanlinlin.axilane'", "name='com.example.other'"),
-        badging.replace("versionName='1.0.0.3'", "versionName='1.0.0.0'"),
+        badging.replace("versionName='1.0.1'", "versionName='1.0.0'"),
         badging.replace("versionCode='3'", "versionCode='2'"),
         badging.replace("name='com.hanlinlin.axilane'", "compileSdkVersionCodename='com.hanlinlin.axilane'"),
         badging.replace("versionCode='3'", "versionCode='3' versionCode='3'"),
         badging + badging,
     ):
         try:
-            verify_badging(invalid, identity, version)
+            verify_badging(invalid, identity, version, build)
         except ValueError:
             continue
         raise AssertionError("Invalid APK metadata was accepted")
@@ -48,13 +48,13 @@ def main():
         return
     root = Path(__file__).resolve().parents[1]
     identity = json.loads((root / "Axilane/Identity/app-identity.json").read_text())["applicationId"]
-    apk, version = sys.argv[1:]
+    apk, version, build = sys.argv[1:]
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if not sdk:
         raise SystemExit("Android SDK required for package verification")
     tool = Path(sdk) / "build-tools/37.0.0" / ("aapt2.exe" if os.name == "nt" else "aapt2")
     badging = subprocess.check_output([str(tool), "dump", "badging", apk], text=True)
-    verify_badging(badging, identity, version)
+    verify_badging(badging, identity, version, build)
     print("Verified APK identity and version:", identity, version)
 
 

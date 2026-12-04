@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
 """Check release version, newest changelog entry, and optionally built Info.plist.
 
-Version scheme (Axilane):
-  CWReleaseVersion      1.0.0.1   four-part, shown in app and used for releases
-  CFBundleShortVersionString 1.0.0  three-part, required by iOS
-  CFBundleVersion       1         positive integer, equals the trailing revision
-
-Upstream bump: 1.0.0.1 -> 1.0.1.1 (revision restarts at 1).
-Local fix:     1.0.0.1 -> 1.0.0.2 (same upstream baseline, revision +1).
+Version scheme: three-part public version and independent positive integer build.
 """
 import argparse
 import json
@@ -26,16 +20,14 @@ def release_values(info):
     release, short, build = (info.get(k, '') for k in KEYS)
     if not all(isinstance(v, str) for v in (release, short, build)):
         raise ValueError('Release metadata must be strings')
-    if not re.fullmatch(FOUR, release):
-        raise ValueError('CWReleaseVersion must be four-part, e.g. 1.0.0.1')
+    if not re.fullmatch(THREE, release):
+        raise ValueError('CWReleaseVersion must be three-part, e.g. 1.0.0')
     if not re.fullmatch(THREE, short):
         raise ValueError('CFBundleShortVersionString must be three-part (iOS requirement)')
-    if release.rsplit('.', 1)[0] != short:
-        raise ValueError('CFBundleShortVersionString must be the first three parts of CWReleaseVersion')
+    if release != short:
+        raise ValueError('CFBundleShortVersionString must equal CWReleaseVersion')
     if not re.fullmatch(r'[1-9][0-9]*', build):
         raise ValueError('CFBundleVersion must be a positive integer')
-    if int(build) != int(release.rsplit('.', 1)[1]):
-        raise ValueError('CFBundleVersion must equal the trailing revision of CWReleaseVersion')
     return release, short, build
 
 
@@ -59,11 +51,11 @@ def main():
     if not entries or entries[0] != release:
         parser.error('Newest CHANGELOG.md heading must match CWReleaseVersion')
     for version in entries:
-        if not re.fullmatch(FOUR, version):
-            parser.error('Changelog versions must be four-part: %s' % version)
+        if not (re.fullmatch(THREE, version) or re.fullmatch(FOUR, version)):
+            parser.error('Changelog versions must be three-part or historical four-part: %s' % version)
     if len(set(entries)) != len(entries):
         parser.error('Changelog versions must be unique')
-    numbers = [tuple(int(x) for x in v.split('.')) for v in entries]
+    numbers = [tuple(int(x) for x in v.split('.')) for v in entries if re.fullmatch(THREE, v)]
     if any(a <= b for a, b in zip(numbers, numbers[1:])):
         parser.error('Changelog versions must strictly decrease from newest to oldest')
     if args.built_plist:

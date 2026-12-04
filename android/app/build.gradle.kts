@@ -7,9 +7,9 @@ val axilaneIdentity = groovy.json.JsonSlurper().parse(rootProject.file("../Axila
 val axilaneVersions = groovy.json.JsonSlurper().parse(rootProject.file("../Axilane/Release/version-baselines.json")) as Map<*, *>
 val axilaneId = axilaneIdentity["applicationId"] as String
 val axilaneVersion = providers.gradleProperty("axilaneVersion").orElse(axilaneVersions["android"] as String).get()
-require(Regex("[0-9]+(?:[.][0-9]+){2}[.][1-9][0-9]*").matches(axilaneVersion))
-val axilaneBuild = axilaneVersion.substringAfterLast('.').toInt()
-require(providers.gradleProperty("axilaneBuild").orElse(axilaneBuild.toString()).get().toInt() == axilaneBuild)
+require(Regex("(?:0|[1-9][0-9]*)(?:[.](?:0|[1-9][0-9]*)){2}").matches(axilaneVersion))
+val axilaneBuild = providers.gradleProperty("axilaneBuild").orElse(axilaneVersions["androidBuild"].toString()).get().toInt()
+require(axilaneBuild in 1..2100000000)
 
 android {
     namespace = axilaneId
