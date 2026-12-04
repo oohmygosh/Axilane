@@ -100,9 +100,19 @@ def reviewed_merge(p, base, local, remote):
             s=replace(s,anchor,"                        if profile.transport == .kove800XEY { self.kove800XEY.append(data, codec: codec, keyframe: keyframe) }\n                        else if profile.transport == "+(".kove24" if old else ".easyConn"))
             return s
         b,c=native(b,True),native(c,False)
-        # Normalize the stop call's position to the exact upstream order.
-        if "        kove24.stop()\n        kove800XEY.stop()" in u:
-            b=b.replace("        kove800XEY.stop()\n        kove24.stop()","        kove24.stop()\n        kove800XEY.stop()")
+        # Align declaration and stop order in the ancestor with the actual upstream.
+        b=replace(b,"    private let kove800XEY = Kove800XEYOutput()\n    private let kove24 = KoveOutput()",
+                    "    private let kove24 = KoveOutput()\n    private let kove800XEY = Kove800XEYOutput()")
+        b=replace(b,"        kove800XEY.stop()\n", "")
+        b=replace(b,"        kove24.stop()\n","        kove24.stop()\n        kove800XEY.stop()\n")
+        # Preserve local conditional browser forwarding while importing the first-frame event.
+        event="""                    if configuration.videoOutputPort != nil, keyframe, !self.receivedBrowserVideo {
+                        self.receivedBrowserVideo = true
+                        DispatchQueue.main.async { [weak self] in self?.onFirstBrowserVideo?() }
+                    }"""
+        require(event in u,"Missing upstream browser callback")
+        b=replace(b,"                    self.videoOutput.append(data, codec: codec)\n","                    self.videoOutput.append(data, codec: codec)\n"+event+"\n")
+        c=replace(c,"                    if configuration.videoOutputPort != nil { self.videoOutput.append(data, codec: codec) }\n","                    if configuration.videoOutputPort != nil { self.videoOutput.append(data, codec: codec) }\n"+event+"\n")
     elif p=="App/ReceiverViewController.swift":
         # The upstream moved the output switch into a separate method. Perform the
         # same purely structural move on both old versions first, so local rows survive.
