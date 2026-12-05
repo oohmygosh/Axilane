@@ -3,7 +3,7 @@
   ".githooks/pre-push": "7d7f40869d57e805e98f8793c2e72b3c70a25d44b1f55f9e5b424a5f26377083",
   ".github/workflows/build-ios.yml": "4a258579ba678ba804fc6835b1993b78c5342c6e8560f6fc1b73578740226247",
   ".github/workflows/release-ios.yml": "01ba4121abc75e79803d8174a5f128325c15e60dc9aa1a096863b6a2ebae7b81",
-  ".github/workflows/release-platforms.yml": "fbdc039e128267869194c81deab8b51e1b907bbd4ae6c8db89edb385d202e6bd",
+  ".github/workflows/release-platforms.yml": "063d56b73dd6751b04f7a062a81f6eccb28ddd7c70a28b8f1e134a3756c59d3b",
   ".github/workflows/sync-upstream.yml": "09377cc8e53f60acecdaf7f37983dae4b9d7d898c5874178457f0205cc70314a",
   ".gitignore": "153b7e4f6bd5c2fbab16d5c1a049dcad5a77612eb36b27776157559e07c33ddb",
   "App/ANTBMSClient.swift": "36bb6e566ebf4f96c72e24a6fb736b6e2d252d1faf7ac12f89de854744102679",

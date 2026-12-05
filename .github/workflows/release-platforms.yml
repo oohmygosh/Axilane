@@ -26,6 +26,12 @@ on:
         required: false
       AXILANE_ANDROID_KEY_PASSWORD:
         required: false
+      AXILANE_MFI_CERTIFICATE_P7B_B64:
+        required: false
+      AXILANE_MFI_LEAF_CER_B64:
+        required: false
+      AXILANE_MFI_PRIVATE_X963_B64:
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -41,14 +47,25 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Validate and build iOS
+        env:
+          MFI_CERTIFICATE_B64: ${{ secrets.AXILANE_MFI_CERTIFICATE_P7B_B64 }}
+          MFI_LEAF_B64: ${{ secrets.AXILANE_MFI_LEAF_CER_B64 }}
+          MFI_PRIVATE_B64: ${{ secrets.AXILANE_MFI_PRIVATE_X963_B64 }}
         run: |
           python3 Tools/verify_axilane.py
           python3 Axilane/Branding/generate_tokens.py --check
           python3 Axilane/Release/test_next_version.py
+          test -n "$MFI_CERTIFICATE_B64" && test -n "$MFI_LEAF_B64" && test -n "$MFI_PRIVATE_B64" || { echo 'Configure the three AXILANE_MFI_* secrets before publishing.'; exit 1; }
+          umask 077
+          mkdir -p App/BundledIdentity
+          printf '%s' "$MFI_CERTIFICATE_B64" | base64 --decode > App/BundledIdentity/certificate.p7b
+          printf '%s' "$MFI_LEAF_B64" | base64 --decode > App/BundledIdentity/leaf.cer
+          printf '%s' "$MFI_PRIVATE_B64" | base64 --decode > App/BundledIdentity/private.x963
+          unset MFI_CERTIFICATE_B64 MFI_LEAF_B64 MFI_PRIVATE_B64
           version=$(python3 Axilane/Release/next_version.py ios)
           build=$(python3 Axilane/Release/next_version.py ios --build-number)
           python3 Axilane/Release/prepare_ios_version.py "$version" "$build"
-          AXILANE_BUILD_VERSION="$version" AXILANE_BUILD_NUMBER="$build" bash build_ipa.sh --public
+          AXILANE_BUILD_VERSION="$version" AXILANE_BUILD_NUMBER="$build" bash build_ipa.sh --auto
           mkdir -p release-assets
           cp "build/Axilane-${version}-unsigned.ipa" release-assets/
           printf 'Axilane iOS %s\n' "$version" > release-assets/notes.txt
@@ -75,9 +92,20 @@ jobs:
           packages: platforms;android-37.0 build-tools;37.0.0
       - name: Validate and allocate Android version
         id: version
+        env:
+          MFI_CERTIFICATE_B64: ${{ secrets.AXILANE_MFI_CERTIFICATE_P7B_B64 }}
+          MFI_LEAF_B64: ${{ secrets.AXILANE_MFI_LEAF_CER_B64 }}
+          MFI_PRIVATE_B64: ${{ secrets.AXILANE_MFI_PRIVATE_X963_B64 }}
         run: |
           python3 Tools/verify_axilane.py
           python3 Axilane/Branding/generate_tokens.py --check
+          test -n "$MFI_CERTIFICATE_B64" && test -n "$MFI_LEAF_B64" && test -n "$MFI_PRIVATE_B64" || { echo 'Configure the three AXILANE_MFI_* secrets before building Android.'; exit 1; }
+          umask 077
+          mkdir -p android/app/src/main/assets/mfi
+          printf '%s' "$MFI_CERTIFICATE_B64" | base64 --decode > android/app/src/main/assets/mfi/certificate.p7b
+          printf '%s' "$MFI_LEAF_B64" | base64 --decode > android/app/src/main/assets/mfi/leaf.cer
+          printf '%s' "$MFI_PRIVATE_B64" | base64 --decode > android/app/src/main/assets/mfi/private.x963
+          unset MFI_CERTIFICATE_B64 MFI_LEAF_B64 MFI_PRIVATE_B64
           version=$(python3 Axilane/Release/next_version.py android)
           echo "value=$version" >> "$GITHUB_OUTPUT"
           echo "build=$(python3 Axilane/Release/next_version.py android --build-number)" >> "$GITHUB_OUTPUT"
