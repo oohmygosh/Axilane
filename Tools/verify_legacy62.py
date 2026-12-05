@@ -85,5 +85,5 @@ assert [name.strip() for name in cases.split(',')][:27] == [
     'browser', 'carLife', 'airPlay', 'tailing', 'ninebot', 'zeeho', 'ninebotSeven', 'ninebot43', 'zeehoSEPlus', 'zeehoAE2', 'cfmoto5', 'cfmoto62', 'cfmoto700MT', 'cfmoto800MT', 'cfmoto675SRR', 'benelliTRK', 'vogeDS800X', 'zontes368E', 'zontes368G', 'zontes703RR', 'qjSRT550', 'kove625X', 'moriniXCape1200', 'kove450Rally', 'kove800X', 'shouqu', 'zeehoAE4i'
 ], 'existing profile IDs 0-25 changed'
 assert '.zeehoAE2, .zeehoAE4i, .zeehoAE6, .cfmoto5' in settings, 'AE4i menu placement changed'
-assert 'case zeehoAE6 = 51' in settings, 'AE6 reused an assigned output ID'
+assert re.search(r'(?m)^\s*case\s+(?:[^\n]*,\s*)?zeehoAE6\s*=\s*51\s*(?:,|$)', settings), 'AE6 reused an assigned output ID'
 print('PASS: previous profile IDs 0-25 preserved; AE4i appended as 26 and displayed after AE2')
