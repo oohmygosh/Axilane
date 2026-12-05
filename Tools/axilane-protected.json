@@ -84,7 +84,7 @@
   "android/app/src/main/AndroidManifest.xml": "10cb17ac9348e5cfb156fd6b5c1e5c7bba5389ecf1b8a645539f24aea6155b71",
   "android/app/src/main/java/com/hanlinlin/axilane/AndroidUpdates.kt": "469368cb1717a1d7fe2d8f00bdf242eb5e00a4209d9f152f5fb291902732de94",
   "android/app/src/main/java/com/hanlinlin/axilane/InstrumentOutput.kt": "cd76d4b1ae79c2340a86d3b94e2971ac0e60951c80bad63931de48e49e39cc73",
-  "android/app/src/main/java/com/hanlinlin/axilane/MainActivity.kt": "7d1f5d2b1b9063dd2f8784bde2738ede1a427b17be291c7f1c035a454b6e1480",
+  "android/app/src/main/java/com/hanlinlin/axilane/MainActivity.kt": "44023fea5839400287fdc50fbbbea970d626d10ffd3891198958687026b7c131",
   "android/app/src/main/java/com/hanlinlin/axilane/ProjectionService.kt": "5b8007325a0d74f61962c7afe89afe2ba8eefca87c0ce5e8d3ef9c502237b942",
   "android/app/src/main/java/com/hanlinlin/axilane/feature/output/Ae4iProfile.java": "56abbf20a95d4f1d559f791d61402f6bd0b5c3b1f8eeb147a6c7176e9ba35e92",
   "android/app/src/main/java/com/hanlinlin/axilane/ui/brand/AxilaneComponents.kt": "80aecc12866cf50519236525f30c3bca7aed5e40840e5d05ac74e3619015a6e4",
