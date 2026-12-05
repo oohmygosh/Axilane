@@ -454,11 +454,14 @@ final class NativeReceiver {
     private var zeehoConfirmHeld = false
 
     private func handleZeehoInput(_ event: ZeehoInputEvent, generation: UUID) {
+        queue.async { [weak self] in
             guard let self, self.generation == generation, self.activeMedia != nil,
                   case let .button(code, type) = event else { return }
             let confirm = code == ZeehoButtonCode.dpadCenter
             if confirm, type == ZeehoKeyEventType.down {
                 self.zeehoConfirmHeld = false
+                return
+            }
             let control: CarPlayControl
             switch (code, type) {
             case (ZeehoButtonCode.dpadUp, ZeehoKeyEventType.click): control = .knobPrevious

@@ -18,18 +18,18 @@ final class ChoiceMenu: UIControl {
     var numberOfSegments: Int { items.count }
     var selectedTitle: String { items.indices.contains(selectedSegmentIndex) ? items[selectedSegmentIndex] : "" }
 
-    init(items: [String]) {
+    init(items: [String], wrapsTitle: Bool = false) {
         self.items = items
         super.init(frame: .zero)
         var configuration = UIButton.Configuration.plain()
         configuration.image = UIImage(systemName: "chevron.up.chevron.down",
                                       withConfiguration: UIImage.SymbolConfiguration(textStyle: .footnote, scale: .small))
         configuration.imagePlacement = .trailing; configuration.imagePadding = 4
-        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.titleLineBreakMode = wrapsTitle ? .byWordWrapping : .byTruncatingTail
         configuration.baseForegroundColor = .secondaryLabel
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 0)
         button.configuration = configuration
-        button.titleLabel?.numberOfLines = 1
+        button.titleLabel?.numberOfLines = wrapsTitle ? 0 : 1
         button.showsMenuAsPrimaryAction = true
         button.translatesAutoresizingMaskIntoConstraints = false
         addSubview(button)
