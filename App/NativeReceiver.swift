@@ -83,6 +83,8 @@ final class NativeReceiver {
     var onNinebotState: ((String) -> Void)?
     var onMotorcycleState: ((String) -> Void)?
     private let motorcycle = MotorcycleOutput(name: "motorcycle")
+    private let koveVideoSource = KoveVideoSourceLease()
+    private var usesKoveVideoLifecycle = false
     private let kove800XEY = Kove800XEYOutput()
     private let motorcyclePXC = CfmotoOutput(name: "motorcycle-pxc")
     private let cfmoto5 = CfmotoOutput(name: "cfmoto5")
@@ -170,6 +172,7 @@ final class NativeReceiver {
         queue.async { [weak self] in
             guard let self else { return }
             self.stopOnQueue()
+            self.usesKoveVideoLifecycle = configuration.motorcycleProfile?.transport == .kove450RRH264
             self.videoOutput.onLog = { [weak self] in self?.log($0) }
             self.videoOutput.onAirPlayReady = { [weak self] id in
                 DispatchQueue.main.async { [weak self] in self?.onAirPlayReady?(id) }
@@ -267,6 +270,13 @@ final class NativeReceiver {
                     } : nil
                     self.motorcyclePXC.start(localAddress: configuration.address, targetAddress: address, phone: phone,
                         profile: profile.pxcProfile, onState: state, onLog: log, requestKeyframe: keyframe, onGiveUp: onGiveUp)
+                } else if profile.transport == .kove450RRH264 {
+                    // Connect this push sender only when an authenticated video source exists.
+                    let token = self.koveVideoSource.currentRevision
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self, self.koveVideoSource.isCurrent(token) else { return }
+                        self.onMotorcycleState?(CWL("等待 CarPlay 视频源连接…"))
+                    }
                 } else {
                     let target = address.isEmpty ? (PxcConnection.gateway(for: configuration.address) ?? profile.defaultAddress) : address
                     self.motorcycle.start(localAddress: configuration.address, targetAddress: target,
@@ -415,7 +425,8 @@ final class NativeReceiver {
                         DispatchQueue.main.async { [weak self] in self?.onControlConnected?() }
                         self.receive(connection, id: id, state: state, configuration: configuration, identity: identity)
                     case .failed, .cancelled:
-                        state.media?.stop(); self.sessions.removeValue(forKey: id); self.connections.removeValue(forKey: id)
+                        if self.usesKoveVideoLifecycle { self.closeMediaSession(id: id, state: state) }
+                        else { state.media?.stop(); self.sessions.removeValue(forKey: id); self.connections.removeValue(forKey: id) }
                     default: break
                     }
                 }
@@ -516,7 +527,34 @@ final class NativeReceiver {
         if let last = keyframeLastSent, now.uptimeNanoseconds - last.uptimeNanoseconds < 250_000_000 { return }
         sendKeyFrameRequest()
     }
-    private func sendKeyFrameRequest() {
+    private func sendKeyFrameRequest(to previous: CarPlayMediaSession? = nil) {
+        guard usesKoveVideoLifecycle else { sendLegacyKeyFrameRequest(); return }
+        guard let request = keyframeWantedSince else { return }
+        let source = koveVideoSource.currentSource
+        let available = sessions.values.compactMap(\.media).filter {
+            $0.hasEventChannel && (source == nil || $0.videoSourceID == source)
+        }
+        // A browser can request an IDR before video SETUP. Prefer a live screen once
+        // available; a scheduled retry belongs only to the original RTSP session.
+        guard let media = previous ?? available.first(where: \.videoSourceActive) ?? available.first,
+              available.contains(where: { $0 === media }) else { return }
+        keyframeAttempts += 1
+        keyframeLastSent = .now()
+        guard media.requestKeyFrame() else { return }
+        if keyframeAttempts == 1 { log(CWL("已请求关键帧（{1}）", [String(describing: keyframeReason)])) }
+        guard keyframeAttempts < 8 else {
+            log(CWL("iPhone 未响应关键帧请求（已重试 {1} 次），等待自然关键帧", [String(describing: keyframeAttempts)]))
+            keyframeWantedSince = nil; return
+        }
+        let run = generation, screenID = media.videoSourceID
+        queue.asyncAfter(deadline: .now() + 1) { [weak self, weak media] in
+            guard let self, let media, media.videoSourceID == screenID,
+                  self.generation == run, self.keyframeWantedSince == request,
+                  self.koveVideoSource.currentSource == source else { return }
+            self.sendKeyFrameRequest(to: media)
+        }
+    }
+    private func sendLegacyKeyFrameRequest() {
         guard keyframeWantedSince != nil else { return }
         guard let media = sessions.values.first(where: { $0.media?.hasEventChannel == true })?.media else { return }
         keyframeAttempts += 1
@@ -554,6 +592,7 @@ final class NativeReceiver {
         zeeho.stop()
         zeeho62.stop()
         ninebot.stop()
+        koveVideoSource.invalidate()
         motorcycle.stop()
         kove800XEY.stop()
         motorcyclePXC.stop()
@@ -576,6 +615,7 @@ final class NativeReceiver {
         sessions.values.forEach { $0.media?.stop() }; sessions.removeAll()
     }
     private final class SessionState {
+        let verifiedStreams = CarPlayMediaSession.VerifiedMediaStreams()
         var parser = RTSPParser()
         var authenticated = false
         var setup: PairSetup?
@@ -620,12 +660,24 @@ final class NativeReceiver {
                         }
                     }
                 }
-                if complete || error != nil { connection.cancel(); self.connections.removeValue(forKey: id) }
+                if complete || error != nil {
+                    if self.usesKoveVideoLifecycle { self.closeMediaSession(id: id, state: state) }
+                    connection.cancel(); self.connections.removeValue(forKey: id)
+                }
                 else { self.receive(connection, id: id, state: state, configuration: configuration, identity: identity) }
             } catch {
-                self.log(CWL("控制连接被拒绝：{1}", [String(describing: error)])); connection.cancel(); self.connections.removeValue(forKey: id)
+                self.log(CWL("控制连接被拒绝：{1}", [String(describing: error)]))
+                if self.usesKoveVideoLifecycle { self.closeMediaSession(id: id, state: state) }
+                connection.cancel(); self.connections.removeValue(forKey: id)
             }
         }
+    }
+    private func closeMediaSession(id: UUID, state: SessionState) {
+        // Stop on the actual terminal receive event, even if NWConnection's later
+        // state callback no longer has a live weak connection reference.
+        guard sessions[id] === state else { return }
+        state.media?.stop(); state.media = nil
+        sessions.removeValue(forKey: id); connections.removeValue(forKey: id)
     }
     private func respond(_ request: RTSPRequest, state: SessionState, configuration: ReceiverConfiguration,
                          identity: AccessoryIdentity) throws -> RTSPResponse {
@@ -637,8 +689,45 @@ final class NativeReceiver {
             }
             if state.media == nil {
                 let media = CarPlayMediaSession(queue: queue, secret: secret, peerAddress: state.peerAddress,
-                                                audioEnabled: configuration.audioEnabled, hevc: configuration.videoCodec == .h265)
+                                                audioEnabled: configuration.audioEnabled, hevc: configuration.videoCodec == .h265,
+                                                verifiedStreams: usesKoveVideoLifecycle ? state.verifiedStreams : nil)
                 media.onLog = { [weak self] in self?.log($0) }
+                if configuration.motorcycleProfile?.transport == .kove450RRH264 {
+                    let run = generation
+                    media.onVideoSourceState = { [weak self, weak media, weak state] source, active in
+                        guard let self, let media, let state, self.generation == run, state.media === media else { return }
+                        if active {
+                            self.keyframeWantedSince = nil; self.keyframeLastSent = nil
+                            let token = self.koveVideoSource.begin(source)
+                            let address = configuration.motorcycleAddress ?? ""
+                            let target = address.isEmpty ? MotorcycleProfile.kove450RRManIsland2.defaultAddress : address
+                            self.motorcycle.start(localAddress: configuration.address, targetAddress: target,
+                                device: nil, profile: .kove450RRManIsland2,
+                                eryaVideoPort: configuration.eryaVideoPort, eryaControlPort: configuration.eryaControlPort,
+                                koveContext: Kove450RRRecovery.context(local: configuration.address,
+                                    wifiAddress: ReceiverConfiguration.wifiIPv4Address,
+                                    sourceCurrent: { [lease = self.koveVideoSource] in lease.isCurrent(token) }),
+                                onState: { [weak self] message in
+                                    guard let self, self.koveVideoSource.isCurrent(token) else { return }
+                                    self.onMotorcycleState?(message)
+                                }, onLog: { [weak self] in self?.log($0) },
+                                requestKeyframe: { [weak self] in
+                                    self?.queue.async { [weak self] in
+                                        guard let self, self.koveVideoSource.isCurrent(token) else { return }
+                                        self.requestKeyFrameOnQueue(reason: "KOVE450RR source recovery")
+                                    }
+                                })
+                        } else if let token = self.koveVideoSource.end(source) {
+                            self.keyframeWantedSince = nil; self.keyframeLastSent = nil
+                            self.motorcycle.stop(koveReason: "CarPlay source ended")
+                            self.log("KOVE450RR source video ended; closed cluster sockets and discarded cached picture")
+                            DispatchQueue.main.async { [weak self] in
+                                guard let self, self.koveVideoSource.isCurrent(token) else { return }
+                                self.onMotorcycleState?(CWL("CarPlay 视频源已断开，等待重新连接。"))
+                            }
+                        }
+                    }
+                }
                 if configuration.browserAudio {
                     media.onBrowserAudio = { [weak self] stream, buffer, stamp in
                         self?.videoOutput.appendAudio(buffer, stream: stream, stamp: stamp)
@@ -647,8 +736,8 @@ final class NativeReceiver {
                 if let nightMode { media.setNightMode(nightMode) }
                 var reportedProjectionVideo = false
                 let projectionVideoReady = onProjectionVideoReady
-                media.onVideo = { [weak self] data, codec in
-                    guard let self else { return }
+                media.onVideo = { [weak self, weak media, weak state] data, codec in
+                    guard let self, let media, !self.usesKoveVideoLifecycle || state?.media === media else { return }
                     #if DEBUG
                     let diagnosticArrival = ProcessInfo.processInfo.systemUptime
                     defer { self.recordPerformance(arrival: diagnosticArrival, bytes: data.count,
@@ -659,7 +748,7 @@ final class NativeReceiver {
                         reportedProjectionVideo = true
                         DispatchQueue.main.async { projectionVideoReady() }
                     }
-                    if keyframe { self.keyframeArrived() }
+                    if keyframe, self.koveVideoSource.currentSource == nil || self.koveVideoSource.accepts(media.videoSourceID) { self.keyframeArrived() }
                     if configuration.videoOutputPort != nil { self.videoOutput.append(data, codec: codec) }
                     if configuration.videoOutputPort != nil, keyframe, !self.receivedBrowserVideo {
                         self.receivedBrowserVideo = true
@@ -686,7 +775,9 @@ final class NativeReceiver {
                     if let profile = configuration.motorcycleProfile {
                         if profile.transport == .kove800XEY { self.kove800XEY.append(data, codec: codec, keyframe: keyframe) }
                         else if profile.transport == .easyConn { self.motorcyclePXC.append(data, codec: codec, keyframe: keyframe) }
-                        else { self.motorcycle.append(data, codec: codec, keyframe: keyframe) }
+                        else if profile.transport != .kove450RRH264 || self.koveVideoSource.accepts(media.videoSourceID) {
+                            self.motorcycle.append(data, codec: codec, keyframe: keyframe)
+                        }
                     }
                     if let cfmoto = configuration.cfmotoProfile {
                         let output = cfmoto == .sixInch ? self.cfmoto62 : self.cfmoto5
