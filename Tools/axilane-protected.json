@@ -6,7 +6,7 @@
   ".github/workflows/release-platforms.yml": "fbdc039e128267869194c81deab8b51e1b907bbd4ae6c8db89edb385d202e6bd",
   ".github/workflows/sync-upstream.yml": "09377cc8e53f60acecdaf7f37983dae4b9d7d898c5874178457f0205cc70314a",
   ".gitignore": "153b7e4f6bd5c2fbab16d5c1a049dcad5a77612eb36b27776157559e07c33ddb",
-  "App/ANTBMSClient.swift": "17c95bed6ec4e6e03e9f7d7d41371685f3a6c07a75136da0de3cfae8169af2fe",
+  "App/ANTBMSClient.swift": "36bb6e566ebf4f96c72e24a6fb736b6e2d252d1faf7ac12f89de854744102679",
   "App/ANTBMSController.swift": "8d6974760fbd70dc93d8a2076934ee36280511ff8064708049f73020b120d3ce",
   "App/AppDelegate.swift": "49ced56a924c63324c8e63942db42a5b7df3deb78c10db10803ad9f3c99887f3",
   "App/CarPlayAudio.swift": "d0fac8371b54adcf7fdd1011f199461f2d0fa954e16ad25f45e80b6f261a7579",
