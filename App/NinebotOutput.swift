@@ -646,6 +646,7 @@ final class NinebotOutput {
             encoder = nil
             latest = nil
             canvas.setBMSOverlay(nil, configuration: ANTBMSCardConfiguration())
+            canvas.reset()
         }
     }
 }
