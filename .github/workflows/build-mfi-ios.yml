@@ -1,0 +1,86 @@
+name: Build Axilane authenticated private IPA
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: axilane-mfi-private
+  cancel-in-progress: false
+jobs:
+  mfi:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check exact source and protected files
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          RECIPIENT: ${{ vars.AXILANE_MFI_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          [[ "$RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 Tools/verify_axilane.py
+      - name: Install verification and encryption dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/mfi-venv"
+          "$RUNNER_TEMP/mfi-venv/bin/pip" install 'cryptography>=44,<49'
+          brew install age
+      - name: Restore and validate all three MFI Secrets
+        env:
+          MFI_CHAIN_B64: ${{ secrets.AXILANE_MFI_CERTIFICATE_P7B_B64 }}
+          MFI_LEAF_B64: ${{ secrets.AXILANE_MFI_LEAF_CER_B64 }}
+          MFI_KEY_B64: ${{ secrets.AXILANE_MFI_PRIVATE_X963_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          "$RUNNER_TEMP/mfi-venv/bin/python" Tools/mfi_verify.py restore App/BundledIdentity
+      - name: Build MFI-authenticated IPA (no fallback)
+        run: |
+          set -euo pipefail
+          umask 077
+          version=$(python3 Axilane/Release/next_version.py ios)
+          build=$(python3 Axilane/Release/next_version.py ios --build-number)
+          python3 Axilane/Release/prepare_ios_version.py "$version" "$build"
+          AXILANE_BUILD_VERSION="$version" AXILANE_BUILD_NUMBER="$build" bash build_ipa.sh --local-only
+          printf '%s\n%s\n' "$version" "$build" > "$RUNNER_TEMP/mfi-version"
+      - name: Verify embedded MFI and package versions
+        run: |
+          set -euo pipefail
+          version=$(sed -n '1p' "$RUNNER_TEMP/mfi-version")
+          build=$(sed -n '2p' "$RUNNER_TEMP/mfi-version")
+          "$RUNNER_TEMP/mfi-venv/bin/python" Tools/mfi_verify.py ipa "build/Axilane-${version}-local-only.ipa" "$version" "$build" --identity-dir App/BundledIdentity
+      - name: Encrypt private IPA before upload
+        env:
+          RECIPIENT: ${{ vars.AXILANE_MFI_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]]
+          version=$(sed -n '1p' "$RUNNER_TEMP/mfi-version")
+          mkdir -p "$RUNNER_TEMP/mfi-encrypted"
+          age -r "$RECIPIENT" -o "$RUNNER_TEMP/mfi-encrypted/Axilane-${version}-local-only.ipa.age" "build/Axilane-${version}-local-only.ipa"
+          test -s "$RUNNER_TEMP/mfi-encrypted/Axilane-${version}-local-only.ipa.age"
+      - uses: actions/upload-artifact@v4
+        name: Upload encrypted IPA only
+        with:
+          name: axilane-mfi-encrypted
+          path: ${{ runner.temp }}/mfi-encrypted/*.ipa.age
+          if-no-files-found: error
+          retention-days: 1
+      - name: Remove staged identity and raw IPA
+        if: always()
+        run: |
+          rm -f App/BundledIdentity/{certificate.p7b,leaf.cer,private.x963}
+          rm -f build/*-local-only.ipa
+          rm -rf "$RUNNER_TEMP/mfi-encrypted" "$RUNNER_TEMP/mfi-venv" "$RUNNER_TEMP/mfi-version"
