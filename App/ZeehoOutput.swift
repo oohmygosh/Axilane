@@ -22,7 +22,8 @@ final class ZeehoOutput {
                bitrateOverride: Int? = nil, encodeProfile: ZeehoEncodeProfile = .baseline,
                videoMode: ZeehoVideoMode = .transcode, sourceSize: InstrumentFrameSize? = nil,
                phone: TailingPhoneInfo, onState: @escaping (String) -> Void,
-               onEnded: @escaping (String) -> Void = { _ in }, onLog: @escaping (String) -> Void, requestKeyframe: @escaping () -> Void) {
+               onEnded: @escaping (String) -> Void = { _ in }, onLog: @escaping (String) -> Void,
+               onInput: ((ZeehoInputEvent) -> Void)? = nil, requestKeyframe: @escaping () -> Void) {
         stop()
         // 自动档按像素数放大码率（2048×968 是旧款 1024×480 的 4 倍，再留余量给文字边缘），
         // 手动档直接采用用户选的 Mbit/s；上限 24 Mbit/s 是为了压住帧率抖动。
@@ -35,7 +36,7 @@ final class ZeehoOutput {
                            sourceSize: sourceSize ?? profile.preferredSize, bitrate: bitrate,
                            prioritizeQuality: profile.prioritizesEncodingQuality,
                            profileLevel: level, encodeProfileName: encodeProfile.title, phone: phone,
-                           onState: onState, onEnded: onEnded, onLog: onLog, requestKeyframe: requestKeyframe)
+                           onState: onState, onEnded: onEnded, onLog: onLog, onInput: onInput, requestKeyframe: requestKeyframe)
         session = next
         let overlay = bmsImage, configuration = bmsConfiguration
         queue.async {
@@ -127,7 +128,7 @@ final class ZeehoOutput {
              videoMode: ZeehoVideoMode, sourceSize: InstrumentFrameSize, bitrate: Int,
              prioritizeQuality: Bool, profileLevel: CFString, encodeProfileName: String,
              phone: TailingPhoneInfo, onState: @escaping (String) -> Void, onEnded: @escaping (String) -> Void, onLog: @escaping (String) -> Void,
-             requestKeyframe: @escaping () -> Void) {
+             onInput: ((ZeehoInputEvent) -> Void)?, requestKeyframe: @escaping () -> Void) {
             self.queue = queue
             self.frameRate = frameRate
             self.sourceSize = sourceSize
@@ -137,7 +138,7 @@ final class ZeehoOutput {
             self.encodeProfileName = encodeProfileName
             self.usesRelay = profile == .zeehoSEPlus && videoMode.effective(for: frameRate) == .relay
             self.connection = TailingConnection(localIP: localAddress, targetIP: targetAddress,
-                profile: profile, phone: phone, log: onLog)
+                profile: profile, phone: phone, onInput: onInput, log: onLog)
             self.onState = onState
             self.onEnded = onEnded
             self.onLog = onLog
@@ -377,94 +378,98 @@ final class ZeehoOutput {
         }
 
         private func decode(_ data: Data, keyframe: Bool) {
-            do {
-                var picture: [Data] = []
-                for unit in try AnnexB.units(in: data) {
-                    if VideoCodec.h264.parameterSet(unit) != nil {
-                        if parameters.absorb(unit) { waitingForIDR = true }
-                    } else { picture.append(unit) }
-                }
-                if waitingForIDR {
-                    // Throttle rebuilds while VideoToolbox is unavailable during a lock transition.
-                    guard parameters.isComplete, keyframe, !picture.isEmpty else { return }
-                    guard ProcessInfo.processInfo.systemUptime - lastCodecFailure >= 0.5 else {
-                        requestKeyframe()
-                        return
+            autoreleasepool {
+                do {
+                    var picture: [Data] = []
+                    for unit in try AnnexB.units(in: data) {
+                        if VideoCodec.h264.parameterSet(unit) != nil {
+                            if parameters.absorb(unit) { waitingForIDR = true }
+                        } else { picture.append(unit) }
                     }
+                    if waitingForIDR {
+                        // Throttle rebuilds while VideoToolbox is unavailable during a lock transition.
+                        guard parameters.isComplete, keyframe, !picture.isEmpty else { return }
+                        guard ProcessInfo.processInfo.systemUptime - lastCodecFailure >= 0.5 else {
+                            requestKeyframe()
+                            return
+                        }
+                        decoder?.invalidate()
+                        decoder = try TailingH264Decoder(configuration: parameters.decoderConfigurationRecord(),
+                            preferHardware: decoderPolicy.beginDecoderAttempt(),
+                            output: { [weak self] image in
+                                guard let self else { return }
+                                self.lock.withLock { self.decoded = image }
+                            }, failure: { [weak self] error in
+                                guard let self else { return }
+                                self.lock.withLock { self.decodeError = error }
+                            })
+                        waitingForIDR = false
+                    }
+                    guard let decoder, !picture.isEmpty else { return }
+                    try decoder.decode(AnnexB.lengthPrefixed(picture),
+                        presentationTimeMicroseconds: Int64(ProcessInfo.processInfo.systemUptime * 1_000_000), isKeyframe: keyframe)
+                    decoder.waitForFrames()
+                    let (image, error) = lock.withLock {
+                        defer { decoded = nil; decodeError = nil }
+                        return (decoded, decodeError)
+                    }
+                    if let error { throw error }
+                    if let image { latest = image; fresh = true; lastFrame = ProcessInfo.processInfo.systemUptime }
+                } catch {
+                    if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
                     decoder?.invalidate()
-                    decoder = try TailingH264Decoder(configuration: parameters.decoderConfigurationRecord(),
-                        preferHardware: decoderPolicy.beginDecoderAttempt(),
-                        output: { [weak self] image in
-                            guard let self else { return }
-                            self.lock.withLock { self.decoded = image }
-                        }, failure: { [weak self] error in
-                            guard let self else { return }
-                            self.lock.withLock { self.decodeError = error }
-                        })
-                    waitingForIDR = false
+                    decoder = nil
+                    lock.withLock { decoded = nil; decodeError = nil }
+                    waitingForIDR = true
+                    logCodecFailure(CWL("解码"), error)
+                    requestKeyframe()
                 }
-                guard let decoder, !picture.isEmpty else { return }
-                try decoder.decode(AnnexB.lengthPrefixed(picture),
-                    presentationTimeMicroseconds: Int64(ProcessInfo.processInfo.systemUptime * 1_000_000), isKeyframe: keyframe)
-                decoder.waitForFrames()
-                let (image, error) = lock.withLock {
-                    defer { decoded = nil; decodeError = nil }
-                    return (decoded, decodeError)
-                }
-                if let error { throw error }
-                if let image { latest = image; fresh = true; lastFrame = ProcessInfo.processInfo.systemUptime }
-            } catch {
-                if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
-                decoder?.invalidate()
-                decoder = nil
-                lock.withLock { decoded = nil; decodeError = nil }
-                waitingForIDR = true
-                logCodecFailure(CWL("解码"), error)
-                requestKeyframe()
             }
         }
 
         private func encode(_ image: CVPixelBuffer, size: InstrumentFrameSize, at now: Double, forceKeyframe: Bool) -> H264EncodedFrame? {
-            do {
-                if !loggedSource {
-                    loggedSource = true
-                    let source = InstrumentFrameSize(width: CVPixelBufferGetWidth(image),
-                                                     height: CVPixelBufferGetHeight(image))
-                    onLog("极核源画面 \(source) → 输出 \(size)\(source == size ? "（一比一）" : "（\(source) 已缩放）")")
-                }
-                if encoder == nil {
-                    guard now - lastCodecFailure >= 0.5 else { return nil }
-                    encoder = try H264Encoder(width: size.width, height: size.height,
-                                              fps: frameRate.rawValue, bitrate: bitrate,
-                                              prioritizeQuality: prioritizeQuality,
-                                              profileLevel: profileLevel) { [weak self] result in
-                        guard let self else { return }
-                        self.lock.withLock { self.encoded = result }
+            return autoreleasepool {
+                do {
+                    if !loggedSource {
+                        loggedSource = true
+                        let source = InstrumentFrameSize(width: CVPixelBufferGetWidth(image),
+                                                         height: CVPixelBufferGetHeight(image))
+                        onLog("极核源画面 \(source) → 输出 \(size)\(source == size ? "（一比一）" : "（\(source) 已缩放）")")
                     }
+                    if encoder == nil {
+                        guard now - lastCodecFailure >= 0.5 else { return nil }
+                        encoder = try H264Encoder(width: size.width, height: size.height,
+                                                  fps: frameRate.rawValue, bitrate: bitrate,
+                                                  prioritizeQuality: prioritizeQuality,
+                                                  profileLevel: profileLevel) { [weak self] result in
+                            guard let self else { return }
+                            self.lock.withLock { self.encoded = result }
+                        }
+                        lastKeyframe = -.infinity
+                    }
+                    guard let encoder else { return nil }
+                    try encoder.encode(try fittedImage(image, to: size), presentationTime: CMTime(seconds: now, preferredTimescale: 1_000_000),
+                                       forceKeyframe: forceKeyframe || lastKeyframe == -.infinity)
+                    encoder.complete()
+                    let result = lock.withLock {
+                        defer { encoded = nil }
+                        return encoded
+                    }
+                    let frame = try result?.get()
+                    if frame?.isKeyframe == true { lastKeyframe = now }
+                    return frame
+                } catch InstrumentVideoCanvas.CanvasError.poolBusy {
+                    return nil // transient backpressure: do not rebuild encoder
+                } catch H264EncoderError.frameDropped {
+                    return nil
+                } catch {
+                    encoder?.invalidate()
+                    encoder = nil
                     lastKeyframe = -.infinity
+                    lock.withLock { encoded = nil }
+                    logCodecFailure(CWL("编码"), error)
+                    return nil
                 }
-                guard let encoder else { return nil }
-                try encoder.encode(try fittedImage(image, to: size), presentationTime: CMTime(seconds: now, preferredTimescale: 1_000_000),
-                                   forceKeyframe: forceKeyframe || lastKeyframe == -.infinity)
-                encoder.complete()
-                let result = lock.withLock {
-                    defer { encoded = nil }
-                    return encoded
-                }
-                let frame = try result?.get()
-                if frame?.isKeyframe == true { lastKeyframe = now }
-                return frame
-            } catch InstrumentVideoCanvas.CanvasError.poolBusy {
-                return nil // transient backpressure: do not rebuild encoder
-            } catch H264EncoderError.frameDropped {
-                return nil
-            } catch {
-                encoder?.invalidate()
-                encoder = nil
-                lastKeyframe = -.infinity
-                lock.withLock { encoded = nil }
-                logCodecFailure(CWL("编码"), error)
-                return nil
             }
         }
 
@@ -543,7 +548,7 @@ final class ZeehoOutput {
             encoder?.invalidate()
             encoder = nil
             latest = nil
-            canvas.releaseTransientBuffers()
+            canvas.reset()
             relayCondition.lock(); relayBuffer.reset(); relayCondition.broadcast(); relayCondition.unlock()
         }
     }

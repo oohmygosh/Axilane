@@ -20,6 +20,8 @@ struct CfmotoProfile: Equatable {
 
     var discoversEasyConn = false
     var pxcVariant: PxcConnection.Variant = .standard
+    var acknowledgesInstrumentLog = false
+    var requiresFreshVideoAfterCodecFailure = false
     var packageOverride: String? = nil
 
     static let fiveInch = CfmotoProfile(width: 800, height: 386, fps: 25, bitrate: 2_500_000, label: "春风 5 寸")
@@ -54,11 +56,13 @@ final class CfmotoOutput {
 
     func start(localAddress: String, targetAddress: String, phone: TailingPhoneInfo, profile: CfmotoProfile,
                onState: @escaping (String) -> Void, onLog: @escaping (String) -> Void,
-               requestKeyframe: @escaping () -> Void, onGiveUp: (() -> Void)? = nil) {
+               requestKeyframe: @escaping () -> Void, onGiveUp: (() -> Void)? = nil,
+               onReconnected: ((String) -> Void)? = nil) {
         stop()
         let next = Session(queue: queue, localAddress: localAddress, targetAddress: targetAddress,
                            phone: phone, profile: profile,
-                           onState: onState, onLog: onLog, requestKeyframe: requestKeyframe, onGiveUp: onGiveUp)
+                           onState: onState, onLog: onLog, requestKeyframe: requestKeyframe, onGiveUp: onGiveUp,
+                           onReconnected: onReconnected)
         session = next
         next.start()
     }
@@ -82,6 +86,7 @@ final class CfmotoOutput {
         let onLog: (String) -> Void
         let requestKeyframe: () -> Void
         let onGiveUp: (() -> Void)?
+        let onReconnected: ((String) -> Void)?
         private let lock = NSLock()
         private var cancelled = false
         private var acceptingFrames = true
@@ -112,6 +117,10 @@ final class CfmotoOutput {
         private var parameters = VideoParameterSets(codec: .h264)
         private var waitingForIDR = true
         private var latest: CVPixelBuffer?
+        private var usesFreshVideoRecovery: Bool {
+            profile.pxcVariant == .ns150gx25 || profile.requiresFreshVideoAfterCodecFailure
+        }
+        private var pendingUFRFrames: [CVPixelBuffer] = []
         private lazy var compositor = CIContext(options: [.useSoftwareRenderer: true, .cacheIntermediates: false])
         private var lastKeyframe = -Double.infinity
         private var lastCodecFailure = -Double.infinity
@@ -119,7 +128,8 @@ final class CfmotoOutput {
 
         init(queue: DispatchQueue, localAddress: String, targetAddress: String, phone: TailingPhoneInfo,
              profile: CfmotoProfile, onState: @escaping (String) -> Void, onLog: @escaping (String) -> Void,
-             requestKeyframe: @escaping () -> Void, onGiveUp: (() -> Void)? = nil) {
+             requestKeyframe: @escaping () -> Void, onGiveUp: (() -> Void)?,
+             onReconnected: ((String) -> Void)?) {
             self.queue = queue
             self.localAddress = localAddress
             self.targetAddress = targetAddress
@@ -133,6 +143,7 @@ final class CfmotoOutput {
             self.onLog = onLog
             self.requestKeyframe = requestKeyframe
             self.onGiveUp = onGiveUp
+            self.onReconnected = onReconnected
         }
 
         func start() {
@@ -145,28 +156,37 @@ final class CfmotoOutput {
                     profile.pxcVariant == .ns150la ? NS150LAIdentity.load : TailingIdentity.load
                 while active {
                     var attemptAddress = localAddress
-                    if profile.pxcVariant.usesWakeProbe, let since = disconnectedSince {
+                    if let since = disconnectedSince, profile.pxcVariant.usesWakeProbe || onReconnected != nil {
                         if reconnectExpired(since: since) { break }
-                        guard let current = PxcConnection.ns150laRetryAddress(
-                            initial: localAddress, current: ReceiverConfiguration.wifiIPv4Address()) else {
+                        let current = ReceiverConfiguration.wifiIPv4Address()
+                        let retryAddress = profile.pxcVariant.usesWakeProbe
+                            ? PxcConnection.ns150laRetryAddress(initial: localAddress, current: current)
+                            : current.flatMap { TailingDiscovery.isOnSameSubnet(localIP: $0, peerIP: localAddress) ? $0 : nil }
+                        guard let retryAddress else {
                             report("等待重新连接仪表 Wi-Fi…")
                             sleepWhileActive(retryDelays[0])
                             continue
                         }
-                        attemptAddress = current
+                        attemptAddress = retryAddress
                     }
                     let conn = PxcConnection(localIP: attemptAddress, targetIP: targetAddress,
                                              phone: phone, dashboard: profile.label,
                                              identityProvider: identityProvider,
                                              discoversEasyConn: profile.discoversEasyConn,
                                              variant: profile.pxcVariant,
+                                             acknowledgesInstrumentLog: profile.acknowledgesInstrumentLog,
                                              packageOverride: profile.packageOverride, log: onLog)
                     guard installConnection(conn) else { break }
                     do {
                         try conn.start()
                         guard active else { break }
                         let size = conn.mediaSize
+                        let recovered = disconnectedSince != nil && onReconnected != nil
                         queue.sync {
+                            if recovered {
+                                latest = nil
+                                waitingForIDR = true
+                            }
                             encodeWidth = size.width
                             encodeHeight = size.height
                             // 极核逻辑：用仪表报的 fps，码率按 2.5 Mbit/s @25 FPS 线性换算。
@@ -179,16 +199,20 @@ final class CfmotoOutput {
                         }
                         onLog("\(profile.label)协商尺寸 \(size.width)×\(size.height)@\(size.fps)，编码 \(effectiveFps) FPS / \(String(format: "%.1f", Double(effectiveBitrate) / 1_000_000)) Mbit/s")
                         report("仪表已连接，等待 CarPlay 画面…")
+                        if recovered {
+                            onLog("\(profile.label)已重新握手（本机 Wi-Fi \(attemptAddress)），等待新画面")
+                            onReconnected?(attemptAddress)
+                        }
                         var first = true
                         var nextFrame = ProcessInfo.processInfo.systemUptime
                         let respondsToEveryPull = profile.pxcVariant.respondsToEveryPull
-                        let waivablePullDelay = profile.pxcVariant == .ns150gx25
+                        let usesPacedFrameReplies = usesFreshVideoRecovery
                         let interval = 1.0 / Double(effectiveFps)
                         while active {
                             try conn.checkHealth()
                             if respondsToEveryPull { try conn.waitForH264Request() }
-                            let ready = queue.sync { latest != nil }
-                            if waivablePullDelay {
+                            let ready = queue.sync { profile.pxcVariant == .ufr150vvl ? !pendingUFRFrames.isEmpty : latest != nil }
+                            if usesPacedFrameReplies {
                                 if !ready {
                                     try conn.sendEmptyFrame()
                                     continue
@@ -214,7 +238,7 @@ final class CfmotoOutput {
                             }
                             guard active else { break }
                             let result = queue.sync { () -> H264EncodedFrame? in
-                                guard active, let image = latest else { return nil }
+                                guard active, let image = nextImage() else { return nil }
                                 return encode(image, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: first)
                             }
                             guard let result else {
@@ -225,7 +249,7 @@ final class CfmotoOutput {
                                     try conn.checkHealth()
                                     Thread.sleep(forTimeInterval: 0.05)
                                     recovered = queue.sync {
-                                        guard let image = latest else { return nil }
+                                        guard let image = nextImage() else { return nil }
                                         return encode(image, at: ProcessInfo.processInfo.systemUptime, forceKeyframe: true)
                                     }
                                 }
@@ -349,13 +373,22 @@ final class CfmotoOutput {
             }
         }
 
+        private func nextImage() -> CVPixelBuffer? {
+            guard profile.pxcVariant == .ufr150vvl else { return latest }
+            guard !pendingUFRFrames.isEmpty else { return nil }
+            return pendingUFRFrames.removeFirst()
+        }
+
         private func decode(_ data: Data, keyframe: Bool) {
             autoreleasepool {
                 do {
                     var picture: [Data] = []
                     for unit in try AnnexB.units(in: data) {
                         if VideoCodec.h264.parameterSet(unit) != nil {
-                            if parameters.absorb(unit) { waitingForIDR = true }
+                            if parameters.absorb(unit) {
+                                waitingForIDR = true
+                                discardStaleFrame()
+                            }
                         } else { picture.append(unit) }
                     }
                     if waitingForIDR {
@@ -385,13 +418,26 @@ final class CfmotoOutput {
                         return (decoded, decodeError)
                     }
                     if let error { throw error }
-                    if let image { latest = image }
+                    if let image {
+                        if profile.pxcVariant == .ufr150vvl {
+                            if pendingUFRFrames.count == 6 {
+                                pendingUFRFrames.removeAll()
+                                waitingForIDR = true
+                                requestKeyframe()
+                            } else {
+                                pendingUFRFrames.append(image)
+                            }
+                        } else {
+                            latest = image
+                        }
+                    }
                 } catch {
                 if decoderPolicy.decoderFailed() { onLog("仪表硬件解码失败，回退软件解码") }
                     decoder?.invalidate()
                     decoder = nil
                     lock.withLock { decoded = nil; decodeError = nil }
                     waitingForIDR = true
+                    discardStaleFrame()
                     logCodecFailure("解码", error)
                     requestKeyframe()
                 }
@@ -430,10 +476,20 @@ final class CfmotoOutput {
                     encoder = nil
                     lastKeyframe = -.infinity
                     lock.withLock { encoded = nil }
+                    if discardStaleFrame() { requestKeyframe() }
                     logCodecFailure("编码", error)
                     return nil
                 }
             }
+        }
+
+        @discardableResult
+        private func discardStaleFrame() -> Bool {
+            guard usesFreshVideoRecovery, latest != nil else { return false }
+            latest = nil
+            lastKeyframe = -.infinity
+            onLog("\(profile.label) 已停止发送旧画面，等待新帧")
+            return true
         }
 
         private func fittedImage(_ image: CVPixelBuffer) throws -> CVPixelBuffer {

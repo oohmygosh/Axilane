@@ -37,6 +37,9 @@ jobs:
           bash Tools/test_bms.sh
           bash Tools/test_concurrency_handlebar.sh
           bash Tools/test_motorcycle.sh
+          bash Tools/test_kove450rr.sh
+          bash Tools/test_kove450rr_media.sh
+          bash Tools/test_kove450rr_source.sh
           bash Tools/test_zeeho_control.sh
           bash Tools/test_first_video.sh
           swiftc -swift-version 5 -parse-as-library Sources/TDSCarKitCore/Localization.swift Axilane/Release/AppReleaseService.swift Tools/UpdateSmoke.swift -o /tmp/axilane-update-smoke
