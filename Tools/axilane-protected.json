@@ -16,7 +16,7 @@
   "App/LocalDiagnosticLog.swift": "59a258160c26cfe2509b4a0afce5e5706b0838782708c188c65c755c887d52f1",
   "App/Localization/en.lproj/InfoPlist.strings": "efd0605e4263a8cc52e5770ae7c6f4df0d9b0f779d8b6b8654f00ba6434a378e",
   "App/Localization/zh-Hans.lproj/InfoPlist.strings": "efd0605e4263a8cc52e5770ae7c6f4df0d9b0f779d8b6b8654f00ba6434a378e",
-  "App/NativeReceiver.swift": "fd5e8e864cfb6074433c022b012426eef19fa650228e203dd6d959cd89c31349",
+  "App/NativeReceiver.swift": "bd22c8a2b3dd4ac63f6c8bc705a0b100c3cb46c6bcf4165a4fe6c840f5a8057e",
   "App/NinebotOutput.swift": "aec88fd894f1c639885228d2a2cfacee8d7521f129a8defcf59b52defc011f58",
   "App/ProjectionActivity.swift": "659c16e13e619c5b880f501933f6f78cab5e03c97ce9f33150787f7540dadcde",
   "App/ReceiverViewController.swift": "1dc26b162540487448e5f51dc54685421756e356564e0f75d4e734c93661d803",
